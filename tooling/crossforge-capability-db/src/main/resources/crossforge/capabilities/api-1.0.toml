@@ -51,6 +51,11 @@ since = "1.0"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
+["itemdata.bool"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
 ["itemdata.default-on-item"]
 since = "1.0"
 "forge-1.12.2" = { status = "emulated", cost = "read-path" }
