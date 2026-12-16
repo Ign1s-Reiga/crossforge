@@ -1,0 +1,64 @@
+# 8. backend SPI
+
+> **雛形の状況**
+>
+> - 雛形の `CrossForgeBackend` が持つのは `target`、`spiLevel`、`capabilities`、`registry`、`stacks`、`service` だけ。`WorldBackend`、`SideBackend`、`DiagnosticsSink`、`registerBlock` は未定義。
+> - `capabilities()` の戻り値は `CapabilityTable` ではなく、API 側の `Capabilities` になっている。
+
+SPI は「API の各 interface の実体を作る工場」と「プラットフォームのイベントを API のイベントへ変換する橋」の2種類の契約からなる。
+
+```java
+package dev.crossforge.spi;
+
+public interface CrossForgeBackend {
+    int SPI_LEVEL = 1;
+
+    Target target();
+    int spiLevel();                       // ランタイムが実装した SPI の版
+    CapabilityTable capabilities();       // 13章の表の実体
+
+    RegistryBackend registry();
+    StackBackend stacks();
+    WorldBackend worlds();
+    SideBackend side();
+    DiagnosticsSink diagnostics();
+
+    /** ターゲット固有サービスの解決(14章)。 */
+    <S> Optional<S> service(String modId, Class<S> type);
+}
+
+public interface RegistryBackend {
+    /** 定義を受け取り、適切な時期にプラットフォームへ登録する。 */
+    Handle<CrossItem> registerItem(Id id, ItemDef def);
+    Handle<CrossBlock> registerBlock(Id id, BlockDef def);
+    Handle<CrossSound> registerSound(Id id);
+    <T> DataKey<T> registerDataKey(Id id, DataType<T> type, T defaultValue);
+    /** これ以降の登録は CF2101 で拒否する。 */
+    void freeze();
+}
+
+public interface StackBackend {
+    /** プラットフォームの ItemStack を包む。引数は Object で受け、backend 内で型を確定する。 */
+    CrossItemStack wrap(Object nativeStack);
+    Object unwrap(CrossItemStack stack);
+}
+```
+
+各 backend が写す先は次のとおり。
+
+| SPI 操作 | forge-1.12.2 | neoforge-26.2 |
+| --- | --- | --- |
+| `registerItem` | `RegistryEvent.Register<Item>` で `Item` の汎用サブクラスを登録 | `DeferredRegister` 経由で `Item` の汎用サブクラスを登録 |
+| `ItemDef.onUse` | サブクラスの `onItemRightClick` から委譲 | サブクラスの `use` から委譲 |
+| `registerDataKey` | キー名を記録するだけ | Data Component 型を登録 |
+| `CrossItemStack.damage` | `ItemStack#damageItem` | `ItemStack#hurtAndBreak` |
+| `CrossWorld.isClient` | `World#isRemote` | `Level#isClientSide` |
+| `registerSound` | `RegistryEvent.Register<SoundEvent>` | サウンドイベントのレジストリへ登録 |
+| モデル登録 | `ModelRegistryEvent` で `ModelLoader.setCustomModelResourceLocation` | 不要。生成済みリソースで完結 |
+
+SPI の規則は4つ。
+
+- **SPI は API より先に壊してよい。** MOD は SPI に依存しないので、SPI の変更はランタイムの再リリースで吸収できる。`spiLevel` の不一致は起動時に CF2001 で止める。
+- **`wrap` / `unwrap` 以外でプラットフォーム型を受け渡さない。** `Object` で受けるのは SPI モジュールを Minecraft 非依存に保つため。
+- **ラッパーは使い捨て。** `CrossItemStack` はイベント1回の範囲でのみ有効とし、保持を禁止する。保持したラッパーの使用は開発時に CF2203 で警告する。
+- **`crossforge-runtime-common` に寄せられるものは寄せる。** イベント配送、ハンドル解決、キー表、診断は Java 8 の共通実装とし、backend は変換だけを持つ。

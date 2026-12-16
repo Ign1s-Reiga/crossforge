@@ -1,0 +1,62 @@
+# 13. Capability Matrix
+
+> **雛形の状況**
+>
+> - 表の機械可読版は `tooling/crossforge-capability-db/src/main/resources/crossforge/capabilities/api-1.0.toml` の1ファイル。`item.toml` などへの分割はしていない。
+> - `@Requires` と検査器は未実装。
+> - `DataType.BOOL` は雛形にあるが、対応する `itemdata.bool` の行が表に無い。
+
+機能ごとの対応状態を6段階で持ち、同じデータをビルド時検査、実行時問い合わせ、ドキュメント生成の3か所で使う。
+
+| 状態 | 意味 | ビルド時の扱い |
+| --- | --- | --- |
+| `native` | プラットフォームに同じ概念がある | 通過 |
+| `adapted` | 別の仕組みに写すが、観測できる挙動は同じ | 通過 |
+| `emulated` | ランタイムが自前で再現する | 通過。レポートに記録 |
+| `limited` | 動くが既知の差がある | 警告。差の内容を表示 |
+| `unsupported` | 提供しない | エラー。明示的な fallback があれば通過 |
+| `target-specific` | 固有実装が必要 | 固有実装が無ければエラー |
+
+## API 1.0 の表
+
+| Capability | forge-1.12.2 | neoforge-26.2 | 備考 |
+| --- | --- | --- | --- |
+| `core.entrypoint` | adapted | adapted | どちらも生成した `@Mod` クラスから呼ぶ |
+| `core.side` | native | native |  |
+| `registry.item` | native | native |  |
+| `registry.block.simple` | native | native | 状態を持たない立方体のみ |
+| `registry.sound` | native | native |  |
+| `item.durability` | native | adapted | 現代版では最大耐久も Data Component |
+| `item.use` | native | native | `UseResult.CONSUME` は 1.12.2 で limited |
+| `block.interact` | native | native |  |
+| `itemdata.int` / `itemdata.string` | adapted(NBT) | adapted(Data Component) |  |
+| `itemdata.default-on-item` | emulated | native | アイテム既定値。1.12.2 は読み出し時に補う |
+| `content.lang` | adapted | adapted | キー形式とファイル形式を変換 |
+| `content.model.item` | adapted | adapted | 26.2 はクライアントアイテム定義も生成 |
+| `content.blockstate` | limited | adapted | 1.12.2 は単一 variant のみ |
+| `content.recipe.crafting` | adapted | adapted | 中立IDを展開 |
+| `content.recipe.group` | adapted(鉱石辞書) | adapted(タグ) | 表に無い総称はエラー |
+| `sound.play` | native | native |  |
+| `networking.message` | unsupported | unsupported | API 1.1 で追加予定 |
+| `modern.data-attachment` | unsupported | native | `crossforge-modern` |
+| `modern.datapack-registry` | unsupported | native | `crossforge-modern` |
+| `legacy.metadata` | native | unsupported | `crossforge-legacy` |
+| `rendering.custom` | target-specific | target-specific | 共通APIなし |
+| `worldgen` | target-specific | target-specific | 共通APIなし |
+
+## データの持ち方
+
+```toml
+# crossforge-capability-db/api-1.0/item.toml
+["item.use"]
+since = "1.0"
+"forge-1.12.2"  = { status = "native", notes = ["use-result-consume: limited"] }
+"neoforge-26.2" = { status = "native" }
+
+["itemdata.default-on-item"]
+since = "1.0"
+"forge-1.12.2"  = { status = "emulated", cost = "read-path" }
+"neoforge-26.2" = { status = "native" }
+```
+
+API の各メンバーには `@Requires("item.use")` を付ける。検査器は共通コードのバイトコードを走査し、呼び出している API メンバーから必要な Capability の集合を求め、各ターゲットの表と照合する。表はランタイムにも同梱され、`ctx.capabilities().status("...")` で引ける。

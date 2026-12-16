@@ -1,0 +1,52 @@
+# 0. 概要
+
+CrossForge は、単一の共通ソースから Minecraft のバージョンごとに別々の Forge 系 MOD の JAR を生成するフレームワークです。初期ターゲットは `forge-1.12.2` と `neoforge-26.2` の 2 つです。
+
+## 仕組み
+
+1. MOD 作者は CrossForge の API だけで共通コードを書く。共通コードは Minecraft に依存しない Java 8 のライブラリとして 1 回だけコンパイルし、同じクラスファイルを両方の JAR に入れる。
+2. 翻訳、モデル、レシピは中立形式で書き、生成器がターゲットごとの形式へ変換する。
+3. Minecraft との接点は、ターゲットごとの前提MOD（ランタイム）が持つ。ランタイムは SPI を実装する。
+4. ターゲット間の機能差は Capability Matrix で管理し、使えない機能はビルド時に止める。
+
+## 現在の状態
+
+雛形の段階で、Phase 0（技術検証）の確認項目はまだ 1 つも完了していません。部分ごとの状態は [ルートの README](../README.md)、確認項目と未決定事項は [docs/README.md](README.md) にあります。
+
+## 章の一覧
+
+ファイル番号は設計書の章番号と同じです。コードのコメントにある「設計書 13 章」は `13-capability-matrix.md` を指します。
+
+| ファイル | 内容 |
+| --- | --- |
+| [01-executive-summary.md](01-executive-summary.md) | 結論と設計の要点、設計を変えた調査結果 |
+| [02-premises-and-non-goals.md](02-premises-and-non-goals.md) | 両ターゲットの前提と、やらないこと |
+| [03-architecture.md](03-architecture.md) | 全体構成と 6 つの設計判断 |
+| [04-alternatives.md](04-alternatives.md) | Loader フォークなどの代替案を採らない理由 |
+| [05-modules.md](05-modules.md) | SDK と MOD 側のフォルダ構成 |
+| [06-dependencies.md](06-dependencies.md) | 依存関係図と Gradle モジュール間の依存 |
+| [07-api-design.md](07-api-design.md) | 公開 API の規則と型 |
+| [08-backend-spi.md](08-backend-spi.md) | ランタイムが実装する契約と、各ターゲットの写し先 |
+| [09-mapping-pipeline.md](09-mapping-pipeline.md) | reobf、コンテンツID対応表、`crossforge-xref` |
+| [10-build-pipeline.md](10-build-pipeline.md) | `./crossforge build` の手順、`crossforge.toml`、リソース生成 |
+| [11-ide-integration.md](11-ide-integration.md) | IntelliJ IDEA での集約ビルドと実行構成 |
+| [12-runtime-distribution.md](12-runtime-distribution.md) | 前提MODとしての配布と導入 |
+| [13-capability-matrix.md](13-capability-matrix.md) | 対応状態の 6 段階と API 1.0 の表 |
+| [14-target-specific-code.md](14-target-specific-code.md) | ターゲット固有実装の書き方と検査 |
+| [15-diagnostics.md](15-diagnostics.md) | 診断番号（CFxxxx）と出力の形 |
+| [16-testing.md](16-testing.md) | テストの層と TCK |
+| [17-compatibility-policy.md](17-compatibility-policy.md) | 版の軸、ターゲットの保守段階、core を小さく保つ規則 |
+| [18-security.md](18-security.md) | 攻撃面と対策 |
+| [19-mvp.md](19-mvp.md) | MVP の範囲と受け入れ条件 |
+| [20-roadmap.md](20-roadmap.md) | Phase 0 から 6 と、次へ進む条件 |
+| [21-risks.md](21-risks.md) | 技術リスクと対策 |
+| [22-open-questions.md](22-open-questions.md) | 未解決事項 |
+| [23-go-no-go.md](23-go-no-go.md) | Go / No-Go の判断と、No-Go に切り替える条件 |
+| [appendix-a-design-questions.md](appendix-a-design-questions.md) | 設計時の 16 の論点と結論 |
+| [appendix-b-references.md](appendix-b-references.md) | 調査したリポジトリと資料、未確認の記述 |
+
+## 設計書との関係
+
+01 以降は、[設計書](https://claude.ai/artifact/KhqVp3hPtTRz8kkv5CAGic)（2026-12-08 作成）の 2026-12-17 時点の本文を章ごとに分けたものです。設計書を更新しても、ここには自動で反映されません。
+
+雛形と設計書が食い違う章には、冒頭に「雛形の状況」を付けています。設計書の本文から変えたのは、7 章のコード例（`ctx.module(...)` への置き換え）と、6 章の図（Gradle の依存の節を追加）だけです。

@@ -1,0 +1,156 @@
+# 10. ビルドパイプライン
+
+> **雛形の状況**
+>
+> - CLI、生成器、検査器は未実装。`./crossforge build` はまだ動かない。
+> - 生成ビルドの例にある `dev.crossforge:crossforge-api` という単一の成果物は雛形に無く、API はモジュールごとに分かれている。
+
+`./crossforge build` は共通コードを1回コンパイルし、ターゲットごとに生成した独立の Gradle ビルドを順に(または並列に)起動する。
+
+## 手順
+
+1. `crossforge.toml` を読み、ターゲットと API バージョンを確定する。
+2. Capability 検査と共通コード検査を行う([13章](13-capability-matrix.md)、[14章](14-target-specific-code.md))。失敗すればここで止まる。
+3. `src/common/java` を Java 8 向けにコンパイルし、`common.jar` を作る。クラスパスは `crossforge-api` のみ。
+4. 生成器が各ターゲットの `.crossforge/targets/<id>/` に Gradle ビルド一式、`@Mod` クラス、メタデータ、assets と data を出力する。
+5. ターゲットごとに Gradle を起動する。JDK は Gradle の toolchain 機能で取得する。
+6. 成果物を検査し(禁止参照、メタデータ、reobf の完了)、`build/crossforge/` に集約する。
+
+## ターゲット別の道具立て
+
+| 項目 | forge-1.12.2 | neoforge-26.2 |
+| --- | --- | --- |
+| プラグイン | RetroFuturaGradle | ModDevGradle 2.0.x(NeoForge 26.2.x 自身は 2.0.142 を使用) |
+| Gradle | 9.x(RFG 自身の wrapper は 9.2.0) | 9.1.0 以上 |
+| JDK(toolchain) | 8 | 25 |
+| 出力の後処理 | reobf(MCP 名から SRG 名) | なし |
+| 代替 | unimined、`anatawa12/ForgeGradle-2.3` | NeoGradle |
+
+**ForgeGradle 2.3 を第一候補にしない理由。** 公式は保守しておらず、保守フォーク(`anatawa12/ForgeGradle-2.3` 837fb50e5d、最終コミット 2024-05)は存在するが、フォーク自身のビルドも Gradle 6.3 のままである。RetroFuturaGradle は README 上は 1.7.10 向けを名乗るが、リポジトリに `testmod1.12` を持ち、`mcVersion.set("1.12.2")` と Java 8 toolchain でビルドしている。GregTech CEu の共有ビルドスクリプトなど 1.12.2 の現役プロジェクトも採用している。unimined は Forge 1.12 用の設定例(`docs/generated/flat-forge-112.gradle.kts`)を持つが、現行 HEAD は 2.0 の書き直しがプレリリース段階にあり、第二候補とする。
+
+**プロセス分離の位置づけ。** 両プラグインが同じ Gradle 9.x で動くので、「Gradle の世代が違うから分ける」必要は当初想定より小さい。それでも独立ビルドにする理由は3つある。プラグイン同士の classpath 衝突を避けられる。片方のターゲットの失敗が他方の設定フェーズを壊さない。将来、古い Gradle しか使えないターゲットを足しても構造が変わらない。各ターゲットは自分の `gradle-wrapper.properties` を持ち、オーケストレーターはそれを起動するだけにする。
+
+## 設定ファイル
+
+```toml
+# crossforge.toml
+[mod]
+id = "examplemod"
+name = "Example Mod"
+version = "1.0"
+entrypoint = "com.example.ExampleMod"
+license = "MIT"
+
+[crossforge]
+api = "1.0"
+modules = ["core", "registry", "events", "item-data", "content"]
+
+[targets."forge-1.12.2"]
+forge = "14.23.5.2860"
+mcp = "stable_39"
+toolchain = "retrofuturagradle"
+
+[targets."neoforge-26.2"]
+neoforge = "26.2.0.95"
+```
+
+## 生成される Gradle ビルド(1.12.2 側)
+
+```kotlin
+// .crossforge/targets/forge-1.12.2/build.gradle.kts (生成物。手で編集しない)
+plugins {
+    id("com.gtnewhorizons.retrofuturagradle") version "<固定版>"
+}
+
+java {
+    toolchain { languageVersion.set(JavaLanguageVersion.of(8)) }
+}
+
+minecraft {
+    mcVersion.set("1.12.2")
+}
+
+sourceSets.main {
+    java.srcDirs("generated/java", "../../../src/forge1122/java")
+    resources.srcDirs("generated/resources")
+}
+
+dependencies {
+    implementation(files("../../common/common.jar"))          // 共通コード。remap しない
+    compileOnly("dev.crossforge:crossforge-api:1.0.0")
+    runtimeOnly("dev.crossforge:crossforge-runtime-forge-1.12.2:1.0.0")
+}
+```
+
+## 生成される Gradle ビルド(26.2 側)
+
+```groovy
+// .crossforge/targets/neoforge-26.2/build.gradle (生成物)
+plugins {
+    id 'net.neoforged.moddev' version '2.0.142'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+
+neoForge {
+    version = '26.2.0.95'
+    runs {
+        client { client() }
+        server { server() }
+    }
+    mods { examplemod { sourceSet sourceSets.main } }
+}
+
+sourceSets.main {
+    java.srcDirs 'generated/java', '../../../src/neoforge262/java'
+    resources.srcDirs 'generated/resources'
+}
+
+dependencies {
+    implementation files('../../common/common.jar')
+    compileOnly 'dev.crossforge:crossforge-api:1.0.0'
+    runtimeOnly 'dev.crossforge:crossforge-runtime-neoforge-26.2:1.0.0'
+}
+```
+
+プラグインの版、Forge のビルド番号、MCP の版は Phase 0 で実際に解決できる組み合わせに確定させる。上の値は形を示すもので、動作確認済みの組ではない。
+
+## リソース生成
+
+中立形式から各ターゲットの形式へ変換する。差が大きいのはここである。
+
+| 種類 | 共通の置き場所 | forge-1.12.2 の出力 | neoforge-26.2 の出力 |
+| --- | --- | --- | --- |
+| 翻訳 | `crossforge/lang/en_us.json` | `assets/<id>/lang/en_us.lang`。キーは `item.<id>.copper_hammer.name` | `assets/<id>/lang/en_us.json`。キーは `item.<id>.copper_hammer` |
+| アイテムモデル | `crossforge/models/item/*.json`(中立) | `assets/<id>/models/item/*.json`。テクスチャは `textures/items/` | `assets/<id>/items/*.json`(クライアントアイテム定義)と `models/item/*.json`。テクスチャは `textures/item/` |
+| レシピ | `crossforge/recipes/*.json`(中立ID) | `assets/<id>/recipes/*.json`。メタデータ値と鉱石辞書へ展開 | `data/<id>/recipe/*.json`。タグへ展開 |
+| メタデータ | `crossforge.toml` | `mcmod.info` と `@Mod` クラス | `META-INF/neoforge.mods.toml`、`pack.mcmeta`、`@Mod` クラス |
+
+中立レシピの例。
+
+```json
+{
+  "type": "crossforge:shaped",
+  "pattern": ["II", " S", " S"],
+  "key": { "I": "cf:iron_ingot", "S": "cf:stick" },
+  "result": { "item": "examplemod:copper_hammer", "count": 1 }
+}
+```
+
+## 生成される成果物
+
+```text
+build/crossforge/
+├─ examplemod-1.0-forge-1.12.2.jar
+│  ├─ com/example/ExampleMod.class                 共通コード(両 JAR で同一バイト列)
+│  ├─ com/example/cfgen/ExampleModForge1122.class  生成された @Mod クラス
+│  ├─ mcmod.info
+│  └─ assets/examplemod/{lang,models,recipes,textures}/
+├─ examplemod-1.0-neoforge-26.2.jar
+│  ├─ com/example/ExampleMod.class
+│  ├─ com/example/cfgen/ExampleModNeoForge262.class
+│  ├─ META-INF/neoforge.mods.toml
+│  ├─ assets/examplemod/{lang,items,models,textures}/
+│  └─ data/examplemod/recipe/
+└─ report.json                                     Capability 判定と診断の記録
+```

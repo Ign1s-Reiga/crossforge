@@ -1,0 +1,163 @@
+# 7. API設計
+
+> **雛形の状況**
+>
+> - 機能モジュールの入口は `ctx.registrar()` / `ctx.events()` ではなく `ctx.module(Registrar.class)` に変えた（理由は [README.md](README.md)）。下のコード例は変更後の形に直してある。
+> - `EventBus`、`BlockDef`、`CrossBlock`、`Registrar.block` は雛形に未定義。ブロックの登録は Phase 2 で追加する。
+
+共通APIは「両ターゲットで意味が一致する操作」だけを載せ、型はすべて CrossForge 自身の interface にする。
+
+## 設計規則
+
+- 公開型は interface、final な値クラス、enum のみ。Minecraft、Forge、NeoForge、DFU、Netty、Guava の型を公開シグネチャに出さない。
+- 文字列IDは `Id`(namespace と path)で統一する。パスは小文字スネークケースに制限し、1.12.2 と現代版の両方で有効な形だけを許す。
+- 登録は遅延ハンドル `Handle<T>` を返す。実体の生成時期は backend が決める。
+- 例外ではなく Capability で機能差を表す。任意機能は `Optional` か Capability 問い合わせを経由する。
+- API に default メソッドの追加は許すが、既存メソッドの意味変更はメジャー更新でのみ行う。
+
+## NeoForge から採る語彙と採らないもの
+
+| NeoForge の概念 | CrossForge での扱い |
+| --- | --- |
+| `DeferredRegister` / `DeferredHolder` | `Registrar` / `Handle<T>` として採用。登録時期を隠す構造が 1.12.2 の `RegistryEvent` とも合う |
+| MOD バスとゲームバスの区別 | 採用しない。`EventBus` 1本にし、ライフサイクルは `ModInitializer` のフェーズで表す |
+| `Dist` と `FMLEnvironment` | `Side`(物理側)と `ctx.isClientWorld()`(論理側)として採用 |
+| Data Components(型付きキー) | `DataKey<T>` として採用。1.12.2 では NBT に写す |
+| payload 登録型の networking | `crossforge-networking` の型付きメッセージの手本にする |
+| Data Attachments、Capabilities、Codec、データパックレジストリ | API 1 では採用しない。必要なものは `crossforge-modern` に置く |
+| Minecraft 型を引数に取る全イベント | 採用しない。イベントは CrossForge の型で再定義する |
+
+## コア型
+
+```java
+package dev.crossforge.api;
+
+public interface ModInitializer {
+    /** レジストリ確定前に1回だけ呼ばれる。登録と購読はここで行う。 */
+    void onInitialize(ModContext ctx);
+}
+
+public interface ModContext {
+    String modId();
+    Target target();                 // 例: forge-1.12.2
+    Side physicalSide();             // CLIENT / DEDICATED_SERVER
+    <M> M module(Class<M> moduleApi);         // 機能モジュールの入口。例: ctx.module(Registrar.class)
+    Capabilities capabilities();
+    <S> Optional<S> service(Class<S> type);   // ターゲット固有実装の取得(14章)
+}
+
+public final class Id {
+    public static Id of(String namespace, String path) { /* 検証つき */ }
+    public String namespace();
+    public String path();
+}
+```
+
+## 登録
+
+```java
+public interface Registrar {
+    Handle<CrossItem> item(String path, ItemDef def);
+    Handle<CrossBlock> block(String path, BlockDef def);   // Phase 2
+    Handle<CrossSound> sound(String path);
+    <T> DataKey<T> dataKey(String path, DataType<T> type, T defaultValue);
+}
+
+public final class ItemDef {
+    public static ItemDef create();
+    public ItemDef maxStackSize(int n);
+    public ItemDef durability(int maxDamage);     // 指定時は stack size 1
+    public ItemDef creativeTab(CreativeTab tab);  // 中立の列挙。backend が実タブへ写す
+    public ItemDef onUse(ItemUseHandler handler);
+}
+
+@FunctionalInterface
+public interface ItemUseHandler {
+    UseResult use(ItemUseContext ctx);
+}
+```
+
+## ItemStack とデータ
+
+```java
+public interface CrossItemStack {
+    Id itemId();
+    int count();
+    boolean isEmpty();
+
+    <T> T get(DataKey<T> key);            // 未設定なら既定値
+    <T> void set(DataKey<T> key, T value);
+    void remove(DataKey<?> key);
+
+    int damage();
+    int maxDamage();
+    /** 耐久を減らす。0 になれば破壊し true を返す。サーバー側でのみ効果を持つ。 */
+    boolean damage(int amount, CrossPlayer cause);
+}
+
+public final class DataType<T> {
+    public static final DataType<Integer> INT;
+    public static final DataType<String> STRING;
+    public static final DataType<Boolean> BOOL;
+}
+```
+
+`DataKey` は必ず `Registrar.dataKey` で事前登録する。現代版では Data Component 型の登録がレジストリ確定前に必要なためで、この制約を API 側の形にしておけば 1.12.2 でも同じコードが動く。保存先は次のとおり。
+
+| ターゲット | 保存先 | 同期 |
+| --- | --- | --- |
+| forge-1.12.2 | ItemStack の NBT。`crossforge` 複合タグ配下に `<namespace>:<path>` をキーとして格納 | スタックの NBT 同期に乗る |
+| neoforge-26.2 | `DataKey` ごとに登録した Data Component 型 | 永続化とネットワーク同期の両方を登録時に指定 |
+
+## イベントと文脈
+
+```java
+public interface ItemUseContext {
+    CrossPlayer player();
+    CrossItemStack stack();
+    Hand hand();
+    CrossWorld world();
+    boolean isClientWorld();
+}
+
+public interface CrossWorld {
+    boolean isClient();
+    /** サーバー側で呼ぶと、周囲の全プレイヤーに再生される。 */
+    void playSound(Position pos, Handle<CrossSound> sound, SoundCategory category,
+                   float volume, float pitch);
+}
+
+public enum UseResult { SUCCESS, CONSUME, PASS, FAIL }
+```
+
+`UseResult` は現代版の4値に合わせる。1.12.2 の backend は `CONSUME` を `SUCCESS` に写し、腕振りの差は `limited` として Capability Matrix に記録する。
+
+## MVP の共通コード全体
+
+```java
+public final class ExampleMod implements ModInitializer {
+    public static final String MOD_ID = "examplemod";
+
+    @Override
+    public void onInitialize(ModContext ctx) {
+        Registrar r = ctx.module(Registrar.class);
+        final DataKey<Integer> uses = r.dataKey("uses", DataType.INT, 0);
+        final Handle<CrossSound> clang = r.sound("copper_hammer_use");
+
+        r.item("copper_hammer", ItemDef.create()
+            .durability(128)
+            .creativeTab(CreativeTab.TOOLS)
+            .onUse(use -> {
+                if (use.isClientWorld()) return UseResult.SUCCESS;
+                CrossItemStack stack = use.stack();
+                stack.set(uses, stack.get(uses) + 1);
+                stack.damage(1, use.player());
+                use.world().playSound(use.player().position(), clang,
+                        SoundCategory.PLAYERS, 1.0f, 1.0f);
+                return UseResult.SUCCESS;
+            }));
+    }
+}
+```
+
+翻訳、モデル、レシピは `src/common/resources/crossforge/` に中立形式で置く([10章](10-build-pipeline.md))。
