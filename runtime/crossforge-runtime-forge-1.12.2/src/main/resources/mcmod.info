@@ -1,0 +1,9 @@
+[
+  {
+    "modid": "crossforge",
+    "name": "CrossForge",
+    "description": "CrossForge 製 MOD の前提MOD",
+    "version": "${version}",
+    "mcversion": "1.12.2"
+  }
+]

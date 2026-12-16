@@ -1,0 +1,8 @@
+[
+  {
+    "modid": "crossforge_tck",
+    "name": "CrossForge TCK",
+    "version": "${version}",
+    "mcversion": "1.12.2"
+  }
+]
