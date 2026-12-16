@@ -3,7 +3,8 @@
 > **実装の状況**
 >
 > - 表の機械可読版は `tooling/crossforge-capability-db/src/main/resources/crossforge/capabilities/api-1.0.toml` の1ファイル。`item.toml` などへの分割はしていない。
-> - 設計書の表に `itemdata.bool` を足し、1.12.2 の `item.durability` を native から adapted に変えた（理由は [8章](08-backend-spi.md)）。
+> - 設計書の表に `itemdata.bool` と `content.model.block` を足し、1.12.2 の `item.durability` を native から adapted に変えた（理由は [8章](08-backend-spi.md)）。
+> - `content.blockstate` は、中立形式に複数の variant を書けるようになるまで使わない。状態の無いブロックの blockstate は、ブロックモデルから自動で作る。
 > - `@Requires` の照合は実装済み。共通コードが同じメソッドの中で `Capabilities` に問い合わせていれば、fallback があるとみなして通す。
 > - `notes` の内容を使う側（例: `UseResult.CONSUME`）の警告は未実装。
 
@@ -34,6 +35,7 @@
 | `itemdata.default-on-item` | emulated | native | アイテム既定値。1.12.2 は読み出し時に補う |
 | `content.lang` | adapted | adapted | キー形式とファイル形式を変換 |
 | `content.model.item` | adapted | adapted | 26.2 はクライアントアイテム定義も生成 |
+| `content.model.block` | adapted | adapted | 1 枚のテクスチャの立方体のみ |
 | `content.blockstate` | limited | adapted | 1.12.2 は単一 variant のみ |
 | `content.recipe.crafting` | adapted | adapted | 中立IDを展開 |
 | `content.recipe.group` | adapted(鉱石辞書) | adapted(タグ) | 表に無い総称はエラー |

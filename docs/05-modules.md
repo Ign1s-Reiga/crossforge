@@ -6,7 +6,7 @@
 > - `crossforge.toml` の読み込みと診断は、生成器と検査器の両方が使うため `tooling/crossforge-project` に分けた。
 > - テストMODは `testkit/crossforge-testmod` ではなく `examples/example-mod` にある。
 > - `CrossWorld` などのワールドとプレイヤーの型は `crossforge-core` に置いている（理由は [README.md](README.md)）。
-> - `BlockDef`、`BlockInteractEvent`、`EventBus` と、MOD 側のラッパースクリプト `crossforge` / `crossforge.bat` は未作成。
+> - `EventBus` は未作成。ブロックの右クリックは `BlockInteractEvent` ではなく、`BlockDef.onUse` に渡す `BlockUseHandler` で受ける。MOD 側のラッパースクリプト `crossforge` / `crossforge.bat` は未作成。
 
 SDK は「MOD が依存するもの」「ランタイムMODになるもの」「ビルド時だけ動くもの」の3群に分ける。
 

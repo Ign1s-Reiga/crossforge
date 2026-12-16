@@ -11,11 +11,11 @@ MOD 作者は CrossForge の API だけで共通コードを書きます。共�
 
 ## 現在の状態
 
-MVP（アイテム、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名）が両ターゲットで動きます。公開はまだしていません。
+アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。公開はまだしていません。
 
 | 部分 | 状態 |
 | --- | --- |
-| API（core、item-data、events、registry） | アイテムの範囲は実装済み。ブロックは Phase 2 |
+| API（core、item-data、events、registry） | アイテムと、状態を持たない立方体のブロックは実装済み |
 | ランタイム（forge-1.12.2、neoforge-26.2） | 実装済み。両方とも適合性テストに合格 |
 | CLI | `build`、`sync`、`ide` は実装済み。`xref` は未実装 |
 | 生成器、検査器 | 実装済み。ターゲット固有のソースには未対応 |
@@ -48,7 +48,7 @@ crossforge/
 ├─ testkit/
 │  └─ crossforge-tck
 ├─ examples/
-│  └─ example-mod       MVP のテストMOD（copper_hammer）
+│  └─ example-mod       テストMOD（copper_hammer と copper_bell）
 └─ docs/
 ```
 

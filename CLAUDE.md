@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。MVP（Phase 1）の範囲が両ターゲットで動く。ブロック、ターゲット固有実装、`xref` は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
+CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2 の一部）が両ターゲットで動く。状態を持つブロック、ターゲット固有実装、`xref` は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
 
 ## コマンド
 
@@ -34,7 +34,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 | `runtime/crossforge-runtime-{forge-1.12.2,neoforge-26.2}` | ターゲット別の前提MOD。独立した Gradle ビルド。共通設定は `runtime/runtime.gradle.kts` | 8 / 25 |
 | `tooling/` | 設定の読み込み（project）、生成器、検査器、CLI、Capability Matrix、コンテンツID対応表 | 17 |
 | `testkit/crossforge-tck` | 全ターゲット共通の適合性テストの手順と期待値 | 8 |
-| `examples/example-mod` | MVP のテストMOD（copper_hammer）。CLI でビルドする | 8 |
+| `examples/example-mod` | テストMOD（copper_hammer と copper_bell）。CLI でビルドする | 8 |
 
 ランタイムの依存は一方向: `core ← item-data ← events ← registry ← spi ← runtime-common ← ターゲット別ランタイム`
 

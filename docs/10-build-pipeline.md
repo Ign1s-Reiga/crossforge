@@ -9,6 +9,7 @@
 > - `crossforge-api` という単一の成果物は無く、API はモジュールごとに分かれている。
 > - NeoForge の `pack.mcmeta` はローダーが補うので生成しない。
 > - 下のレシピの例は、バニラの鉄のクワと同じ形なので実際には使えない。example-mod は別の形にしている。
+> - ブロックは `crossforge/models/block/*.json`（`crossforge:cube_all` だけ）から、モデル、blockstate、アイテムのモデルをまとめて生成する。同じ名前の `models/item/*.json` があれば、アイテムの見た目はそちらを使う。
 > - ターゲット固有のソースセット（`src/forge1122` など）には未対応。
 
 `./crossforge build` は共通コードを1回コンパイルし、ターゲットごとに生成した独立の Gradle ビルドを順に(または並列に)起動する。

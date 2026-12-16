@@ -3,7 +3,8 @@
 > **実装の状況**
 >
 > - 機能モジュールの入口は `ctx.registrar()` / `ctx.events()` ではなく `ctx.module(Registrar.class)` に変えた（理由は [README.md](README.md)）。下のコード例は変更後の形に直してある。
-> - `EventBus`、`BlockDef`、`CrossBlock`、`Registrar.block` は未定義。ブロックの登録は Phase 2 で追加する。
+> - `EventBus` は未定義。右クリックの挙動は `ItemDef.onUse` と `BlockDef.onUse` で受ける。
+> - 「ブロック」の節は、設計書に無かった内容を実装に合わせて書き足したもの。
 > - 耐久値を持つアイテムに 2 以上のスタック数を指定すると、定義の時点で例外になる。
 
 共通APIは「両ターゲットで意味が一致する操作」だけを載せ、型はすべて CrossForge 自身の interface にする。
@@ -59,7 +60,7 @@ public final class Id {
 ```java
 public interface Registrar {
     Handle<CrossItem> item(String path, ItemDef def);
-    Handle<CrossBlock> block(String path, BlockDef def);   // Phase 2
+    Handle<CrossBlock> block(String path, BlockDef def);   // 置くためのアイテムも同じ ID で登録される
     Handle<CrossSound> sound(String path);
     <T> DataKey<T> dataKey(String path, DataType<T> type, T defaultValue);
 }
@@ -77,6 +78,28 @@ public interface ItemUseHandler {
     UseResult use(ItemUseContext ctx);
 }
 ```
+
+## ブロック
+
+API 1.0 のブロックは、状態を持たない立方体だけを扱う。壊すと自分自身を 1 個落とす。
+
+```java
+public final class BlockDef {
+    public static BlockDef create(BlockMaterial material);   // STONE, METAL, WOOD, DIRT
+    public BlockDef strength(float hardness, float resistance);
+    public BlockDef creativeTab(CreativeTab tab);
+    public BlockDef onUse(BlockUseHandler handler);
+}
+
+public interface BlockUseContext extends ItemUseContext {
+    BlockPosition position();
+}
+```
+
+- **材質でまとめて指定する。** 音、合う道具、道具が無いとドロップしないかどうかは `BlockMaterial` が決める。1.12.2 の `Material` と、26.2 の `requiresCorrectToolForDrops` や採掘タグは仕組みが違い、個別の設定にすると片方で表せない組み合わせができるため。
+- **道具の等級は指定できない。** 「鉄以上のつるはしが必要」のような指定は未対応。
+- **強さは現代版の数値で書く。** 1.12.2 の `setResistance` は単位が違い、ランタイムが換算する。
+- **`onUse` の戻り値。** `SUCCESS` と `CONSUME` は「処理した」で、手に持ったアイテムの使用や設置は行われない。`PASS` と `FAIL` は「処理しなかった」で、アイテムの使用に進む。この区別は両ターゲットで同じになる。
 
 ## ItemStack とデータ
 

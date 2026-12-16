@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | `ForgeMod`（`@Mod`、`mcmod.info`、`pack.mcmeta`） | `net.minecraftforge.fml`、形式 3 | 同じパッケージ、形式 2 | `cpw.mods.fml`、形式 1 |
 | `Lang.PROPERTIES` | そのまま | 言語ファイル名を `en_US.lang` の形にする対応が要る | 1.10.2 と同じ |
-| `ItemModels("items", false)` | そのまま | そのまま使える見込み | 使えない。JSON モデルが無く、アイコンをコードで登録する |
+| `Models(false, false)` | そのまま | そのまま使える見込み | 使えない。JSON モデルも blockstate も無く、アイコンをコードで登録する |
 | `Recipes` | `FORGE_1_12` | 使えない。JSON レシピが無く、ランタイムがコードで登録する | 1.10.2 と同じ |
 | `Sounds` | そのまま | そのまま使える見込み | 使えない。音声がレジストリではなく文字列で、別名の書き方も違う |
 | `RetroFuturaGradle` | Forge 14.23.5.2847 | 使えない。別のツールチェーンが要る | 対応している |
