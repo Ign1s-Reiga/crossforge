@@ -34,8 +34,11 @@ class ProjectGeneratorTest {
         for (Map.Entry<String, String> file : read(fixture("/project")).entrySet()) {
             write(file.getKey(), file.getValue());
         }
-        Files.createDirectories(root.resolve("src/common/resources/crossforge/textures/item"));
-        Files.write(root.resolve("src/common/resources/crossforge/textures/item/hammer.png"), new byte[] {1, 2, 3});
+        for (String texture : List.of("item/hammer", "block/bell")) {
+            Path file = root.resolve("src/common/resources/crossforge/textures/" + texture + ".png");
+            Files.createDirectories(file.getParent());
+            Files.write(file, new byte[] {1, 2, 3});
+        }
     }
 
     /** 期待値は src/test/resources/golden。出力を変えたら、差分を確認して期待値も直す。 */
@@ -44,9 +47,9 @@ class ProjectGeneratorTest {
     void matchesGoldenFiles(String target) throws Exception {
         assertEquals(List.of(), generate());
         Path generated = root.resolve(".crossforge/targets").resolve(target).resolve("generated");
-        Path texture = generated.resolve("resources/assets/testmod/textures/" + (target.startsWith("forge") ? "items" : "item") + "/hammer.png");
-        assertTrue(Files.exists(texture));
-        Files.delete(texture);
+        for (String texture : target.startsWith("forge") ? List.of("items/hammer", "blocks/bell") : List.of("item/hammer", "block/bell")) {
+            Files.delete(generated.resolve("resources/assets/testmod/textures/" + texture + ".png"));
+        }
         String version = new ToolVersions().get("crossforge");
         Map<String, String> actual = read(generated);
         actual.replaceAll((path, text) -> text.replace("[" + version + ",", "[<crossforge>,"));
@@ -86,7 +89,8 @@ class ProjectGeneratorTest {
     @Test
     void warnsAboutMissingTextures() throws Exception {
         Files.delete(root.resolve("src/common/resources/crossforge/textures/item/hammer.png"));
-        assertEquals(List.of("CF1304"), generate().stream().map(Diagnostic::code).toList());
+        // ハンマーと、同じテクスチャを使う plain のアイテムモデル
+        assertEquals(List.of("CF1304", "CF1304"), generate().stream().map(Diagnostic::code).toList());
     }
 
     @Test

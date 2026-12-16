@@ -1,4 +1,5 @@
 {
   "item.testmod.hammer": "ハンマー",
+  "block.testmod.bell": "ベル",
   "message.testmod.hit": "%s を叩いた"
 }

@@ -24,6 +24,7 @@ public final class NeutralResources {
     public enum Kind {
         LANG("lang/", ".json", "content.lang"),
         ITEM_MODEL("models/item/", ".json", "content.model.item"),
+        BLOCK_MODEL("models/block/", ".json", "content.model.block"),
         RECIPE("recipes/", ".json", "content.recipe.crafting"),
         SOUND("sounds/", ".json", "registry.sound"),
         TEXTURE("textures/", ".png", null);

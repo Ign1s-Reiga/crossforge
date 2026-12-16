@@ -7,9 +7,9 @@ import dev.crossforge.project.Diagnostic;
 import java.io.IOException;
 import java.util.Map;
 
-/** 翻訳。中立形式のキーは現代版と同じ item.&lt;MOD ID&gt;.&lt;パス&gt;。 */
+/** 翻訳。中立形式のキーは現代版と同じ item.&lt;MOD ID&gt;.&lt;パス&gt; と block.&lt;MOD ID&gt;.&lt;パス&gt;。 */
 enum Lang implements Generator {
-    /** 1.13 より前の key=value 形式。アイテム名のキーには .name が付く。 */
+    /** 1.13 より前の key=value 形式。名前のキーには .name が付き、ブロックは tile で始まる。 */
     PROPERTIES {
         @Override
         void write(Generation gen, NeutralResources.Resource lang, JsonObject entries) throws IOException {
@@ -20,10 +20,16 @@ enum Lang implements Generator {
                     gen.diagnostics().add(Diagnostic.error("CF1303",
                             entry.getKey() + " は改行を含むため、" + gen.target() + " の .lang では表せません", lang.location()));
                 }
-                boolean itemName = entry.getKey().startsWith("item." + gen.project().id() + ".");
-                text.append(entry.getKey()).append(itemName ? ".name=" : "=").append(value).append('\n');
+                text.append(key(entry.getKey(), gen.project().id())).append('=').append(value).append('\n');
             }
             gen.files().write(gen.assets("lang/" + lang.name() + ".lang"), text.toString());
+        }
+
+        private static String key(String neutral, String modId) {
+            if (neutral.startsWith("block." + modId + ".")) {
+                return "tile" + neutral.substring("block".length()) + ".name";
+            }
+            return neutral.startsWith("item." + modId + ".") ? neutral + ".name" : neutral;
         }
     },
     JSON {

@@ -1,2 +1,3 @@
 item.testmod.hammer.name=ハンマー
+tile.testmod.bell.name=ベル
 message.testmod.hit=%s を叩いた

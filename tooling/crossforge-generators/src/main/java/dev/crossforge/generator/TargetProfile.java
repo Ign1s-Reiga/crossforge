@@ -16,14 +16,14 @@ record TargetProfile(Target target, List<Generator> generators) {
                     new PlatformBuild(new RetroFuturaGradle("14.23.5.2847")),
                     new ForgeMod("net.minecraftforge.fml", 3),
                     Lang.PROPERTIES,
-                    new ItemModels("items", false),
+                    new Models(false, false),
                     new Sounds(),
                     Recipes.FORGE_1_12)),
             new TargetProfile(Target.NEOFORGE_26_2, List.of(
                     new PlatformBuild(new ModDevGradle()),
                     new NeoForgeMod(),
                     Lang.JSON,
-                    new ItemModels("item", true),
+                    new Models(true, true),
                     new Sounds(),
                     Recipes.DATA_PACK)));
 
