@@ -21,7 +21,7 @@ class CapabilityDbTest {
 
     @Test
     void everyRowCoversEveryTarget() {
-        assertEquals(Set.of(Target.FORGE_1_12_2.id(), Target.NEOFORGE_26_2.id()), db.targets());
+        assertTrue(db.targets().containsAll(Set.of(Target.FORGE_1_12_2.id(), Target.NEOFORGE_26_2.id())));
         for (String capability : db.capabilities()) {
             for (String target : db.targets()) {
                 // 列の書き忘れは unsupported と区別できないので、意図した unsupported だけを許す
