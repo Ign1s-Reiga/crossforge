@@ -1,0 +1,6 @@
+{
+  "type": "crossforge:shaped",
+  "pattern": ["II", " S", " S"],
+  "key": { "I": "cf:iron_ingot", "S": "cf:stick" },
+  "result": { "item": "examplemod:copper_hammer", "count": 1 }
+}

@@ -1,0 +1,19 @@
+[mod]
+id = "examplemod"
+name = "Example Mod"
+version = "1.0"
+entrypoint = "com.example.ExampleMod"
+license = "MIT"
+
+[crossforge]
+api = "1.0"
+modules = ["core", "registry", "events", "item-data", "content"]
+
+# 以下の版は形を示すための仮の値。Phase 0 で実際に解決できる組み合わせに確定させる。
+[targets."forge-1.12.2"]
+forge = "14.23.5.2860"
+mcp = "stable_39"
+toolchain = "retrofuturagradle"
+
+[targets."neoforge-26.2"]
+neoforge = "26.2.0.95"

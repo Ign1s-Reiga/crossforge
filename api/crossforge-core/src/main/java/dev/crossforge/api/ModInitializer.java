@@ -1,0 +1,9 @@
+package dev.crossforge.api;
+
+/**
+ * MOD の入口。crossforge.toml の entrypoint に指定したクラスが実装する。
+ */
+public interface ModInitializer {
+    /** レジストリ確定前に 1 回だけ呼ばれる。登録と購読はここで行う。 */
+    void onInitialize(ModContext ctx);
+}

@@ -1,0 +1,10 @@
+# コンテンツID対応表（素材の総称）。1.12.2 は鉱石辞書、26.2 はタグへ展開する。
+
+["cf:ingots/iron"]
+"forge-1.12.2" = { oredict = "ingotIron" }
+"neoforge-26.2" = { tag = "c:ingots/iron" }
+
+# バニラの銅は 1.12.2 に存在しない。1.12.2 では他の MOD が ingotCopper を登録している場合だけ解決できる。
+["cf:ingots/copper"]
+"forge-1.12.2" = { oredict = "ingotCopper" }
+"neoforge-26.2" = { tag = "c:ingots/copper" }

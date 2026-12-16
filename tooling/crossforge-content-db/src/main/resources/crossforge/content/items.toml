@@ -1,0 +1,14 @@
+# コンテンツID対応表（アイテム）。設計書 9 章。
+# 中立ID "cf:..." をキーに、各ターゲットでの表現を持つ。まずは MVP のレシピが参照するものだけを載せる。
+
+["cf:iron_ingot"]
+"forge-1.12.2" = { item = "minecraft:iron_ingot" }
+"neoforge-26.2" = { item = "minecraft:iron_ingot" }
+
+["cf:stick"]
+"forge-1.12.2" = { item = "minecraft:stick" }
+"neoforge-26.2" = { item = "minecraft:stick" }
+
+["cf:oak_planks"]
+"forge-1.12.2" = { item = "minecraft:planks", meta = 0 }
+"neoforge-26.2" = { item = "minecraft:oak_planks" }

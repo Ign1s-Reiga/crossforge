@@ -1,0 +1,117 @@
+# Capability Matrix（API 1.0）。設計書 13 章の表の機械可読版。
+# status: native / adapted / emulated / limited / unsupported / target-specific
+
+["core.entrypoint"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
+["core.side"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }
+
+["registry.item"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }
+
+["registry.block.simple"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }
+
+["registry.sound"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }
+
+["item.durability"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "adapted" }
+
+["item.use"]
+since = "1.0"
+"forge-1.12.2" = { status = "native", notes = ["use-result-consume: limited"] }
+"neoforge-26.2" = { status = "native" }
+
+["block.interact"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }
+
+["itemdata.int"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
+["itemdata.string"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
+["itemdata.default-on-item"]
+since = "1.0"
+"forge-1.12.2" = { status = "emulated", cost = "read-path" }
+"neoforge-26.2" = { status = "native" }
+
+["content.lang"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
+["content.model.item"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
+["content.blockstate"]
+since = "1.0"
+"forge-1.12.2" = { status = "limited", notes = ["single-variant-only"] }
+"neoforge-26.2" = { status = "adapted" }
+
+["content.recipe.crafting"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
+["content.recipe.group"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
+["sound.play"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }
+
+["networking.message"]
+since = "1.1"
+"forge-1.12.2" = { status = "unsupported" }
+"neoforge-26.2" = { status = "unsupported" }
+
+["modern.data-attachment"]
+since = "1.1"
+"forge-1.12.2" = { status = "unsupported" }
+"neoforge-26.2" = { status = "native" }
+
+["modern.datapack-registry"]
+since = "1.1"
+"forge-1.12.2" = { status = "unsupported" }
+"neoforge-26.2" = { status = "native" }
+
+["legacy.metadata"]
+since = "1.0"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "unsupported" }
+
+["rendering.custom"]
+since = "1.0"
+"forge-1.12.2" = { status = "target-specific" }
+"neoforge-26.2" = { status = "target-specific" }
+
+["worldgen"]
+since = "1.0"
+"forge-1.12.2" = { status = "target-specific" }
+"neoforge-26.2" = { status = "target-specific" }
