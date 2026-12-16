@@ -1,6 +1,7 @@
 package dev.crossforge.api.registry;
 
 import dev.crossforge.api.Handle;
+import dev.crossforge.api.Requires;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
 import dev.crossforge.api.world.CrossSound;
@@ -10,8 +11,10 @@ import dev.crossforge.api.world.CrossSound;
  * パスだけを渡し、名前空間は MOD ID になる。初期化が終わったあとの登録は拒否される。
  */
 public interface Registrar {
+    @Requires("registry.item")
     Handle<CrossItem> item(String path, ItemDef def);
 
+    @Requires("registry.sound")
     Handle<CrossSound> sound(String path);
 
     <T> DataKey<T> dataKey(String path, DataType<T> type, T defaultValue);

@@ -1,6 +1,9 @@
 package dev.crossforge.api.registry;
 
+import dev.crossforge.api.Requires;
 import dev.crossforge.api.event.ItemUseHandler;
+
+import java.util.Objects;
 
 /**
  * アイテムの定義。値を積んでから Registrar に渡す。
@@ -22,11 +25,15 @@ public final class ItemDef {
         if (n < 1 || n > 64) {
             throw new IllegalArgumentException("スタック数は 1 から 64 の範囲で指定します: " + n);
         }
+        if (durability > 0 && n != 1) {
+            throw new IllegalArgumentException("耐久値を持つアイテムのスタック数は 1 に限られます: " + n);
+        }
         this.maxStackSize = n;
         return this;
     }
 
     /** 耐久値を持たせる。指定するとスタック数は 1 になる。 */
+    @Requires("item.durability")
     public ItemDef durability(int maxDamage) {
         if (maxDamage < 1) {
             throw new IllegalArgumentException("耐久値は 1 以上で指定します: " + maxDamage);
@@ -37,12 +44,13 @@ public final class ItemDef {
     }
 
     public ItemDef creativeTab(CreativeTab tab) {
-        this.creativeTab = tab;
+        this.creativeTab = Objects.requireNonNull(tab, "tab");
         return this;
     }
 
+    @Requires("item.use")
     public ItemDef onUse(ItemUseHandler handler) {
-        this.useHandler = handler;
+        this.useHandler = Objects.requireNonNull(handler, "handler");
         return this;
     }
 

@@ -11,6 +11,7 @@ public interface ModContext {
     Target target();
 
     /** 物理的な実行側。論理側（ワールドがクライアント側かどうか）は各イベントの文脈で判定する。 */
+    @Requires("core.side")
     Side physicalSide();
 
     Capabilities capabilities();

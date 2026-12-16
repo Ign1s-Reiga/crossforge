@@ -5,5 +5,6 @@ package dev.crossforge.api;
  */
 public interface ModInitializer {
     /** レジストリ確定前に 1 回だけ呼ばれる。登録と購読はここで行う。 */
+    @Requires("core.entrypoint")
     void onInitialize(ModContext ctx);
 }

@@ -1,11 +1,16 @@
 package dev.crossforge.api.item;
 
+import dev.crossforge.api.Requires;
+
 /**
  * ItemStack に保存できる値の型。両ターゲットで同じ意味を持つ型だけを載せる。
  */
 public final class DataType<T> {
+    @Requires("itemdata.int")
     public static final DataType<Integer> INT = new DataType<>("int", Integer.class);
+    @Requires("itemdata.string")
     public static final DataType<String> STRING = new DataType<>("string", String.class);
+    @Requires("itemdata.bool")
     public static final DataType<Boolean> BOOL = new DataType<>("bool", Boolean.class);
 
     private final String name;
