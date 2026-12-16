@@ -56,8 +56,18 @@ class ModProjectTest {
         Diagnostic name = errors(VALID.replace("\"Example Mod\"", "'x\", modid=\"evil'")).get(0);
         assertEquals("CF1002", name.code());
         assertEquals("crossforge.toml:3", name.location());
+        assertEquals("CF1002", errors(VALID.replace("Example Mod", "${evil}")).get(0).code());
         assertEquals("CF1002", errors(VALID.replace("com.example.ExampleMod", "com.example.A; evil()")).get(0).code());
         assertEquals("CF1002", errors(VALID.replace("stable_39", "x\\\"); evil(\\\"")).get(0).code());
+    }
+
+    @Test
+    void rejectsTargetNamesThatAreNotPlainFolderNames() {
+        for (String name : List.of("../../evil-1.0", "forge-1.12.2/..", "C:evil-1", "forge")) {
+            assertEquals("CF1002", errors(VALID.replace("forge-1.12.2", name)).get(0).code(), name);
+        }
+        String withoutTables = VALID.substring(0, VALID.indexOf("[targets.")) + "[targets]\n\"forge-1.12.2\" = 1\n";
+        assertEquals("CF1002", errors(withoutTables).get(0).code());
     }
 
     @Test

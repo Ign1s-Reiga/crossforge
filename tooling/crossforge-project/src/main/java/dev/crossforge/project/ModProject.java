@@ -29,8 +29,11 @@ public record ModProject(Path root, String id, String name, String version, Stri
     private static final Pattern VERSION = Pattern.compile("[0-9A-Za-z][0-9A-Za-z._+-]*");
     private static final Pattern CLASS_NAME = Pattern.compile("([A-Za-z_][A-Za-z0-9_]*\\.)+[A-Za-z_][A-Za-z0-9_]*");
     private static final Pattern API_VERSION = Pattern.compile("[0-9]+\\.[0-9]+");
-    private static final Pattern TEXT = Pattern.compile("[^\"\\\\\\p{Cntrl}]+");
+    private static final Pattern TEXT = Pattern.compile("[^\"$\\\\\\p{Cntrl}]+");
     private static final Pattern MODULE = Pattern.compile("[a-z][a-z-]*");
+    // 生成先のフォルダ名になるため、区切り文字や .. を含む名前はここで弾く
+    private static final Pattern TARGET = Pattern.compile("[a-z]+-[0-9]+(\\.[0-9]+)*");
+    private static final Pattern SETTING = Pattern.compile("[a-z]+");
 
     public Path commonJava() {
         return root.resolve("src/common/java");
@@ -113,12 +116,16 @@ public record ModProject(Path root, String id, String name, String version, Stri
                 return targets;
             }
             for (String target : table.keySet()) {
+                check("ターゲット名", target, table.inputPositionOf(List.of(target)), TARGET);
+                if (!(table.get(List.of(target)) instanceof TomlTable entry)) {
+                    errors.add(Diagnostic.error("CF1002", "targets." + target + " はテーブルで書きます", at(table.inputPositionOf(List.of(target)))));
+                    continue;
+                }
                 Map<String, String> settings = new LinkedHashMap<>();
-                if (table.get(List.of(target)) instanceof TomlTable entry) {
-                    for (String key : entry.keySet()) {
-                        settings.put(key, check("targets." + target + "." + key, entry.get(List.of(key)),
-                                entry.inputPositionOf(List.of(key)), VERSION));
-                    }
+                for (String key : entry.keySet()) {
+                    TomlPosition position = entry.inputPositionOf(List.of(key));
+                    check("targets." + target + " の設定名", key, position, SETTING);
+                    settings.put(key, check("targets." + target + "." + key, entry.get(List.of(key)), position, VERSION));
                 }
                 targets.put(target, settings);
             }
