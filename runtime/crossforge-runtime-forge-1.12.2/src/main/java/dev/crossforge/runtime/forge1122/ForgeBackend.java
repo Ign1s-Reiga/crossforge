@@ -7,6 +7,8 @@ import dev.crossforge.api.Target;
 import dev.crossforge.api.item.CrossItemStack;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
+import dev.crossforge.api.registry.BlockDef;
+import dev.crossforge.api.registry.CrossBlock;
 import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.world.CrossSound;
@@ -18,8 +20,8 @@ import dev.crossforge.spi.RegistryBackend;
 import dev.crossforge.spi.StackBackend;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -38,6 +40,8 @@ import java.util.Optional;
  */
 public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, StackBackend {
     private final Map<CrossForgeItem, DeferredHandle<CrossItem>> items = new LinkedHashMap<>();
+    private final Map<CrossForgeBlock, DeferredHandle<CrossBlock>> blocks = new LinkedHashMap<>();
+    private final List<ItemBlock> blockItems = new ArrayList<>();
     private final Map<SoundEvent, DeferredHandle<CrossSound>> sounds = new LinkedHashMap<>();
 
     @Override
@@ -73,7 +77,7 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     @Override
     public Handle<CrossItem> registerItem(Id id, ItemDef def) {
         CrossForgeItem item = new CrossForgeItem(def);
-        item.setRegistryName(location(id));
+        item.setRegistryName(NativeValues.location(id));
         item.setTranslationKey(id.namespace() + "." + id.path());
         DeferredHandle<CrossItem> handle = new DeferredHandle<>(id);
         items.put(item, handle);
@@ -81,9 +85,22 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     }
 
     @Override
+    public Handle<CrossBlock> registerBlock(Id id, BlockDef def) {
+        CrossForgeBlock block = new CrossForgeBlock(def);
+        block.setRegistryName(NativeValues.location(id));
+        block.setTranslationKey(id.namespace() + "." + id.path());
+        ItemBlock item = new ItemBlock(block);
+        item.setRegistryName(NativeValues.location(id));
+        blockItems.add(item);
+        DeferredHandle<CrossBlock> handle = new DeferredHandle<>(id);
+        blocks.put(block, handle);
+        return handle;
+    }
+
+    @Override
     public Handle<CrossSound> registerSound(Id id) {
-        SoundEvent sound = new SoundEvent(location(id));
-        sound.setRegistryName(location(id));
+        SoundEvent sound = new SoundEvent(NativeValues.location(id));
+        sound.setRegistryName(NativeValues.location(id));
         DeferredHandle<CrossSound> handle = new DeferredHandle<>(id);
         sounds.put(sound, handle);
         return handle;
@@ -104,14 +121,21 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
         return ((ForgeStack) stack).stack();
     }
 
-    Iterable<? extends Item> items() {
-        return new ArrayList<>(items.keySet());
+    /** 登録したすべてのアイテム。ブロックのアイテムも含む。 */
+    Iterable<Item> items() {
+        List<Item> all = new ArrayList<>(items.keySet());
+        all.addAll(blockItems);
+        return all;
     }
 
     /** ブロックは最初に登録されるレジストリ。全 MOD の preInit が終わっているので、ここで登録を締め切る。 */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRegisterBlocks(RegistryEvent.Register<Block> event) {
         CrossForgeRuntime.get().freeze();
+        blocks.forEach((block, handle) -> {
+            event.getRegistry().register(block);
+            handle.bind(handle::id);
+        });
     }
 
     @SubscribeEvent
@@ -120,6 +144,7 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
             event.getRegistry().register(item);
             handle.bind(handle::id);
         });
+        blockItems.forEach(event.getRegistry()::register);
     }
 
     @SubscribeEvent
@@ -128,9 +153,5 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
             event.getRegistry().register(sound);
             handle.bind(new ForgeSound(handle.id(), sound));
         });
-    }
-
-    private static ResourceLocation location(Id id) {
-        return new ResourceLocation(id.namespace(), id.path());
     }
 }

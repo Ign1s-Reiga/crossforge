@@ -1,11 +1,8 @@
 package dev.crossforge.runtime.forge1122;
 
-import dev.crossforge.api.event.Hand;
 import dev.crossforge.api.event.UseResult;
-import dev.crossforge.api.registry.CreativeTab;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.runtime.SimpleItemUseContext;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,7 +19,7 @@ final class CrossForgeItem extends Item {
         this.def = def;
         setMaxStackSize(def.maxStackSize());
         setMaxDamage(def.durability());
-        setCreativeTab(tab(def.creativeTab()));
+        setCreativeTab(NativeValues.tab(def.creativeTab()));
     }
 
     @Override
@@ -32,8 +29,7 @@ final class CrossForgeItem extends Item {
         }
         ItemStack stack = player.getHeldItem(hand);
         UseResult result = def.useHandler().use(new SimpleItemUseContext(
-                new ForgePlayer(player), new ForgeStack(stack),
-                hand == EnumHand.MAIN_HAND ? Hand.MAIN_HAND : Hand.OFF_HAND, new ForgeWorld(world)));
+                new ForgePlayer(player), new ForgeStack(stack), NativeValues.hand(hand), new ForgeWorld(world)));
         return new ActionResult<>(nativeResult(result), stack);
     }
 
@@ -47,28 +43,6 @@ final class CrossForgeItem extends Item {
                 return EnumActionResult.FAIL;
             default:
                 return EnumActionResult.PASS;
-        }
-    }
-
-    // shortcut: クリエイティブタブの対応表は仮のもの。設計書 22 章の未解決事項が決まったら見直す
-    private static CreativeTabs tab(CreativeTab tab) {
-        switch (tab) {
-            case BUILDING_BLOCKS:
-                return CreativeTabs.BUILDING_BLOCKS;
-            case DECORATIONS:
-                return CreativeTabs.DECORATIONS;
-            case REDSTONE:
-                return CreativeTabs.REDSTONE;
-            case TOOLS:
-                return CreativeTabs.TOOLS;
-            case COMBAT:
-                return CreativeTabs.COMBAT;
-            case FOOD:
-                return CreativeTabs.FOOD;
-            case MATERIALS:
-                return CreativeTabs.MATERIALS;
-            default:
-                return CreativeTabs.MISC;
         }
     }
 }
