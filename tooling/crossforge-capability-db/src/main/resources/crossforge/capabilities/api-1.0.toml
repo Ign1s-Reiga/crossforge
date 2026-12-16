@@ -28,7 +28,8 @@ since = "1.0"
 
 ["item.durability"]
 since = "1.0"
-"forge-1.12.2" = { status = "native" }
+# 1.12.2 は残り 0 でもすぐには壊れないため、ランタイムが現代版に合わせる
+"forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["item.use"]
