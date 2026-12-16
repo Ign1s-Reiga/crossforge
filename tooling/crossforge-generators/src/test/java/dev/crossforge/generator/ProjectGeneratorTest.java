@@ -114,10 +114,29 @@ class ProjectGeneratorTest {
 
     @Test
     void refusesToWriteOutsideTheOutputFolder() {
-        GeneratedFiles files = new GeneratedFiles(root.resolve("out"));
+        GeneratedFiles files = new GeneratedFiles(root, root.resolve("out"));
         assertThrows(IllegalArgumentException.class, () -> files.write("../evil.txt", ""));
         assertThrows(IllegalArgumentException.class, () -> files.write("generated/../../evil.txt", ""));
         assertFalse(Files.exists(root.resolve("evil.txt")));
+    }
+
+    @Test
+    void refusesToFollowLinks() throws Exception {
+        Path outside = Files.createDirectories(root.resolve("outside"));
+        Path project = Files.createDirectories(root.resolve("mod"));
+        link(project.resolve(".crossforge"), outside);
+        GeneratedFiles files = new GeneratedFiles(project, project.resolve(".crossforge/common"));
+        assertEquals("CF1006", assertThrows(DiagnosticException.class, () -> files.write("build.gradle.kts", "")).diagnostics().get(0).code());
+        assertFalse(Files.exists(outside.resolve("common")));
+    }
+
+    /** Windows では、管理者権限なしで作れるジャンクションを使う。 */
+    private static void link(Path link, Path target) throws Exception {
+        if (System.getProperty("os.name").startsWith("Windows")) {
+            assertEquals(0, new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), target.toString()).start().waitFor());
+        } else {
+            Files.createSymbolicLink(link, target);
+        }
     }
 
     private String errorAfterReplacing(String from, String to) throws IOException {

@@ -46,7 +46,7 @@ public final class ProjectGenerator {
      */
     public List<Diagnostic> generate(ModProject project, NeutralResources resources) throws IOException {
         List<Diagnostic> diagnostics = new ArrayList<>();
-        GeneratedFiles common = new GeneratedFiles(commonBuild(project));
+        GeneratedFiles common = new GeneratedFiles(project.root(), commonBuild(project));
         CommonBuild.generate(project, versions, repository, common);
         writeWrapper(common);
 
@@ -57,7 +57,7 @@ public final class ProjectGenerator {
                         "使えるターゲット: " + TargetProfile.ALL.stream().map(p -> p.target().id()).collect(Collectors.joining(", "))));
                 continue;
             }
-            GeneratedFiles files = new GeneratedFiles(project.targetBuild(target));
+            GeneratedFiles files = new GeneratedFiles(project.root(), project.targetBuild(target));
             Generation gen = new Generation(project, target, project.targets().get(target), resources, content, versions,
                     repository, files, diagnostics);
             for (Generator generator : profile.get().generators()) {
@@ -79,7 +79,7 @@ public final class ProjectGenerator {
 
     /** {@link #generate} の結果を 1 つにまとめて IDE で開くためのファイルを、MOD のフォルダに書く。 */
     public void generateIde(ModProject project) throws IOException {
-        GeneratedFiles files = new GeneratedFiles(project.root());
+        GeneratedFiles files = new GeneratedFiles(project.root(), project.root());
         IdeProject.generate(project, files);
         if (!Files.exists(project.root().resolve("gradlew"))) {
             writeWrapper(files);

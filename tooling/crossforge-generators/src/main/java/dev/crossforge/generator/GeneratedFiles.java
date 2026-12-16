@@ -1,8 +1,12 @@
 package dev.crossforge.generator;
 
+import dev.crossforge.project.Diagnostic;
+import dev.crossforge.project.DiagnosticException;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -12,10 +16,13 @@ import java.util.stream.Stream;
 
 /** 生成先フォルダ。フォルダの外への書き込みを拒否し、内容が変わらないファイルには触れない。 */
 final class GeneratedFiles {
+    private final Path project;
     private final Path root;
     private final Set<Path> written = new HashSet<>();
 
-    GeneratedFiles(Path root) {
+    /** @param root 生成先。project と同じか、その中にある */
+    GeneratedFiles(Path project, Path root) {
+        this.project = project.toAbsolutePath().normalize();
         this.root = root.toAbsolutePath().normalize();
     }
 
@@ -28,10 +35,23 @@ final class GeneratedFiles {
         if (!file.startsWith(root) || file.equals(root)) {
             throw new IllegalArgumentException("生成先の外に書き込もうとしました: " + path);
         }
+        rejectLinks(file);
         written.add(file);
         if (!Files.exists(file) || !Arrays.equals(Files.readAllBytes(file), content)) {
             Files.createDirectories(file.getParent());
             Files.write(file, content);
+        }
+    }
+
+    /** 受け取った MOD のフォルダにリンクが仕込まれていても、その先には書かない。 */
+    private void rejectLinks(Path file) throws IOException {
+        Path existing = file;
+        while (!Files.exists(existing, LinkOption.NOFOLLOW_LINKS)) {
+            existing = existing.getParent();
+        }
+        // isSymbolicLink は Windows のジャンクションを見分けられないため、実際のパスで比べる
+        if (!existing.toRealPath().equals(project.toRealPath().resolve(project.relativize(existing)).normalize())) {
+            throw new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、書き込みません", existing.toString()));
         }
     }
 
