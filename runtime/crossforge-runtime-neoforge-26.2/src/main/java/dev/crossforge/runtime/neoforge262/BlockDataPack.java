@@ -1,0 +1,126 @@
+package dev.crossforge.runtime.neoforge262;
+
+import dev.crossforge.api.Id;
+import dev.crossforge.api.registry.BlockDef;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.AbstractPackResources;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackCompatibility;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.world.flag.FeatureFlagSet;
+import org.jspecify.annotations.Nullable;
+
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+/**
+ * {@link BlockDef} から組み立てるデータパック。現代版のドロップと採掘道具はデータで決まるが、1.12.2 ではコードで決まる。
+ * 共通コードに一度書けば済むように、ここで補う。優先順位は一番下なので、MOD やデータパックのルートテーブルで上書きできる。
+ */
+final class BlockDataPack extends AbstractPackResources {
+    private static final String ID = "crossforge_blocks";
+
+    private final Map<Identifier, byte[]> files = new TreeMap<>();
+
+    private BlockDataPack(PackLocationInfo location, Map<Id, BlockDef> blocks) {
+        super(location);
+        blocks.keySet().forEach(id -> put(id.namespace(), "loot_table/blocks/" + id.path(), dropSelf(id)));
+        blocks.entrySet().stream()
+                .collect(Collectors.groupingBy(entry -> tool(entry.getValue()), TreeMap::new, Collectors.mapping(Map.Entry::getKey, Collectors.toList())))
+                .forEach((tool, ids) -> put("minecraft", "tags/block/mineable/" + tool, tag(ids)));
+    }
+
+    static Pack create(Map<Id, BlockDef> blocks) {
+        PackLocationInfo location = new PackLocationInfo(ID, Component.literal("CrossForge"), PackSource.BUILT_IN, Optional.empty());
+        Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
+            @Override
+            public PackResources openPrimary(PackLocationInfo info) {
+                return new BlockDataPack(info, blocks);
+            }
+
+            @Override
+            public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
+                return openPrimary(info);
+            }
+        };
+        Pack.Metadata metadata = new Pack.Metadata(
+                Component.literal("CrossForge"), PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), true);
+        return new Pack(location, supplier, metadata, new PackSelectionConfig(true, Pack.Position.BOTTOM, true));
+    }
+
+    private static String tool(BlockDef def) {
+        return switch (def.material()) {
+            case STONE, METAL -> "pickaxe";
+            case WOOD -> "axe";
+            case DIRT -> "shovel";
+        };
+    }
+
+    // ID は小文字、数字、アンダースコア、スラッシュだけなので、そのまま JSON に埋め込める
+    private static String dropSelf(Id id) {
+        return """
+                {"type": "minecraft:block", "pools": [{"rolls": 1.0,
+                  "conditions": [{"condition": "minecraft:survives_explosion"}],
+                  "entries": [{"type": "minecraft:item", "name": "%s"}]}]}
+                """.formatted(id);
+    }
+
+    private static String tag(List<Id> ids) {
+        return ids.stream().map(id -> "\"" + id + "\"").collect(Collectors.joining(", ", "{\"values\": [", "]}"));
+    }
+
+    private void put(String namespace, String path, String json) {
+        files.put(Identifier.fromNamespaceAndPath(namespace, path + ".json"), json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Override
+    public @Nullable IoSupplier<InputStream> getRootResource(String... path) {
+        return null;
+    }
+
+    @Override
+    public @Nullable IoSupplier<InputStream> getResource(PackType type, Identifier location) {
+        byte[] content = type == PackType.SERVER_DATA ? files.get(location) : null;
+        return content == null ? null : () -> new ByteArrayInputStream(content);
+    }
+
+    @Override
+    public void listResources(PackType type, String namespace, String directory, ResourceOutput output) {
+        files.keySet().stream()
+                .filter(file -> file.getNamespace().equals(namespace) && file.getPath().startsWith(directory + "/"))
+                .forEach(file -> {
+                    IoSupplier<InputStream> resource = getResource(type, file);
+                    if (resource != null) {
+                        output.accept(file, resource);
+                    }
+                });
+    }
+
+    @Override
+    public Set<String> getNamespaces(PackType type) {
+        return type == PackType.SERVER_DATA ? files.keySet().stream().map(Identifier::getNamespace).collect(Collectors.toSet()) : Set.of();
+    }
+
+    @Override
+    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> type) {
+        return null;
+    }
+
+    @Override
+    public void close() {
+    }
+}

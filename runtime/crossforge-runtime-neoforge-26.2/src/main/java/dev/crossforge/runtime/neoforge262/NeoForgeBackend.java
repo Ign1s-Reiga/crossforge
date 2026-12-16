@@ -8,7 +8,9 @@ import dev.crossforge.api.Target;
 import dev.crossforge.api.item.CrossItemStack;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
+import dev.crossforge.api.registry.BlockDef;
 import dev.crossforge.api.registry.CreativeTab;
+import dev.crossforge.api.registry.CrossBlock;
 import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.world.CrossSound;
@@ -19,30 +21,44 @@ import dev.crossforge.spi.RegistryBackend;
 import dev.crossforge.spi.StackBackend;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** 登録内容をためておき、{@link RegisterEvent} でまとめて登録する。 */
 public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend, StackBackend {
-    private record PendingItem(ItemDef def, DeferredHandle<CrossItem> handle) {
+    /** 登録待ちの要素。 */
+    private record Pending<D, T>(D def, DeferredHandle<T> handle) {
     }
 
-    private final List<PendingItem> items = new ArrayList<>();
+    /** 登録が終わったアイテムと、それを並べるクリエイティブタブ。ブロックのアイテムも含む。 */
+    private record TabEntry(CreativeTab tab, Item item) {
+    }
+
+    private final List<Pending<ItemDef, CrossItem>> items = new ArrayList<>();
+    private final List<Pending<BlockDef, CrossBlock>> blocks = new ArrayList<>();
+    private final List<TabEntry> tabEntries = new ArrayList<>();
     private final List<DeferredHandle<CrossSound>> sounds = new ArrayList<>();
     private final List<ComponentKey<?>> dataKeys = new ArrayList<>();
 
@@ -79,7 +95,14 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     @Override
     public Handle<CrossItem> registerItem(Id id, ItemDef def) {
         DeferredHandle<CrossItem> handle = new DeferredHandle<>(id);
-        items.add(new PendingItem(def, handle));
+        items.add(new Pending<>(def, handle));
+        return handle;
+    }
+
+    @Override
+    public Handle<CrossBlock> registerBlock(Id id, BlockDef def) {
+        DeferredHandle<CrossBlock> handle = new DeferredHandle<>(id);
+        blocks.add(new Pending<>(def, handle));
         return handle;
     }
 
@@ -115,33 +138,53 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     void onRegister(RegisterEvent event) {
         CrossForgeRuntime.get().freeze();
         event.register(Registries.DATA_COMPONENT_TYPE, helper ->
-                dataKeys.forEach(key -> helper.register(identifier(key.id()), key.component())));
+                dataKeys.forEach(key -> helper.register(NativeValues.identifier(key.id()), key.component())));
         event.register(Registries.SOUND_EVENT, helper -> sounds.forEach(handle -> {
-            SoundEvent sound = SoundEvent.createVariableRangeEvent(identifier(handle.id()));
-            helper.register(identifier(handle.id()), sound);
+            SoundEvent sound = SoundEvent.createVariableRangeEvent(NativeValues.identifier(handle.id()));
+            helper.register(NativeValues.identifier(handle.id()), sound);
             handle.bind(new NeoForgeSound(handle.id(), sound));
         }));
-        event.register(Registries.ITEM, helper -> items.forEach(pending -> {
-            CrossForgeItem item = new CrossForgeItem(properties(pending), pending.def());
-            helper.register(identifier(pending.handle().id()), item);
-            pending.handle().bind(new RegisteredItem(pending.handle().id(), item));
+        // ブロックのレジストリはアイテムより先に来る
+        event.register(Registries.BLOCK, helper -> blocks.forEach(pending -> {
+            Identifier id = NativeValues.identifier(pending.handle().id());
+            BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id));
+            helper.register(id, new CrossForgeBlock(properties, pending.def()));
+            pending.handle().bind(pending.handle()::id);
         }));
+        event.register(Registries.ITEM, helper -> {
+            for (Pending<ItemDef, CrossItem> pending : items) {
+                Identifier id = NativeValues.identifier(pending.handle().id());
+                Item item = new CrossForgeItem(itemProperties(id), pending.def());
+                helper.register(id, item);
+                tabEntries.add(new TabEntry(pending.def().creativeTab(), item));
+                pending.handle().bind(pending.handle()::id);
+            }
+            for (Pending<BlockDef, CrossBlock> pending : blocks) {
+                Identifier id = NativeValues.identifier(pending.handle().id());
+                Item item = new BlockItem(BuiltInRegistries.BLOCK.getValue(id), itemProperties(id).useBlockDescriptionPrefix());
+                helper.register(id, item);
+                tabEntries.add(new TabEntry(pending.def().creativeTab(), item));
+            }
+        });
+    }
+
+    void onAddPacks(AddPackFindersEvent event) {
+        if (event.getPackType() == PackType.SERVER_DATA && !blocks.isEmpty()) {
+            Map<Id, BlockDef> defs = blocks.stream().collect(Collectors.toMap(pending -> pending.handle().id(), Pending::def));
+            event.addRepositorySource(consumer -> consumer.accept(BlockDataPack.create(defs)));
+        }
     }
 
     void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        for (PendingItem pending : items) {
-            if (event.getTabKey().equals(tab(pending.def().creativeTab()))) {
-                event.accept(((RegisteredItem) pending.handle().get()).item());
+        for (TabEntry entry : tabEntries) {
+            if (event.getTabKey().equals(tab(entry.tab()))) {
+                event.accept(entry.item());
             }
         }
     }
 
-    private static Item.Properties properties(PendingItem pending) {
-        Item.Properties properties = new Item.Properties()
-                .setId(ResourceKey.create(Registries.ITEM, identifier(pending.handle().id())));
-        return pending.def().durability() > 0
-                ? properties.durability(pending.def().durability())
-                : properties.stacksTo(pending.def().maxStackSize());
+    private static Item.Properties itemProperties(Identifier id) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
     }
 
     // shortcut: クリエイティブタブの対応表は仮のもの。設計書 22 章の未解決事項が決まったら見直す
@@ -155,10 +198,6 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
             case FOOD -> CreativeModeTabs.FOOD_AND_DRINKS;
             case MATERIALS, MISC -> CreativeModeTabs.INGREDIENTS;
         };
-    }
-
-    private static Identifier identifier(Id id) {
-        return Identifier.fromNamespaceAndPath(id.namespace(), id.path());
     }
 
     @SuppressWarnings("unchecked")
@@ -175,8 +214,5 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
         if (type == DataType.STRING) return (StreamCodec<ByteBuf, T>) (StreamCodec<ByteBuf, ?>) ByteBufCodecs.STRING_UTF8;
         if (type == DataType.BOOL) return (StreamCodec<ByteBuf, T>) (StreamCodec<ByteBuf, ?>) ByteBufCodecs.BOOL;
         throw new IllegalArgumentException("対応していない型です: " + type);
-    }
-
-    private record RegisteredItem(Id id, Item item) implements CrossItem {
     }
 }

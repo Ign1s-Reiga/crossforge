@@ -1,6 +1,5 @@
 package dev.crossforge.runtime.neoforge262;
 
-import dev.crossforge.api.event.Hand;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.runtime.SimpleItemUseContext;
 import net.minecraft.world.InteractionHand;
@@ -14,7 +13,7 @@ final class CrossForgeItem extends Item {
     private final ItemDef def;
 
     CrossForgeItem(Properties properties, ItemDef def) {
-        super(properties);
+        super(def.durability() > 0 ? properties.durability(def.durability()) : properties.stacksTo(def.maxStackSize()));
         this.def = def;
     }
 
@@ -23,13 +22,7 @@ final class CrossForgeItem extends Item {
         if (def.useHandler() == null) {
             return super.use(level, player, hand);
         }
-        return switch (def.useHandler().use(new SimpleItemUseContext(
-                new NeoForgePlayer(player), new NeoForgeStack(player.getItemInHand(hand)),
-                hand == InteractionHand.MAIN_HAND ? Hand.MAIN_HAND : Hand.OFF_HAND, new NeoForgeWorld(level)))) {
-            case SUCCESS -> InteractionResult.SUCCESS;
-            case CONSUME -> InteractionResult.CONSUME;
-            case PASS -> InteractionResult.PASS;
-            case FAIL -> InteractionResult.FAIL;
-        };
+        return NativeValues.result(def.useHandler().use(new SimpleItemUseContext(
+                new NeoForgePlayer(player), new NeoForgeStack(player.getItemInHand(hand)), NativeValues.hand(hand), new NeoForgeWorld(level))));
     }
 }
