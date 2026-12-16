@@ -130,6 +130,15 @@ class ProjectGeneratorTest {
         assertFalse(Files.exists(outside.resolve("common")));
     }
 
+    @Test
+    void neverDeletesThroughLinks() throws Exception {
+        generate();
+        write("outside/precious.txt", "keep");
+        link(root.resolve(".crossforge/targets/forge-1.12.2/generated/resources/linked"), root.resolve("outside"));
+        assertEquals("CF1006", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
+        assertEquals("keep", Files.readString(root.resolve("outside/precious.txt")));
+    }
+
     /** Windows では、管理者権限なしで作れるジャンクションを使う。 */
     private static void link(Path link, Path target) throws Exception {
         if (System.getProperty("os.name").startsWith("Windows")) {

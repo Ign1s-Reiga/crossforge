@@ -43,7 +43,7 @@ final class GeneratedFiles {
         }
     }
 
-    /** 受け取った MOD のフォルダにリンクが仕込まれていても、その先には書かない。 */
+    /** 受け取った MOD のフォルダにリンクが仕込まれていても、その先のファイルには触れない。 */
     private void rejectLinks(Path file) throws IOException {
         Path existing = file;
         while (!Files.exists(existing, LinkOption.NOFOLLOW_LINKS)) {
@@ -51,7 +51,7 @@ final class GeneratedFiles {
         }
         // isSymbolicLink は Windows のジャンクションを見分けられないため、実際のパスで比べる
         if (!existing.toRealPath().equals(project.toRealPath().resolve(project.relativize(existing)).normalize())) {
-            throw new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、書き込みません", existing.toString()));
+            throw new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、処理を止めました", existing.toString()));
         }
     }
 
@@ -66,6 +66,8 @@ final class GeneratedFiles {
             stale = walk.filter(Files::isRegularFile).filter(file -> !written.contains(file)).toList();
         }
         for (Path file : stale) {
+            // Files.walk は Windows のジャンクションの先まで辿るため、消す直前にも調べる
+            rejectLinks(file);
             Files.delete(file);
         }
     }
