@@ -72,6 +72,11 @@ since = "1.0"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
+["content.model.block"]
+since = "1.0"
+"forge-1.12.2" = { status = "adapted" }
+"neoforge-26.2" = { status = "adapted" }
+
 ["content.blockstate"]
 since = "1.0"
 "forge-1.12.2" = { status = "limited", notes = ["single-variant-only"] }

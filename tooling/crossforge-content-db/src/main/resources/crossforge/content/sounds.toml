@@ -3,3 +3,7 @@
 ["cf:anvil_land"]
 "forge-1.12.2" = { sound = "minecraft:block.anvil.land" }
 "neoforge-26.2" = { sound = "minecraft:block.anvil.land" }
+
+["cf:note_bell"]
+"forge-1.12.2" = { sound = "minecraft:block.note.bell" }
+"neoforge-26.2" = { sound = "minecraft:block.note_block.bell" }
