@@ -1,0 +1,6 @@
+{
+  "type": "crossforge:shaped",
+  "pattern": ["IP", " S"],
+  "key": { "I": "cf:ingots/iron", "P": "cf:oak_planks", "S": "cf:stick" },
+  "result": { "item": "testmod:hammer", "count": 2 }
+}

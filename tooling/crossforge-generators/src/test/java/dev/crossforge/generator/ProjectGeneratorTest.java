@@ -1,0 +1,142 @@
+package dev.crossforge.generator;
+
+import dev.crossforge.project.Diagnostic;
+import dev.crossforge.project.DiagnosticException;
+import dev.crossforge.project.ModProject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ProjectGeneratorTest {
+    private static final String RECIPE = "src/common/resources/crossforge/recipes/hammer.json";
+
+    @TempDir
+    Path root;
+
+    @BeforeEach
+    void copyFixture() throws Exception {
+        for (Map.Entry<String, String> file : read(fixture("/project")).entrySet()) {
+            write(file.getKey(), file.getValue());
+        }
+        Files.createDirectories(root.resolve("src/common/resources/crossforge/textures/item"));
+        Files.write(root.resolve("src/common/resources/crossforge/textures/item/hammer.png"), new byte[] {1, 2, 3});
+    }
+
+    /** 期待値は src/test/resources/golden。出力を変えたら、差分を確認して期待値も直す。 */
+    @ParameterizedTest
+    @ValueSource(strings = {"forge-1.12.2", "neoforge-26.2"})
+    void matchesGoldenFiles(String target) throws Exception {
+        assertEquals(List.of(), generate());
+        Path generated = root.resolve(".crossforge/targets").resolve(target).resolve("generated");
+        Path texture = generated.resolve("resources/assets/testmod/textures/" + (target.startsWith("forge") ? "items" : "item") + "/hammer.png");
+        assertTrue(Files.exists(texture));
+        Files.delete(texture);
+        String version = new ToolVersions().get("crossforge");
+        Map<String, String> actual = read(generated);
+        actual.replaceAll((path, text) -> text.replace("[" + version + ",", "[<crossforge>,"));
+        assertEquals(read(fixture("/golden/" + target)), actual);
+    }
+
+    @Test
+    void buildScriptsUseCatalogVersionsAndSettings() throws Exception {
+        generate();
+        String forge = Files.readString(root.resolve(".crossforge/targets/forge-1.12.2/build.gradle.kts"));
+        assertTrue(forge.contains("JavaLanguageVersion.of(8)") && forge.contains("mcpMappingVersion.set(\"39\")") && forge.contains(":dev\")"), forge);
+        String neoforge = Files.readString(root.resolve(".crossforge/targets/neoforge-26.2/build.gradle.kts"));
+        assertTrue(neoforge.contains("JavaLanguageVersion.of(25)") && neoforge.contains("version = \"26.2.0.95\""), neoforge);
+        assertTrue(neoforge.contains("maven(\"file:///repo\\$x/\")"), neoforge);
+        assertTrue(Files.exists(root.resolve(".crossforge/common/gradle/wrapper/gradle-wrapper.jar")));
+    }
+
+    @Test
+    void removesFilesThatAreNoLongerGenerated() throws Exception {
+        generate();
+        Path recipe = root.resolve(".crossforge/targets/neoforge-26.2/generated/resources/data/testmod/recipe/hammer.json");
+        assertTrue(Files.exists(recipe));
+        Files.delete(root.resolve(RECIPE));
+        generate();
+        assertFalse(Files.exists(recipe));
+    }
+
+    @Test
+    void reportsUnresolvableContentOnce() throws Exception {
+        write(RECIPE, Files.readString(root.resolve(RECIPE)).replace("cf:stick", "minecraft:stick"));
+        List<Diagnostic> errors = assertThrows(DiagnosticException.class, this::generate).diagnostics();
+        assertEquals(1, errors.size(), errors.toString());
+        assertEquals("CF1301", errors.get(0).code());
+        assertEquals(RECIPE, errors.get(0).location());
+    }
+
+    @Test
+    void warnsAboutMissingTextures() throws Exception {
+        Files.delete(root.resolve("src/common/resources/crossforge/textures/item/hammer.png"));
+        assertEquals(List.of("CF1304"), generate().stream().map(Diagnostic::code).toList());
+    }
+
+    @Test
+    void rejectsUnsupportedConfiguration() throws Exception {
+        assertEquals("CF1001", errorAfterReplacing("forge-1.12.2", "forge-1.7.10"));
+        assertEquals("CF1002", errorAfterReplacing("14.23.5.2847", "14.23.5.2860"));
+        assertEquals("CF1002", errorAfterReplacing("mcp =", "mapping ="));
+        assertEquals("CF1002", errorAfterReplacing("\"registry\"", "\"rendering\""));
+        write("src/common/resources/crossforge/blockstates/hammer.json", "{}");
+        assertEquals("CF1302", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
+    }
+
+    @Test
+    void refusesToWriteOutsideTheOutputFolder() {
+        GeneratedFiles files = new GeneratedFiles(root.resolve("out"));
+        assertThrows(IllegalArgumentException.class, () -> files.write("../evil.txt", ""));
+        assertThrows(IllegalArgumentException.class, () -> files.write("generated/../../evil.txt", ""));
+        assertFalse(Files.exists(root.resolve("evil.txt")));
+    }
+
+    private String errorAfterReplacing(String from, String to) throws IOException {
+        String original = Files.readString(root.resolve(ModProject.FILE));
+        write(ModProject.FILE, original.replace(from, to));
+        String code = assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code();
+        write(ModProject.FILE, original);
+        return code;
+    }
+
+    private List<Diagnostic> generate() throws IOException {
+        ModProject project = ModProject.load(root);
+        return new ProjectGenerator("file:///repo$x/").generate(project, new NeutralResources(project));
+    }
+
+    private void write(String path, String text) throws IOException {
+        Path file = root.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text);
+    }
+
+    private static Path fixture(String name) throws URISyntaxException {
+        return Path.of(ProjectGeneratorTest.class.getResource(name).toURI());
+    }
+
+    private static Map<String, String> read(Path folder) throws IOException {
+        Map<String, String> files = new TreeMap<>();
+        try (Stream<Path> walk = Files.walk(folder)) {
+            for (Path file : walk.filter(Files::isRegularFile).toList()) {
+                files.put(folder.relativize(file).toString().replace('\\', '/'), Files.readString(file));
+            }
+        }
+        return files;
+    }
+}

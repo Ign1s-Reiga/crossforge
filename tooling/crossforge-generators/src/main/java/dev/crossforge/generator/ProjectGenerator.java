@@ -1,0 +1,86 @@
+package dev.crossforge.generator;
+
+import dev.crossforge.content.ContentDb;
+import dev.crossforge.project.Diagnostic;
+import dev.crossforge.project.DiagnosticException;
+import dev.crossforge.project.ModProject;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/** crossforge.toml と中立リソースから、.crossforge/ 以下のビルド一式を生成する。 */
+public final class ProjectGenerator {
+    private static final List<String> WRAPPER = List.of("gradlew", "gradlew.bat", "gradle/gradle-daemon-jvm.properties",
+            "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties");
+
+    private final ToolVersions versions = new ToolVersions();
+    private final ContentDb content = new ContentDb();
+    private final String repository;
+
+    /** @param repository CrossForge の成果物を置いた Maven リポジトリの URL */
+    public ProjectGenerator(String repository) {
+        this.repository = repository;
+    }
+
+    /** 共通コードのビルドのフォルダ。 */
+    public static Path commonBuild(ModProject project) {
+        return project.work().resolve("common");
+    }
+
+    /** 共通コードのクラスファイルの出力先。 */
+    public static Path commonClasses(ModProject project) {
+        return commonBuild(project).resolve(CommonBuild.CLASSES);
+    }
+
+    /**
+     * 生成し直す。
+     *
+     * @return ビルドを止めない警告
+     * @throws DiagnosticException 設定かリソースに誤りがある場合。全ターゲットの問題をまとめて報告する
+     */
+    public List<Diagnostic> generate(ModProject project, NeutralResources resources) throws IOException {
+        List<Diagnostic> diagnostics = new ArrayList<>();
+        GeneratedFiles common = new GeneratedFiles(commonBuild(project));
+        CommonBuild.generate(project, versions, repository, common);
+        writeWrapper(common);
+
+        for (String target : project.targets().keySet()) {
+            Optional<TargetProfile> profile = TargetProfile.find(target);
+            if (profile.isEmpty()) {
+                diagnostics.add(Diagnostic.error("CF1001", "ターゲット '" + target + "' には対応していません", ModProject.FILE,
+                        "使えるターゲット: " + TargetProfile.ALL.stream().map(p -> p.target().id()).collect(Collectors.joining(", "))));
+                continue;
+            }
+            GeneratedFiles files = new GeneratedFiles(project.targetBuild(target));
+            Generation gen = new Generation(project, target, project.targets().get(target), resources, content, versions,
+                    repository, files, diagnostics);
+            for (Generator generator : profile.get().generators()) {
+                try {
+                    generator.generate(gen);
+                } catch (DiagnosticException e) {
+                    diagnostics.addAll(e.diagnostics());
+                }
+            }
+            writeWrapper(files);
+            files.deleteStale();
+        }
+        List<Diagnostic> distinct = diagnostics.stream().distinct().toList();
+        if (distinct.stream().anyMatch(d -> d.severity() == Diagnostic.Severity.ERROR)) {
+            throw new DiagnosticException(distinct);
+        }
+        return distinct;
+    }
+
+    private static void writeWrapper(GeneratedFiles files) throws IOException {
+        for (String name : WRAPPER) {
+            try (InputStream in = ProjectGenerator.class.getResourceAsStream("/crossforge/generators/wrapper/" + name)) {
+                files.write(name, in.readAllBytes());
+            }
+        }
+    }
+}

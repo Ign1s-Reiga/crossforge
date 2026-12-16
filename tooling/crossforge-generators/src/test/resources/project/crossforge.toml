@@ -1,0 +1,17 @@
+[mod]
+id = "testmod"
+name = "Test Mod"
+version = "1.2.3"
+entrypoint = "com.example.TestMod"
+license = "MIT"
+
+[crossforge]
+api = "1.0"
+modules = ["core", "registry"]
+
+[targets."forge-1.12.2"]
+forge = "14.23.5.2847"
+mcp = "stable_39"
+
+[targets."neoforge-26.2"]
+neoforge = "26.2.0.95"

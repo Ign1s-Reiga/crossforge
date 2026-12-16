@@ -1,0 +1,123 @@
+package dev.crossforge.generator;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import dev.crossforge.content.ContentDb.GroupRef;
+import dev.crossforge.content.ContentDb.ItemRef;
+import dev.crossforge.project.Diagnostic;
+
+import java.io.IOException;
+import java.util.Optional;
+
+/** クラフトレシピ。素材は中立ID（cf:...）か、この MOD のアイテムで指定する。 */
+enum Recipes implements Generator {
+    /** 1.12 の JSON レシピ。素材はメタデータ値と鉱石辞書で表す。 */
+    FORGE_1_12 {
+        @Override
+        String path(Generation gen, String name) {
+            return gen.assets("recipes/" + name + ".json");
+        }
+
+        @Override
+        JsonElement ingredient(ItemRef item) {
+            return result(item);
+        }
+
+        @Override
+        JsonElement ingredient(GroupRef group) {
+            JsonObject json = new JsonObject();
+            json.addProperty("type", "forge:ore_dict");
+            json.addProperty("ore", group.oredict());
+            return json;
+        }
+
+        @Override
+        JsonObject result(ItemRef item) {
+            JsonObject json = new JsonObject();
+            json.addProperty("item", item.item());
+            if (item.meta() != null) {
+                json.addProperty("data", item.meta());
+            }
+            return json;
+        }
+    },
+    /** 1.21.2 以降のデータパック形式。素材は ID の文字列か、# を付けたタグで表す。 */
+    DATA_PACK {
+        @Override
+        String path(Generation gen, String name) {
+            return gen.data("recipe/" + name + ".json");
+        }
+
+        @Override
+        JsonElement ingredient(ItemRef item) {
+            return new JsonPrimitive(item.item());
+        }
+
+        @Override
+        JsonElement ingredient(GroupRef group) {
+            return new JsonPrimitive("#" + group.tag());
+        }
+
+        @Override
+        JsonObject result(ItemRef item) {
+            JsonObject json = new JsonObject();
+            json.addProperty("id", item.item());
+            return json;
+        }
+    };
+
+    abstract String path(Generation gen, String name);
+
+    abstract JsonElement ingredient(ItemRef item);
+
+    abstract JsonElement ingredient(GroupRef group);
+
+    abstract JsonObject result(ItemRef item);
+
+    @Override
+    public void generate(Generation gen) throws IOException {
+        for (NeutralResources.Resource recipe : gen.resources().all(NeutralResources.Kind.RECIPE)) {
+            JsonObject json = recipe.json();
+            if (!Json.hasType(gen, recipe, json, "crossforge:shaped")) {
+                continue;
+            }
+            if (!(json.get("pattern") instanceof JsonArray pattern) || !(json.get("key") instanceof JsonObject key)
+                    || !(json.get("result") instanceof JsonObject result)) {
+                gen.diagnostics().add(Diagnostic.error("CF1303", "pattern、key、result が必要です", recipe.location()));
+                continue;
+            }
+            JsonObject keys = new JsonObject();
+            for (String symbol : key.keySet()) {
+                String id = Json.string(gen, recipe, key, symbol);
+                if (id != null) {
+                    item(gen, id).map(this::ingredient)
+                            .or(() -> gen.content().group(id, gen.target()).map(this::ingredient))
+                            .ifPresentOrElse(ingredient -> keys.add(symbol, ingredient), () -> gen.reportUnresolved(id, recipe));
+                }
+            }
+            String resultId = Json.string(gen, recipe, result, "item");
+            Optional<ItemRef> resultItem = resultId == null ? Optional.empty() : item(gen, resultId);
+            if (resultItem.isEmpty()) {
+                if (resultId != null) {
+                    gen.reportUnresolved(resultId, recipe);
+                }
+                continue;
+            }
+            JsonObject generatedResult = result(resultItem.get());
+            generatedResult.add("count", result.has("count") ? result.get("count") : new JsonPrimitive(1));
+
+            JsonObject generated = new JsonObject();
+            generated.addProperty("type", "minecraft:crafting_shaped");
+            generated.add("pattern", pattern);
+            generated.add("key", keys);
+            generated.add("result", generatedResult);
+            gen.files().write(path(gen, recipe.name()), Json.text(generated));
+        }
+    }
+
+    private static Optional<ItemRef> item(Generation gen, String id) {
+        return id.startsWith(gen.project().id() + ":") ? Optional.of(new ItemRef(id, null)) : gen.content().item(id, gen.target());
+    }
+}
