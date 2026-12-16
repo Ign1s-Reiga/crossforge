@@ -38,13 +38,8 @@ module("tooling", "crossforge-verifier")
 module("tooling", "crossforge-capability-db")
 module("tooling", "crossforge-content-db")
 
-// 適合性テストとテストMOD
+// 適合性テスト。テストMOD（examples/example-mod）は CLI でビルドするので、ここには含めない
 module("testkit", "crossforge-tck")
-
-// 暫定: API の形が崩れていないかを確かめるため、テストMODの共通コードをこのビルドでコンパイルする。
-// CLI が動くようになったら examples/example-mod は ./crossforge build でビルドする。
-include("example-mod-common")
-project(":example-mod-common").projectDir = file("examples/example-mod")
 
 // runtime/crossforge-runtime-forge-1.12.2 と runtime/crossforge-runtime-neoforge-26.2 は
 // それぞれ独立した Gradle ビルドにするため、ここには含めない（設計書 10 章）。

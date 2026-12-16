@@ -9,9 +9,9 @@ license = "MIT"
 api = "1.0"
 modules = ["core", "registry", "events", "item-data", "content"]
 
-# 以下の版は形を示すための仮の値。Phase 0 で実際に解決できる組み合わせに確定させる。
+# forge はビルドに使う版。RetroFuturaGradle が 14.23.5.2847 に固定している
 [targets."forge-1.12.2"]
-forge = "14.23.5.2860"
+forge = "14.23.5.2847"
 mcp = "stable_39"
 toolchain = "retrofuturagradle"
 
