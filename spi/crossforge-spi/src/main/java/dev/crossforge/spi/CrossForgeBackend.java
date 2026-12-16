@@ -1,12 +1,13 @@
 package dev.crossforge.spi;
 
-import dev.crossforge.api.Capabilities;
+import dev.crossforge.api.Side;
 import dev.crossforge.api.Target;
 
 import java.util.Optional;
 
 /**
  * ターゲットごとのランタイムが実装する契約。ServiceLoader で 1 つだけ見つかる前提とする。
+ * ターゲットに依存しない処理（Capability の問い合わせ、凍結、重複の検査）は crossforge-runtime-common が持つ。
  * MOD は SPI に依存しないので、SPI の変更はランタイムの再リリースで吸収できる。
  */
 public interface CrossForgeBackend {
@@ -17,7 +18,7 @@ public interface CrossForgeBackend {
 
     int spiLevel();
 
-    Capabilities capabilities();
+    Side physicalSide();
 
     RegistryBackend registry();
 

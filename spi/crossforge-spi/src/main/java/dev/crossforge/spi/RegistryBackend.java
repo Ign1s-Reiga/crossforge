@@ -8,14 +8,14 @@ import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.world.CrossSound;
 
-/** 定義を受け取り、適切な時期にプラットフォームへ登録する。 */
+/**
+ * 定義を受け取り、適切な時期にプラットフォームへ登録する。
+ * ID の重複と凍結後の呼び出しは crossforge-runtime-common が先に弾く。呼び出しは直列化される。
+ */
 public interface RegistryBackend {
     Handle<CrossItem> registerItem(Id id, ItemDef def);
 
     Handle<CrossSound> registerSound(Id id);
 
     <T> DataKey<T> registerDataKey(Id id, DataType<T> type, T defaultValue);
-
-    /** これ以降の登録は拒否する（CF2101）。 */
-    void freeze();
 }
