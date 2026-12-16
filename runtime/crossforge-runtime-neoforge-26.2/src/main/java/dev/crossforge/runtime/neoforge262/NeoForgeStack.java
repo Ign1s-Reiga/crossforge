@@ -1,0 +1,77 @@
+package dev.crossforge.runtime.neoforge262;
+
+import dev.crossforge.api.Id;
+import dev.crossforge.api.item.CrossItemStack;
+import dev.crossforge.api.item.DataKey;
+import dev.crossforge.api.world.CrossPlayer;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Objects;
+
+record NeoForgeStack(ItemStack stack) implements CrossItemStack {
+    @Override
+    public Id itemId() {
+        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return Id.of(id.getNamespace(), id.getPath());
+    }
+
+    @Override
+    public int count() {
+        return stack.getCount();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return stack.isEmpty();
+    }
+
+    @Override
+    public <T> T get(DataKey<T> key) {
+        return stack.getOrDefault(component(key), key.defaultValue());
+    }
+
+    @Override
+    public <T> void set(DataKey<T> key, T value) {
+        stack.set(component(key), Objects.requireNonNull(value, "value"));
+    }
+
+    @Override
+    public void remove(DataKey<?> key) {
+        stack.remove(component(key));
+    }
+
+    @Override
+    public int damage() {
+        return stack.getDamageValue();
+    }
+
+    @Override
+    public int maxDamage() {
+        return stack.getMaxDamage();
+    }
+
+    @Override
+    public boolean damage(int amount, CrossPlayer cause) {
+        Player player = ((NeoForgePlayer) cause).player();
+        if (!(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        boolean[] broken = {false};
+        EquipmentSlot slot = player.getOffhandItem() == stack ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
+        stack.hurtAndBreak(amount, level, player, item -> {
+            broken[0] = true;
+            player.onEquippedItemBroken(item, slot);
+        });
+        return broken[0];
+    }
+
+    private static <T> DataComponentType<T> component(DataKey<T> key) {
+        return ((ComponentKey<T>) key).component();
+    }
+}
