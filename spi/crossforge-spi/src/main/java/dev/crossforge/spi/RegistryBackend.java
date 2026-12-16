@@ -4,6 +4,8 @@ import dev.crossforge.api.Handle;
 import dev.crossforge.api.Id;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
+import dev.crossforge.api.registry.BlockDef;
+import dev.crossforge.api.registry.CrossBlock;
 import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.world.CrossSound;
@@ -14,6 +16,9 @@ import dev.crossforge.api.world.CrossSound;
  */
 public interface RegistryBackend {
     Handle<CrossItem> registerItem(Id id, ItemDef def);
+
+    /** ブロックと、それを置くための同じ ID のアイテムを登録する。壊すと自分自身を落とすところまで backend が用意する。 */
+    Handle<CrossBlock> registerBlock(Id id, BlockDef def);
 
     Handle<CrossSound> registerSound(Id id);
 

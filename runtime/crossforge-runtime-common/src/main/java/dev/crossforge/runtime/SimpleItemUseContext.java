@@ -7,7 +7,7 @@ import dev.crossforge.api.world.CrossPlayer;
 import dev.crossforge.api.world.CrossWorld;
 
 /** 使用イベントの文脈。backend は包んだ値を渡すだけでよい。 */
-public final class SimpleItemUseContext implements ItemUseContext {
+public class SimpleItemUseContext implements ItemUseContext {
     private final CrossPlayer player;
     private final CrossItemStack stack;
     private final Hand hand;

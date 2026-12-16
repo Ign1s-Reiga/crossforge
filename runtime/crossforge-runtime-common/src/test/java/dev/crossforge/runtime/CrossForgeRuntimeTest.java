@@ -8,6 +8,9 @@ import dev.crossforge.api.Side;
 import dev.crossforge.api.Target;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
+import dev.crossforge.api.registry.BlockDef;
+import dev.crossforge.api.registry.BlockMaterial;
+import dev.crossforge.api.registry.CrossBlock;
 import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.registry.Registrar;
@@ -62,6 +65,19 @@ class CrossForgeRuntimeTest {
         Registrar late = leaked.get().module(Registrar.class);
         assertEquals("CF2101", assertThrows(CrossForgeException.class, () -> late.sound("late")).code());
         assertEquals(2, backend.calls.size());
+    }
+
+    @Test
+    void blockClaimsTheItemIdToo() {
+        runtime.initialize("examplemod", "1.0", ctx -> {
+            Registrar r = ctx.module(Registrar.class);
+            r.block("bell", BlockDef.create(BlockMaterial.METAL));
+            assertEquals("CF2102", assertThrows(CrossForgeException.class, () -> r.item("bell", ItemDef.create())).code());
+            r.item("hammer", ItemDef.create());
+            assertEquals("CF2102", assertThrows(CrossForgeException.class,
+                    () -> r.block("hammer", BlockDef.create(BlockMaterial.METAL))).code());
+        });
+        assertEquals(Arrays.asList("block examplemod:bell", "item examplemod:hammer"), backend.calls);
     }
 
     @Test
@@ -124,6 +140,12 @@ class CrossForgeRuntimeTest {
         @Override
         public Handle<CrossItem> registerItem(Id id, ItemDef def) {
             calls.add("item " + id);
+            return new DeferredHandle<>(id);
+        }
+
+        @Override
+        public Handle<CrossBlock> registerBlock(Id id, BlockDef def) {
+            calls.add("block " + id);
             return new DeferredHandle<>(id);
         }
 

@@ -5,6 +5,8 @@ import dev.crossforge.api.Id;
 import dev.crossforge.api.ModInitializer;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
+import dev.crossforge.api.registry.BlockDef;
+import dev.crossforge.api.registry.CrossBlock;
 import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.registry.Registrar;
@@ -106,6 +108,16 @@ public final class CrossForgeRuntime {
             Objects.requireNonNull(def, "def");
             synchronized (CrossForgeRuntime.this) {
                 return backend.registry().registerItem(claim("item", path), def);
+            }
+        }
+
+        @Override
+        public Handle<CrossBlock> block(String path, BlockDef def) {
+            Objects.requireNonNull(def, "def");
+            synchronized (CrossForgeRuntime.this) {
+                // 置くためのアイテムも同じ ID で登録されるので、アイテム側の重複もここで調べる
+                claim("item", path);
+                return backend.registry().registerBlock(claim("block", path), def);
             }
         }
 
