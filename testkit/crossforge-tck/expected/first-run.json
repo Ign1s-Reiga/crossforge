@@ -1,0 +1,14 @@
+{
+  "craft": "examplemod:copper_hammer x1",
+  "hammer.new.count": 1,
+  "hammer.new.damage": 0,
+  "hammer.new.maxDamage": 128,
+  "hammer.new.uses": 0,
+  "hammer.used3.damage": 3,
+  "hammer.used3.uses": 3,
+  "hammer.used3.sounds": ["examplemod:copper_hammer_use", "examplemod:copper_hammer_use", "examplemod:copper_hammer_use"],
+  "hammer.usesUntilBroken": 128,
+  "probe.default": "0 / none / false",
+  "probe.set": "-7 / 日本語 \"quoted\" / true",
+  "probe.removed": "0 / none / false"
+}
