@@ -1,0 +1,5 @@
+# コンテンツID対応表（音声）。中立リソースの crossforge:alias が参照するバニラの音声。
+
+["cf:anvil_land"]
+"forge-1.12.2" = { sound = "minecraft:block.anvil.land" }
+"neoforge-26.2" = { sound = "minecraft:block.anvil.land" }
