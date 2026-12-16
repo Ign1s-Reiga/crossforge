@@ -38,6 +38,11 @@ record ModDevGradle() implements PlatformBuild.Toolchain {
     }
 
     @Override
+    public String productionJar() {
+        return "jar";
+    }
+
+    @Override
     public String runtimeClassifier() {
         return "";
     }

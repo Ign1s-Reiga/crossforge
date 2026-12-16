@@ -38,6 +38,12 @@ public final class ProjectGenerator {
         return commonBuild(project).resolve(CommonBuild.CLASSES);
     }
 
+    /** ターゲットのビルドが作る、配布用の JAR。 */
+    public static Path modJar(ModProject project, String target) {
+        return project.targetBuild(target).resolve("build").resolve(PlatformBuild.MOD_JAR_FOLDER)
+                .resolve(project.id() + "-" + project.version() + ".jar");
+    }
+
     /**
      * 生成し直す。
      *

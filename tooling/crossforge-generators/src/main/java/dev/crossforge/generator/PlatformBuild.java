@@ -12,6 +12,8 @@ import java.util.List;
  * 新しいツールチェーンは {@link Toolchain} を実装して足す。
  */
 record PlatformBuild(Toolchain toolchain) implements Generator {
+    static final String MOD_JAR_FOLDER = "mod";
+
     /** Minecraft の開発環境を用意する Gradle プラグイン。 */
     interface Toolchain {
         /** crossforge.toml の [targets."..."] に書けるキー。 */
@@ -25,6 +27,9 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
 
         /** プラグインの設定。設定値が使えなければ {@link DiagnosticException} を投げる。 */
         String configuration(Generation gen);
+
+        /** 実行時の名前空間になった JAR を作るタスク。 */
+        String productionJar();
 
         /** ランタイムの JAR のうち、開発環境の名前空間に合うものの classifier。無ければ空文字。 */
         String runtimeClassifier();
@@ -109,6 +114,18 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
                     runtimeOnly("dev.crossforge:crossforge-runtime-{{target}}:{{crossforge}}{{classifier}}")
                 }
 
+                // 配布する JAR。{{productionJar}} が共通コードまで書き換えても、ここで元のクラスファイルに戻す
+                val modJar = tasks.register<Jar>("modJar") {
+                    destinationDirectory.set(layout.buildDirectory.dir("{{modJarFolder}}"))
+                    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+                    from(commonClasses)
+                    from(zipTree(tasks.named<org.gradle.jvm.tasks.Jar>("{{productionJar}}").flatMap { it.archiveFile }))
+                }
+
+                tasks.assemble {
+                    dependsOn(modJar)
+                }
+
                 tasks.withType<JavaCompile>().configureEach {
                     options.encoding = "UTF-8"
                 }
@@ -127,6 +144,8 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
                 "commonClasses", CommonBuild.CLASSES,
                 "crossforge", gen.versions().get("crossforge"),
                 "target", gen.target(),
+                "productionJar", toolchain.productionJar(),
+                "modJarFolder", MOD_JAR_FOLDER,
                 "classifier", classifier.isEmpty() ? "" : ":" + classifier));
     }
 }

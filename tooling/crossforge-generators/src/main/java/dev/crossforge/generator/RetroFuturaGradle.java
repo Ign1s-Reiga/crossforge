@@ -53,6 +53,11 @@ record RetroFuturaGradle(String forgeVersion) implements PlatformBuild.Toolchain
     }
 
     @Override
+    public String productionJar() {
+        return "reobfJar";
+    }
+
+    @Override
     public String runtimeClassifier() {
         return "dev";
     }
