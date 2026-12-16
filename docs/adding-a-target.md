@@ -1,0 +1,30 @@
+# ターゲットの追加
+
+`forge-1.7.10` や `forge-1.10.2` のような新しいターゲットを足すときに触る場所をまとめたものです。API（`api/`）、SPI（`spi/`）、共通ランタイム（`runtime/crossforge-runtime-common`）、CLI、検査器は変えません。ここを変えたくなったら、共通化の範囲を見直す合図です（[17 章](17-compatibility-policy.md)）。
+
+## 手順
+
+| 順 | 場所 | すること |
+| --- | --- | --- |
+| 1 | `gradle/libs.versions.toml` | `java-<短い名前>` に JDK の版を足す。短い名前はターゲット名から記号を除いたもの（`forge-1.7.10` なら `forge1710`） |
+| 2 | `tooling/crossforge-capability-db` の `api-1.0.toml` | 全行に新しいターゲットの列を足す。書き忘れた行は `unsupported` になる |
+| 3 | `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` | 各行に新しいターゲットでの表現を足す。存在しない要素は列を書かない |
+| 4 | `tooling/crossforge-generators` の `TargetProfile.ALL` | 生成規則の組み合わせを 1 件足す。既存の規則で表せない部分だけ `Generator` か `PlatformBuild.Toolchain` を新しく書く |
+| 5 | `tooling/crossforge-generators/src/test/resources/golden` | 期待値を足し、`ProjectGeneratorTest` の対象に加える |
+| 6 | `runtime/crossforge-runtime-<ターゲット>` | 独立した Gradle ビルドを作り、`CrossForgeBackend` を実装する。共通の設定は `../runtime.gradle.kts` を apply すれば済む |
+| 7 | 同じフォルダの `src/tck` | `TckHost` を実装する。手順と期待値は共有なので書かない |
+
+`./gradlew -p runtime/crossforge-runtime-<ターゲット> tck -Peula=true` が通れば、既存のターゲットと観測結果が一致しています。
+
+## 使い回せるもの
+
+| 規則 | 1.12.2 | 1.10.2 | 1.7.10 |
+| --- | --- | --- | --- |
+| `ForgeMod`（`@Mod`、`mcmod.info`、`pack.mcmeta`） | `net.minecraftforge.fml`、形式 3 | 同じパッケージ、形式 2 | `cpw.mods.fml`、形式 1 |
+| `Lang.PROPERTIES` | そのまま | 言語ファイル名を `en_US.lang` の形にする対応が要る | 1.10.2 と同じ |
+| `ItemModels("items", false)` | そのまま | そのまま使える見込み | 使えない。JSON モデルが無く、アイコンをコードで登録する |
+| `Recipes` | `FORGE_1_12` | 使えない。JSON レシピが無く、ランタイムがコードで登録する | 1.10.2 と同じ |
+| `Sounds` | そのまま | そのまま使える見込み | 使えない。音声がレジストリではなく文字列で、別名の書き方も違う |
+| `RetroFuturaGradle` | Forge 14.23.5.2847 | 使えない。別のツールチェーンが要る | 対応している |
+
+1.10.2 と 1.7.10 の列は既知の仕様に基づく見込みで、実物では確かめていません。1.7.10 にはオフハンドが無いなど、API の一部は `limited` か `emulated` になります。
