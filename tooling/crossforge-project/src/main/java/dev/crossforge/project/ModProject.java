@@ -1,0 +1,138 @@
+package dev.crossforge.project;
+
+import org.tomlj.Toml;
+import org.tomlj.TomlArray;
+import org.tomlj.TomlParseResult;
+import org.tomlj.TomlPosition;
+import org.tomlj.TomlTable;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+/**
+ * crossforge.toml の内容。値は生成するソースとビルドスクリプトに埋め込まれるため、
+ * 読み込み時に形を検証し、ここを通った値は引用符で囲むだけで安全に埋め込める。
+ *
+ * @param targets ターゲット名から設定への対応。書かれた順を保つ
+ */
+public record ModProject(Path root, String id, String name, String version, String entrypoint, String license,
+                         String api, List<String> modules, Map<String, Map<String, String>> targets) {
+    public static final String FILE = "crossforge.toml";
+
+    private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_]{1,63}");
+    private static final Pattern VERSION = Pattern.compile("[0-9A-Za-z][0-9A-Za-z._+-]*");
+    private static final Pattern CLASS_NAME = Pattern.compile("([A-Za-z_][A-Za-z0-9_]*\\.)+[A-Za-z_][A-Za-z0-9_]*");
+    private static final Pattern API_VERSION = Pattern.compile("[0-9]+\\.[0-9]+");
+    private static final Pattern TEXT = Pattern.compile("[^\"\\\\\\p{Cntrl}]+");
+    private static final Pattern MODULE = Pattern.compile("[a-z][a-z-]*");
+
+    public Path commonJava() {
+        return root.resolve("src/common/java");
+    }
+
+    /** 中立形式のコンテンツ定義の置き場所。 */
+    public Path neutralResources() {
+        return root.resolve("src/common/resources/crossforge");
+    }
+
+    /** 生成物の置き場所。VCS の対象外。 */
+    public Path work() {
+        return root.resolve(".crossforge");
+    }
+
+    public Path targetBuild(String target) {
+        return work().resolve("targets").resolve(target);
+    }
+
+    public static ModProject load(Path root) throws IOException {
+        Path file = root.resolve(FILE);
+        if (!Files.isRegularFile(file)) {
+            throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " が見つかりません", file.toString()));
+        }
+        return new Reader(Toml.parse(file)).read(root.toAbsolutePath().normalize());
+    }
+
+    private static final class Reader {
+        private final TomlParseResult toml;
+        private final List<Diagnostic> errors = new ArrayList<>();
+
+        Reader(TomlParseResult toml) {
+            this.toml = toml;
+        }
+
+        ModProject read(Path root) {
+            toml.errors().forEach(e -> errors.add(Diagnostic.error("CF1003", "TOML の書式が不正です: " + e.getMessage(), at(e.position()))));
+            stopOnErrors();
+            ModProject project = new ModProject(root,
+                    string("mod.id", MOD_ID), string("mod.name", TEXT), string("mod.version", VERSION),
+                    string("mod.entrypoint", CLASS_NAME), string("mod.license", TEXT),
+                    string("crossforge.api", API_VERSION), modules(), targets());
+            stopOnErrors();
+            return project;
+        }
+
+        private String string(String key, Pattern pattern) {
+            return check(key, toml.get(key), toml.inputPositionOf(key), pattern);
+        }
+
+        private String check(String key, Object value, TomlPosition position, Pattern pattern) {
+            if (value == null) {
+                errors.add(Diagnostic.error("CF1002", key + " がありません", FILE));
+            } else if (!(value instanceof String text) || !pattern.matcher(text).matches()) {
+                errors.add(Diagnostic.error("CF1002", key + " の値が不正です: " + value, at(position), "使える形: " + pattern));
+            } else {
+                return text;
+            }
+            return "";
+        }
+
+        private List<String> modules() {
+            List<String> modules = new ArrayList<>();
+            Object value = toml.get("crossforge.modules");
+            if (!(value instanceof TomlArray array)) {
+                errors.add(Diagnostic.error("CF1002", "crossforge.modules に使う API モジュールの一覧が必要です", FILE));
+                return modules;
+            }
+            for (Object module : array.toList()) {
+                modules.add(check("crossforge.modules", module, toml.inputPositionOf("crossforge.modules"), MODULE));
+            }
+            return modules;
+        }
+
+        private Map<String, Map<String, String>> targets() {
+            Map<String, Map<String, String>> targets = new LinkedHashMap<>();
+            TomlTable table = toml.getTable("targets");
+            if (table == null || table.isEmpty()) {
+                errors.add(Diagnostic.error("CF1002", "[targets.\"<ターゲット名>\"] が 1 つも無いため、生成するものがありません", FILE));
+                return targets;
+            }
+            for (String target : table.keySet()) {
+                Map<String, String> settings = new LinkedHashMap<>();
+                if (table.get(List.of(target)) instanceof TomlTable entry) {
+                    for (String key : entry.keySet()) {
+                        settings.put(key, check("targets." + target + "." + key, entry.get(List.of(key)),
+                                entry.inputPositionOf(List.of(key)), VERSION));
+                    }
+                }
+                targets.put(target, settings);
+            }
+            return targets;
+        }
+
+        private void stopOnErrors() {
+            if (!errors.isEmpty()) {
+                throw new DiagnosticException(errors);
+            }
+        }
+
+        private static String at(TomlPosition position) {
+            return position == null ? FILE : FILE + ":" + position.line();
+        }
+    }
+}

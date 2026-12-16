@@ -31,6 +31,7 @@ module("spi", "crossforge-spi")
 module("runtime", "crossforge-runtime-common")
 
 // ビルド時だけ動くツール
+module("tooling", "crossforge-project")
 module("tooling", "crossforge-cli")
 module("tooling", "crossforge-generators")
 module("tooling", "crossforge-verifier")
