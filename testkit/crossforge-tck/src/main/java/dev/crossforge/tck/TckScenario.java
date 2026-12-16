@@ -3,6 +3,7 @@ package dev.crossforge.tck;
 import dev.crossforge.api.Id;
 import dev.crossforge.api.item.CrossItemStack;
 import dev.crossforge.api.item.DataKey;
+import dev.crossforge.api.registry.BlockMaterial;
 import dev.crossforge.runtime.CrossForgeRuntime;
 
 import java.io.IOException;
@@ -10,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,8 @@ public final class TckScenario {
     private static final Id HAMMER = Id.of("examplemod", "copper_hammer");
     private static final String IRON = "minecraft:iron_ingot";
     private static final String STICK = "minecraft:stick";
+    private static final Id BELL = Id.of("examplemod", "copper_bell");
+    private static final List<String> TOOLS = Arrays.asList("iron_pickaxe", "iron_axe", "iron_shovel", "stick");
 
     private TckScenario() {
     }
@@ -40,6 +44,11 @@ public final class TckScenario {
                 IRON, STICK, IRON,
                 "", STICK, ""));
 
+        seen.put("craft.bell", host.craft(
+                "", STICK, "",
+                IRON, IRON, IRON,
+                IRON, "", IRON));
+
         host.holdNew(HAMMER);
         seen.put("hammer.new.count", host.held().count());
         seen.put("hammer.new.damage", host.held().damage());
@@ -52,9 +61,7 @@ public final class TckScenario {
         }
         seen.put("hammer.used3.damage", host.held().damage());
         seen.put("hammer.used3.uses", uses(host.held()));
-        List<String> sounds = new ArrayList<>(host.drainSounds());
-        sounds.removeIf(sound -> !sound.startsWith(HAMMER.namespace() + ":"));
-        seen.put("hammer.used3.sounds", sounds);
+        seen.put("hammer.used3.sounds", modSounds(host));
         host.store(0);
 
         host.holdNew(HAMMER);
@@ -73,7 +80,63 @@ public final class TckScenario {
         seen.put("probe.removed", TckMod.describe(host.held()));
         TckMod.fill(host.held());
         host.store(1);
+
+        bell(host, seen);
+        materials(host, seen);
+
+        // 再起動後の確認のために残しておく
+        host.holdNew(BELL);
+        host.rightClickColumn(0);
         return seen;
+    }
+
+    private static void bell(TckHost host, Map<String, Object> seen) {
+        host.holdNew(BELL);
+        host.rightClickColumn(0);
+        seen.put("bell.placed", host.blockAt(1));
+        seen.put("bell.itemsLeft", host.held().count());
+        seen.put("bell.explosionResistance", host.explosionResistance(1));
+
+        host.drainSounds();
+        host.holdNew(HAMMER);
+        host.rightClickColumn(1);
+        seen.put("bell.hammered.uses", uses(host.held()));
+        seen.put("bell.hammered.damage", host.held().damage());
+        seen.put("bell.hammered.sounds", modSounds(host));
+
+        // PASS を返したら、手に持っているブロックの設置に進む
+        host.holdNew(BELL);
+        host.rightClickColumn(1);
+        seen.put("bell.passed.placed", host.blockAt(2));
+        seen.put("bell.passed.sounds", modSounds(host));
+
+        host.holdNew(Id.parse("minecraft:stick"));
+        seen.put("bell.brokenWithStick", host.breakBlock(2));
+        host.holdNew(Id.parse("minecraft:iron_pickaxe"));
+        seen.put("bell.brokenWithPickaxe", host.breakBlock(1));
+        seen.put("bell.afterBreak", host.blockAt(1));
+    }
+
+    /** 材質ごとに、道具による掘る速さとドロップの有無を調べる。 */
+    private static void materials(TckHost host, Map<String, Object> seen) {
+        for (BlockMaterial material : BlockMaterial.values()) {
+            List<String> results = new ArrayList<>();
+            for (String tool : TOOLS) {
+                host.holdNew(TckMod.blockId(material));
+                host.rightClickColumn(0);
+                host.holdNew(Id.of("minecraft", tool));
+                int ticks = Math.round(1 / host.breakProgress(1));
+                results.add(tool + " " + ticks + " ticks" + (host.breakBlock(1).isEmpty() ? ", no drop" : ", drops"));
+            }
+            seen.put("material." + material, results);
+        }
+    }
+
+    /** テストMOD が鳴らした音だけを取り出す。ブロックの設置音などは除く。 */
+    private static List<String> modSounds(TckHost host) {
+        List<String> sounds = new ArrayList<>(host.drainSounds());
+        sounds.removeIf(sound -> !sound.startsWith(HAMMER.namespace() + ":"));
+        return sounds;
     }
 
     private static Map<String, Object> afterRestart(TckHost host) {
@@ -82,6 +145,7 @@ public final class TckScenario {
         seen.put("hammer.uses", uses(host.held()));
         host.restore(1);
         seen.put("probe", TckMod.describe(host.held()));
+        seen.put("bell", host.blockAt(1));
         return seen;
     }
 

@@ -1,5 +1,6 @@
 {
   "hammer.damage": 3,
   "hammer.uses": 3,
-  "probe": "-7 / 日本語 \"quoted\" / true"
+  "probe": "-7 / 日本語 \"quoted\" / true",
+  "bell": "examplemod:copper_bell"
 }

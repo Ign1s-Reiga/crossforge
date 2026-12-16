@@ -8,6 +8,7 @@ import dev.crossforge.tck.TckHost;
 import dev.crossforge.tck.TckMod;
 import dev.crossforge.tck.TckScenario;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -20,11 +21,14 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 import java.io.IOException;
@@ -38,6 +42,7 @@ import java.util.stream.Stream;
 @Mod(TckMod.MOD_ID)
 public final class NeoForgeTck {
     private final List<String> sounds = new ArrayList<>();
+    private final List<String> drops = new ArrayList<>();
 
     public NeoForgeTck() {
         CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.0", new TckMod());
@@ -46,6 +51,7 @@ public final class NeoForgeTck {
                 sounds.add(event.getSound().value().location().toString());
             }
         });
+        NeoForge.EVENT_BUS.addListener(BlockDropsEvent.class, event -> event.getDrops().forEach(drop -> drops.add(describe(drop.getItem()))));
         NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class, this::run);
     }
 
@@ -59,8 +65,13 @@ public final class NeoForgeTck {
         }
     }
 
+    private static String describe(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()) + " x" + stack.getCount();
+    }
+
     private final class Host implements TckHost {
         private static final BlockPos CHEST = new BlockPos(0, 100, 0);
+        private static final BlockPos COLUMN = new BlockPos(4, 100, 0);
 
         private final ServerLevel level;
         private final FakePlayer player;
@@ -69,6 +80,10 @@ public final class NeoForgeTck {
             this.level = level;
             this.player = FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(new byte[] {1}), "CrossForgeTck"));
             player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+            // 空中にいると掘る速さが落ちるので、柱の横に立っていることにする
+            player.setPos(2.5, 101, 0.5);
+            player.setOnGround(true);
+            level.setBlock(COLUMN, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
         }
 
         @Override
@@ -103,8 +118,38 @@ public final class NeoForgeTck {
                     .map(id -> id.isEmpty() ? ItemStack.EMPTY : new ItemStack(item(id))).toList());
             return level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
                     .map(recipe -> recipe.value().assemble(input))
-                    .map(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()) + " x" + stack.getCount())
+                    .map(NeoForgeTck::describe)
                     .orElse("");
+        }
+
+        @Override
+        public void rightClickColumn(int height) {
+            BlockPos pos = COLUMN.above(height);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
+            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        }
+
+        @Override
+        public String blockAt(int height) {
+            return BuiltInRegistries.BLOCK.getKey(level.getBlockState(COLUMN.above(height)).getBlock()).toString();
+        }
+
+        @Override
+        public float breakProgress(int height) {
+            BlockPos pos = COLUMN.above(height);
+            return level.getBlockState(pos).getDestroyProgress(player, level, pos);
+        }
+
+        @Override
+        public float explosionResistance(int height) {
+            return level.getBlockState(COLUMN.above(height)).getBlock().getExplosionResistance();
+        }
+
+        @Override
+        public String breakBlock(int height) {
+            drops.clear();
+            player.gameMode.destroyBlock(COLUMN.above(height));
+            return String.join(", ", drops);
         }
 
         @Override

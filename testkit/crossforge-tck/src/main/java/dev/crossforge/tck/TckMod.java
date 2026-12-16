@@ -6,8 +6,12 @@ import dev.crossforge.api.ModInitializer;
 import dev.crossforge.api.item.CrossItemStack;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
+import dev.crossforge.api.registry.BlockDef;
+import dev.crossforge.api.registry.BlockMaterial;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.registry.Registrar;
+
+import java.util.Locale;
 
 /** examplemod が使わない型を確かめるための、適合性テスト自身の MOD。 */
 public final class TckMod implements ModInitializer {
@@ -25,6 +29,17 @@ public final class TckMod implements ModInitializer {
         text = r.dataKey("text", DataType.STRING, "none");
         flag = r.dataKey("flag", DataType.BOOL, false);
         r.item("probe", ItemDef.create());
+        for (BlockMaterial material : BlockMaterial.values()) {
+            r.block(blockPath(material), BlockDef.create(material).strength(2.0f, 3.0f));
+        }
+    }
+
+    static Id blockId(BlockMaterial material) {
+        return Id.of(MOD_ID, blockPath(material));
+    }
+
+    private static String blockPath(BlockMaterial material) {
+        return material.name().toLowerCase(Locale.ROOT) + "_block";
     }
 
     static void fill(CrossItemStack stack) {

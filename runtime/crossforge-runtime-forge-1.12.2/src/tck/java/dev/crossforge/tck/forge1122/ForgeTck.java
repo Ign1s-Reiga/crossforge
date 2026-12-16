@@ -22,6 +22,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -31,6 +32,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.entity.PlaySoundAtEntityEvent;
+import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -47,6 +49,7 @@ import java.util.UUID;
 @Mod(modid = TckMod.MOD_ID, version = Tags.VERSION, dependencies = "required-after:crossforge;required-after:examplemod")
 public final class ForgeTck {
     private final List<String> sounds = new ArrayList<>();
+    private final List<String> drops = new ArrayList<>();
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
@@ -61,6 +64,15 @@ public final class ForgeTck {
         }
     }
 
+    @SubscribeEvent
+    public void onDrops(BlockEvent.HarvestDropsEvent event) {
+        event.getDrops().forEach(stack -> drops.add(describe(stack)));
+    }
+
+    private static String describe(ItemStack stack) {
+        return stack.getItem().getRegistryName() + " x" + stack.getCount();
+    }
+
     @Mod.EventHandler
     public void run(FMLServerStartedEvent event) throws IOException {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
@@ -73,6 +85,7 @@ public final class ForgeTck {
 
     private final class Host implements TckHost {
         private final BlockPos chest = new BlockPos(0, 100, 0);
+        private final BlockPos column = new BlockPos(4, 100, 0);
         private final WorldServer world;
         private final FakePlayer player;
 
@@ -86,6 +99,10 @@ public final class ForgeTck {
                 }
             };
             player.interactionManager.setGameType(GameType.SURVIVAL);
+            // 空中にいると掘る速さが落ちるので、柱の横に立っていることにする
+            player.setPosition(2.5, 101, 0.5);
+            player.onGround = true;
+            world.setBlockState(column, Blocks.STONE.getDefaultState());
         }
 
         @Override
@@ -126,7 +143,36 @@ public final class ForgeTck {
                 inventory.setInventorySlotContents(i, grid[i].isEmpty() ? ItemStack.EMPTY : new ItemStack(item(grid[i])));
             }
             ItemStack result = CraftingManager.findMatchingResult(inventory, world);
-            return result.isEmpty() ? "" : result.getItem().getRegistryName() + " x" + result.getCount();
+            return result.isEmpty() ? "" : describe(result);
+        }
+
+        @Override
+        public void rightClickColumn(int height) {
+            player.interactionManager.processRightClickBlock(player, world, player.getHeldItemMainhand(), EnumHand.MAIN_HAND,
+                    column.up(height), EnumFacing.UP, 0.5f, 1.0f, 0.5f);
+        }
+
+        @Override
+        public String blockAt(int height) {
+            return String.valueOf(world.getBlockState(column.up(height)).getBlock().getRegistryName());
+        }
+
+        @Override
+        public float breakProgress(int height) {
+            BlockPos pos = column.up(height);
+            return world.getBlockState(pos).getPlayerRelativeBlockHardness(player, world, pos);
+        }
+
+        @Override
+        public float explosionResistance(int height) {
+            return world.getBlockState(column.up(height)).getBlock().getExplosionResistance(null);
+        }
+
+        @Override
+        public String breakBlock(int height) {
+            drops.clear();
+            player.interactionManager.tryHarvestBlock(column.up(height));
+            return String.join(", ", drops);
         }
 
         @Override

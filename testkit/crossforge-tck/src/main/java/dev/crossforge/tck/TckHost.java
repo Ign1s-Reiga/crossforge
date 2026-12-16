@@ -27,6 +27,27 @@ public interface TckHost {
      */
     String craft(String... grid);
 
+    /**
+     * ブロックの試験に使う柱の、指定した段の上面を、利き手のアイテムで右クリックする。0 段目は最初からある石。
+     * 実際のプレイヤーと同じ経路を通るので、ブロックを持っていれば 1 つ上の段に置かれる。
+     */
+    void rightClickColumn(int level);
+
+    /** 柱の指定した段にあるブロックの ID。 */
+    String blockAt(int level);
+
+    /** 利き手の道具で地上から掘るときの、1 ティックに進む割合。 */
+    float breakProgress(int level);
+
+    float explosionResistance(int level);
+
+    /**
+     * 利き手の道具で壊す。
+     *
+     * @return 落とした "ID x個数"。何も落とさなければ空文字
+     */
+    String breakBlock(int level);
+
     /** 利き手のスタックを、ワールドに保存される入れ物の指定した位置へしまう。 */
     void store(int slot);
 
