@@ -2,8 +2,7 @@ plugins {
     base
 }
 
-// ビルド時ツールだけは新しい Java で書いてよい。それ以外（API、SPI、共通ランタイム、テストMODの共通コード）は Java 8 に固定する
-val toolingProjects = setOf("crossforge-cli", "crossforge-generators", "crossforge-verifier")
+val catalog = libs
 
 allprojects {
     group = "dev.crossforge"
@@ -12,20 +11,49 @@ allprojects {
 
 subprojects {
     apply(plugin = "java-library")
+    apply(plugin = "maven-publish")
+
+    // ビルド時ツールだけは新しい Java で書いてよい。それ以外（API、SPI、共通ランタイム、TCK）は Java 8 に固定する
+    val javaVersion = if (projectDir.parentFile.name == "tooling") catalog.versions.java.tooling else catalog.versions.java.common
 
     extensions.configure<JavaPluginExtension> {
+        toolchain.languageVersion.set(javaVersion.map(JavaLanguageVersion::of))
         withSourcesJar()
+    }
+
+    dependencies {
+        "testImplementation"(platform(catalog.junit.bom))
+        "testImplementation"(catalog.junit.jupiter)
+        "testRuntimeOnly"(catalog.junit.launcher)
     }
 
     tasks.withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
-        options.release.set(if (project.name in toolingProjects) 17 else 8)
-        // 新しい JDK で --release 8 を指定したときの「古いリリース」警告を抑える
-        options.compilerArgs.add("-Xlint:-options")
+    }
+
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+        // JDK 8 の既定の文字コードは OS に依存する
+        systemProperty("file.encoding", "UTF-8")
     }
 
     tasks.withType<Jar>().configureEach {
         isPreserveFileTimestamps = false
         isReproducibleFileOrder = true
+    }
+
+    // 公開先が決まるまでは、MOD のビルドとランタイムのビルドがこのフォルダを Maven リポジトリとして参照する
+    extensions.configure<PublishingExtension> {
+        repositories {
+            maven {
+                name = "local"
+                url = uri(rootProject.layout.buildDirectory.dir("maven"))
+            }
+        }
+        publications {
+            create<MavenPublication>("maven") {
+                from(components["java"])
+            }
+        }
     }
 }

@@ -1,0 +1,37 @@
+# ルート、ランタイム、生成される MOD のビルドが共通で参照する版の一覧。
+# MOD のビルドには crossforge-generators がこのファイルの値を埋め込む。
+
+[versions]
+# JDK。Gradle 自体を動かす開発用の JDK（25）は gradle-daemon-jvm.properties で指定する
+java-common = "8"
+java-tooling = "17"
+java-forge1122 = "8"
+java-neoforge262 = "25"
+
+# ターゲット
+minecraft-forge1122 = "1.12.2"
+neoforge262 = "26.2.0.95"
+
+# ビルドプラグイン
+retrofuturagradle = "2.0.6"
+moddevgradle = "2.0.150"
+
+# ツール
+asm = "9.11.1"
+gson = "2.15.0"
+tomlj = "2.2.0"
+
+# テスト。Java 8 のモジュールでも動かすため JUnit 5 系に留める（6 系は Java 17 以上）
+junit = "5.14.5"
+
+[libraries]
+asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+[plugins]
+retrofuturagradle = { id = "com.gtnewhorizons.retrofuturagradle", version.ref = "retrofuturagradle" }
+moddevgradle = { id = "net.neoforged.moddev", version.ref = "moddevgradle" }

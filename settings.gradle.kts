@@ -1,3 +1,14 @@
+plugins {
+    // 足りない JDK を toolchain 経由で取得する。settings ではバージョンカタログを参照できないため、版を直接書く
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
 rootProject.name = "crossforge"
 
 // モジュールはフォルダで分類するが、Gradle 上のプロジェクト名は平坦にする（:crossforge-core など）
