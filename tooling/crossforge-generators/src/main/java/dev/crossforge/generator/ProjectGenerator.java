@@ -7,6 +7,7 @@ import dev.crossforge.project.ModProject;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -74,6 +75,15 @@ public final class ProjectGenerator {
             throw new DiagnosticException(distinct);
         }
         return distinct;
+    }
+
+    /** {@link #generate} の結果を 1 つにまとめて IDE で開くためのファイルを、MOD のフォルダに書く。 */
+    public void generateIde(ModProject project) throws IOException {
+        GeneratedFiles files = new GeneratedFiles(project.root());
+        IdeProject.generate(project, files);
+        if (!Files.exists(project.root().resolve("gradlew"))) {
+            writeWrapper(files);
+        }
     }
 
     private static void writeWrapper(GeneratedFiles files) throws IOException {

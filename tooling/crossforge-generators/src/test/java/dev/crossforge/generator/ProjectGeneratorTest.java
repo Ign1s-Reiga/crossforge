@@ -100,6 +100,19 @@ class ProjectGeneratorTest {
     }
 
     @Test
+    void ideProjectNeverOverwritesUserFiles() throws Exception {
+        ModProject project = ModProject.load(root);
+        ProjectGenerator generator = new ProjectGenerator("file:///repo/");
+        generator.generateIde(project);
+        generator.generateIde(project);
+        assertTrue(Files.readString(root.resolve("settings.gradle.kts")).contains("includeBuild(\".crossforge/targets/neoforge-26.2\")"));
+        assertTrue(Files.exists(root.resolve(".idea/runConfigurations/crossforge_forge_1_12_2_Server.xml")));
+        write("settings.gradle.kts", "// mine");
+        assertEquals("CF1005", assertThrows(DiagnosticException.class, () -> generator.generateIde(project)).diagnostics().get(0).code());
+        assertEquals("// mine", Files.readString(root.resolve("settings.gradle.kts")));
+    }
+
+    @Test
     void refusesToWriteOutsideTheOutputFolder() {
         GeneratedFiles files = new GeneratedFiles(root.resolve("out"));
         assertThrows(IllegalArgumentException.class, () -> files.write("../evil.txt", ""));
