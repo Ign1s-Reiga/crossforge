@@ -14,10 +14,12 @@ public interface Registrar {
     @Requires("registry.item")
     Handle<CrossItem> item(String path, ItemDef def);
 
+    /** ブロックと、それを置くための同じ ID のアイテムを登録する。 */
+    @Requires("registry.block.simple")
+    Handle<CrossBlock> block(String path, BlockDef def);
+
     @Requires("registry.sound")
     Handle<CrossSound> sound(String path);
 
     <T> DataKey<T> dataKey(String path, DataType<T> type, T defaultValue);
-
-    // ブロックの登録は Phase 2 で追加する（設計書 20 章）
 }
