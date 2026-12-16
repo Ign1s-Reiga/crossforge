@@ -1,9 +1,11 @@
 # 8. backend SPI
 
-> **雛形の状況**
+> **実装の状況**
 >
-> - 雛形の `CrossForgeBackend` が持つのは `target`、`spiLevel`、`capabilities`、`registry`、`stacks`、`service` だけ。`WorldBackend`、`SideBackend`、`DiagnosticsSink`、`registerBlock` は未定義。
-> - `capabilities()` の戻り値は `CapabilityTable` ではなく、API 側の `Capabilities` になっている。
+> - `CrossForgeBackend` が持つのは `target`、`spiLevel`、`physicalSide`、`registry`、`stacks`、`service`。下のコード例のうち `capabilities`、`worlds`、`side`、`diagnostics`、`registerBlock`、`freeze` は無い。
+> - Capability の問い合わせと凍結は、ターゲットに依存しないので `crossforge-runtime-common` に移した。
+> - 1.12.2 の `CrossItemStack.damage` は、残り 0 になった時点で壊す処理を足している。`ItemStack#damageItem` だけだと、現代版より 1 回多く使えてしまう。
+> - CF2203（ラッパーの保持の警告）は未実装。
 
 SPI は「API の各 interface の実体を作る工場」と「プラットフォームのイベントを API のイベントへ変換する橋」の2種類の契約からなる。
 

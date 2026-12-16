@@ -1,8 +1,9 @@
 # 11. IDE統合
 
-> **雛形の状況**
+> **実装の状況**
 >
-> - `crossforge ide` と `crossforge sync` は未実装。複合ビルドの同居可否は Phase 0 の確認項目。
+> - `crossforge ide` が `settings.gradle.kts` と 4 つの実行構成を生成する。共通コードは `include(":common")` ではなく `includeBuild(".crossforge/common")` で読み込む。
+> - 2 つのプラグインを同居させた複合ビルドは、Gradle でのコンパイルまで確認した。IntelliJ IDEA への読み込みは未確認。
 
 IntelliJ IDEA には、ターゲット別ビルドを `includeBuild` で束ねた集約ビルドを1つだけ開かせる。
 

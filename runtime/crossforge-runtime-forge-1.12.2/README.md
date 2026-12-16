@@ -1,15 +1,16 @@
 # crossforge-runtime-forge-1.12.2
 
-Forge 1.12.2 向けの前提MOD（backend）です。ルートの Gradle ビルドには含めず、このフォルダを独立した Gradle ビルドにします。
+Forge 1.12.2 向けの前提MOD（backend）です。ルートの Gradle ビルドには含めず、このフォルダを独立した Gradle ビルドにしています。
 
 - JDK: 8（Gradle の toolchain で取得）
-- ビルドプラグイン: RetroFuturaGradle を第一候補とする
-- 出力: `crossforge-runtime-forge-1.12.2-<版>.jar`（API、SPI、runtime-common を同梱した単体の JAR。MOD ID は `crossforge`）
+- ビルドプラグイン: RetroFuturaGradle 2.0.6。Forge 14.23.5.2847 と MCP stable_39 に固定されている
+- 出力: `crossforge-runtime-forge-1.12.2-<版>.jar`（API、SPI、共通ランタイムを同梱した単体の JAR。MOD ID は `crossforge`）。開発環境用に、MCP 名のままの `-dev` も出力する
 
-## 未着手
+ルートから実行します。
 
-ビルド設定はまだ置いていません。Phase 0 で次を確定させてから追加します。
+```bash
+./gradlew -p runtime/crossforge-runtime-forge-1.12.2 publish
+./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
+```
 
-- RetroFuturaGradle の版、Forge のビルド番号、MCP の版の、実際に解決できる組み合わせ
-- クリーンな環境からビルドを再現できること
-- 空の MOD が dedicated server に読み込まれること
+適合性テスト（`tck`）は、難読化されたままの Forge サーバーに配布用の JAR を読み込ませて行います。

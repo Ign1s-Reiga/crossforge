@@ -1,8 +1,8 @@
 # 9. mappingパイプライン
 
-> **雛形の状況**
+> **実装の状況**
 >
-> - 対応表の実際の置き場所は `tooling/crossforge-content-db/src/main/resources/crossforge/content/` の `items.toml` と `groups.toml`。
+> - 対応表の実際の置き場所は `tooling/crossforge-content-db/src/main/resources/crossforge/content/` の `items.toml`、`groups.toml`、`sounds.toml`。
 > - `crossforge-xref` は未作成。CLI の `xref` も未実装。
 
 mapping は3つの別々の問題に分かれ、MOD 作者のビルドに関わるのは1つ目だけである。

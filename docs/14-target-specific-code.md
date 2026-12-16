@@ -1,8 +1,9 @@
 # 14. バージョン固有実装方式
 
-> **雛形の状況**
+> **実装の状況**
 >
-> - `ModContext.service` と SPI 側の `service` は定義済み。`@TargetService`、`@Implements`、`Native`、検査器は未作成。
+> - 固有実装の仕組みは未実装。`ModContext.service` は常に空を返し、`@TargetService`、`@Implements`、`Native` は無い。
+> - 検査のうち動くのは、共通コードの Minecraft 参照（CF1101）と Java 8 でのコンパイルだけ。
 
 固有実装は、共通コードが宣言した interface をターゲット別ソースセットが実装する形に限る。
 

@@ -1,8 +1,9 @@
 # 17. リリース／互換性ポリシー
 
-> **雛形の状況**
+> **実装の状況**
 >
-> - 雛形の版は `0.1.0-SNAPSHOT`（`gradle.properties` の `crossforgeVersion`）。
+> - いまの版は `0.1.0-SNAPSHOT`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.0（`crossforgeApiVersion`）。
+> - ターゲットを足す具体的な手順は [adding-a-target.md](adding-a-target.md)。
 
 互換性の約束は「API 世代 × ターゲット」の組に対して行い、Minecraft のバージョン番号と API のバージョン番号を結び付けない。
 

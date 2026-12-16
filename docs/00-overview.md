@@ -11,7 +11,7 @@ CrossForge は、単一の共通ソースから Minecraft のバージョンご�
 
 ## 現在の状態
 
-雛形の段階で、Phase 0（技術検証）の確認項目はまだ 1 つも完了していません。部分ごとの状態は [ルートの README](../README.md)、確認項目と未決定事項は [docs/README.md](README.md) にあります。
+MVP（Phase 1）の範囲が両ターゲットで動きます。同じ共通ソースから作った 2 つの JAR を dedicated server で動かし、観測結果が一致することを確認しています。部分ごとの状態は [ルートの README](../README.md)、確認項目と未決定事項は [docs/README.md](README.md) にあります。
 
 ## 章の一覧
 
@@ -42,11 +42,12 @@ CrossForge は、単一の共通ソースから Minecraft のバージョンご�
 | [21-risks.md](21-risks.md) | 技術リスクと対策 |
 | [22-open-questions.md](22-open-questions.md) | 未解決事項 |
 | [23-go-no-go.md](23-go-no-go.md) | Go / No-Go の判断と、No-Go に切り替える条件 |
+| [adding-a-target.md](adding-a-target.md) | 1.7.10 などのターゲットを足す手順（設計書には無い） |
 | [appendix-a-design-questions.md](appendix-a-design-questions.md) | 設計時の 16 の論点と結論 |
 | [appendix-b-references.md](appendix-b-references.md) | 調査したリポジトリと資料、未確認の記述 |
 
 ## 設計書との関係
 
-01 以降は、[設計書](https://claude.ai/artifact/KhqVp3hPtTRz8kkv5CAGic)（2026-12-08 作成）の 2026-12-17 時点の本文を章ごとに分けたものです。設計書を更新しても、ここには自動で反映されません。
+番号と appendix の付いたファイルは、[設計書](https://claude.ai/artifact/KhqVp3hPtTRz8kkv5CAGic)（2026-12-08 作成）の 2026-12-17 時点の本文を章ごとに分けたものです。設計書を更新しても、ここには自動で反映されません。
 
-雛形と設計書が食い違う章には、冒頭に「雛形の状況」を付けています。設計書の本文から変えたのは、7 章のコード例（`ctx.module(...)` への置き換え）と、6 章の図（Gradle の依存の節を追加）だけです。
+実装と設計書が食い違う章には、冒頭に「実装の状況」を付けています。設計書の本文から変えたのは、6 章の図（Gradle の依存の節を追加）、7 章のコード例（`ctx.module(...)` への置き換え）、13 章の表の 2 行だけです。

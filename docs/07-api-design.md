@@ -1,9 +1,10 @@
 # 7. API設計
 
-> **雛形の状況**
+> **実装の状況**
 >
 > - 機能モジュールの入口は `ctx.registrar()` / `ctx.events()` ではなく `ctx.module(Registrar.class)` に変えた（理由は [README.md](README.md)）。下のコード例は変更後の形に直してある。
-> - `EventBus`、`BlockDef`、`CrossBlock`、`Registrar.block` は雛形に未定義。ブロックの登録は Phase 2 で追加する。
+> - `EventBus`、`BlockDef`、`CrossBlock`、`Registrar.block` は未定義。ブロックの登録は Phase 2 で追加する。
+> - 耐久値を持つアイテムに 2 以上のスタック数を指定すると、定義の時点で例外になる。
 
 共通APIは「両ターゲットで意味が一致する操作」だけを載せ、型はすべて CrossForge 自身の interface にする。
 

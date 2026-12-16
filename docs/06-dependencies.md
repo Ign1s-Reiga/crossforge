@@ -1,6 +1,6 @@
 # 6. 依存関係図
 
-> **雛形の状況**
+> **実装の状況**
 >
 > - 図は設計書の図を描き直したもの。設計書の図は API から SPI へ矢印を引いているが、実際の Gradle 依存は SPI から API への向きなので、こちらに合わせた。
 
@@ -34,7 +34,7 @@ flowchart TD
 
 ## Gradle モジュール間の依存
 
-雛形の `build.gradle.kts` が宣言している依存は次のとおり。`crossforge-content` はまだ中身が無く、どこからも参照されていない。
+`build.gradle.kts` が宣言している依存は次のとおり。`crossforge-content` はまだ中身が無く、どこからも参照されていない。
 
 ```text
 crossforge-core ← crossforge-item-data ← crossforge-events ← crossforge-registry ← crossforge-spi ← crossforge-runtime-common

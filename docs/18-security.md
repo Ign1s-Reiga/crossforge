@@ -1,8 +1,9 @@
 # 18. セキュリティ上の考慮
 
-> **雛形の状況**
+> **実装の状況**
 >
-> - 対策は未適用。`gradle-wrapper.properties` にも `distributionSha256Sum` はまだ無い。
+> - 実装済み: `crossforge.toml` の値の検証、生成先の外とリンク先への書き込みと削除の拒否、プラグイン版の固定、`DataKey` の型の検証、ランタイムでのネットワーク取得とクラス変換の不使用。
+> - 未対応: `distributionSha256Sum` の固定、Gradle の dependency verification、CLI の配布物の検証、1.12.2 の最小 Forge ビルドの要求。
 
 主な攻撃面はビルド時の取得物と、旧版実行環境そのものにある。
 

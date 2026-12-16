@@ -1,10 +1,11 @@
 # 13. Capability Matrix
 
-> **雛形の状況**
+> **実装の状況**
 >
 > - 表の機械可読版は `tooling/crossforge-capability-db/src/main/resources/crossforge/capabilities/api-1.0.toml` の1ファイル。`item.toml` などへの分割はしていない。
-> - `@Requires` と検査器は未実装。
-> - `DataType.BOOL` は雛形にあるが、対応する `itemdata.bool` の行が表に無い。
+> - 設計書の表に `itemdata.bool` を足し、1.12.2 の `item.durability` を native から adapted に変えた（理由は [8章](08-backend-spi.md)）。
+> - `@Requires` の照合は実装済み。共通コードが同じメソッドの中で `Capabilities` に問い合わせていれば、fallback があるとみなして通す。
+> - `notes` の内容を使う側（例: `UseResult.CONSUME`）の警告は未実装。
 
 機能ごとの対応状態を6段階で持ち、同じデータをビルド時検査、実行時問い合わせ、ドキュメント生成の3か所で使う。
 
@@ -26,10 +27,10 @@
 | `registry.item` | native | native |  |
 | `registry.block.simple` | native | native | 状態を持たない立方体のみ |
 | `registry.sound` | native | native |  |
-| `item.durability` | native | adapted | 現代版では最大耐久も Data Component |
+| `item.durability` | adapted | adapted | 1.12.2 は残り 0 で壊れるように合わせる。現代版では最大耐久も Data Component |
 | `item.use` | native | native | `UseResult.CONSUME` は 1.12.2 で limited |
 | `block.interact` | native | native |  |
-| `itemdata.int` / `itemdata.string` | adapted(NBT) | adapted(Data Component) |  |
+| `itemdata.int` / `itemdata.string` / `itemdata.bool` | adapted(NBT) | adapted(Data Component) |  |
 | `itemdata.default-on-item` | emulated | native | アイテム既定値。1.12.2 は読み出し時に補う |
 | `content.lang` | adapted | adapted | キー形式とファイル形式を変換 |
 | `content.model.item` | adapted | adapted | 26.2 はクライアントアイテム定義も生成 |

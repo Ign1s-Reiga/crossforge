@@ -1,9 +1,15 @@
 # 10. ビルドパイプライン
 
-> **雛形の状況**
+> **実装の状況**
 >
-> - CLI、生成器、検査器は未実装。`./crossforge build` はまだ動かない。
-> - 生成ビルドの例にある `dev.crossforge:crossforge-api` という単一の成果物は雛形に無く、API はモジュールごとに分かれている。
+> - `build`、`sync`、`ide` は動く。生成するビルドは下の例と細部が違うので、実物は `tooling/crossforge-generators` の `PlatformBuild` を見る。
+> - RetroFuturaGradle 2.0.6 は 1.12.2 の Forge を 14.23.5.2847 に固定していて、`crossforge.toml` の `forge` に他の版は書けない。下の例の 14.23.5.2860 はエラーになる。
+> - reobf は共通コードのクラスまで書き換えるため、配布する JAR は `modJar` タスクで元のクラスファイルを入れ直して作る。
+> - 共通コードは独立した Gradle ビルド（`.crossforge/common`）でコンパイルし、ターゲットのビルドが複合ビルドとして参照する。
+> - `crossforge-api` という単一の成果物は無く、API はモジュールごとに分かれている。
+> - NeoForge の `pack.mcmeta` はローダーが補うので生成しない。
+> - 下のレシピの例は、バニラの鉄のクワと同じ形なので実際には使えない。example-mod は別の形にしている。
+> - ターゲット固有のソースセット（`src/forge1122` など）には未対応。
 
 `./crossforge build` は共通コードを1回コンパイルし、ターゲットごとに生成した独立の Gradle ビルドを順に(または並列に)起動する。
 

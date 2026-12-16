@@ -11,17 +11,15 @@ MOD 作者は CrossForge の API だけで共通コードを書きます。共�
 
 ## 現在の状態
 
-雛形の段階です。動くものはまだありません。
+MVP（アイテム、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名）が両ターゲットで動きます。公開はまだしていません。
 
 | 部分 | 状態 |
 | --- | --- |
-| API（core、item-data、events、registry） | MVP に必要な型の形だけ定義済み |
-| SPI | 契約の形だけ定義済み |
-| ランタイム（forge-1.12.2、neoforge-26.2） | 未着手。Phase 0 でビルド設定を確定させる |
-| CLI（build、sync、ide、xref） | 入口のみ。各コマンドは未実装 |
-| 生成器、検査器、適合性テスト | 未着手 |
-| Capability Matrix、コンテンツID対応表 | 初期データあり |
-| テストMOD（examples/example-mod） | 共通コードと中立リソースあり。テクスチャと音声ファイルは未作成 |
+| API（core、item-data、events、registry） | アイテムの範囲は実装済み。ブロックは Phase 2 |
+| ランタイム（forge-1.12.2、neoforge-26.2） | 実装済み。両方とも適合性テストに合格 |
+| CLI | `build`、`sync`、`ide` は実装済み。`xref` は未実装 |
+| 生成器、検査器 | 実装済み。ターゲット固有のソースには未対応 |
+| 適合性テスト（TCK） | dedicated server で自動実行。CI とクライアントのテストは未整備 |
 
 ## フォルダ構成
 
@@ -37,9 +35,11 @@ crossforge/
 │  └─ crossforge-spi    backend が実装する契約
 ├─ runtime/
 │  ├─ crossforge-runtime-common
-│  ├─ crossforge-runtime-forge-1.12.2     独立した Gradle ビルド（未着手）
-│  └─ crossforge-runtime-neoforge-26.2    独立した Gradle ビルド（未着手）
+│  ├─ runtime.gradle.kts                  ターゲット別ランタイムの共通設定
+│  ├─ crossforge-runtime-forge-1.12.2     独立した Gradle ビルド
+│  └─ crossforge-runtime-neoforge-26.2    独立した Gradle ビルド
 ├─ tooling/             ビルド時だけ動くツールとデータ
+│  ├─ crossforge-project    crossforge.toml の読み込みと診断
 │  ├─ crossforge-cli
 │  ├─ crossforge-generators
 │  ├─ crossforge-verifier
@@ -60,13 +60,27 @@ crossforge-core ← crossforge-item-data ← crossforge-events ← crossforge-re
 
 ## ビルド
 
-JDK 17 以上が必要です。ターゲットごとの JDK（8 と 25）は、ランタイムのビルドを追加する段階で Gradle の toolchain から取得します。
+Gradle は JDK 25 で動かします。コンパイルに使う JDK（8、17、25）は Gradle の toolchain が選び、無ければ取得します。依存とプラグインの版は `gradle/libs.versions.toml` にまとめています。
 
 ```bash
+# ツールと共通ランタイム
 ./gradlew build
-./gradlew :crossforge-cli:run
+
+# ターゲット別ランタイム。1.12.2 は初回だけ逆コンパイルで数分かかる
+./gradlew -p runtime/crossforge-runtime-forge-1.12.2 publish
+./gradlew -p runtime/crossforge-runtime-neoforge-26.2 publish
+
+# テストMODを両ターゲット向けにビルドする。出力先は examples/example-mod/build/crossforge/
+./gradlew :crossforge-cli:run --args="build --project examples/example-mod"
+```
+
+適合性テストは開発用のサーバーを起動します。[Minecraft EULA](https://aka.ms/MinecraftEULA) に同意する場合だけ `-Peula=true` を付けてください。
+
+```bash
+./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
+./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tck -Peula=true
 ```
 
 ## 設計
 
-設計の全体は `docs/README.md` から辿れます。
+設計の全体は [docs/README.md](docs/README.md) から辿れます。1.7.10 などのターゲットを足す手順は [docs/adding-a-target.md](docs/adding-a-target.md) にあります。

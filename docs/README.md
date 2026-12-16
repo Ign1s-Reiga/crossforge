@@ -21,17 +21,34 @@ core は個々の機能モジュールを知らないので、新しいモジュ
 
 `CrossWorld`、`CrossPlayer`、`CrossSound`、`Position`、`SoundCategory`、`Handle` は `crossforge-core` に置いています。item-data、events、registry のすべてから参照されるためです。
 
+### SPI から外したもの
+
+`CrossForgeBackend.capabilities()` と `RegistryBackend.freeze()` は、どのターゲットでも同じ処理になるため `crossforge-runtime-common` に移しました。代わりに、物理サイドを返す `physicalSide()` を足しています。ターゲットを足すときに書く量を減らすためです。
+
+### 共通コードのクラスファイルの扱い
+
+設計書 9 章は「共通コードは reobf の対象外になる」としていましたが、RetroFuturaGradle の reobf は JAR 内の全クラスを書き換えます。両ターゲットで同じバイト列にするため、最後に元のクラスファイルを入れ直しています。
+
+### 耐久値
+
+1.12.2 の `ItemStack#damageItem` は、残りが 0 になってもその場では壊しません。API の約束（0 になれば破壊）と 26.2 の挙動に合わせ、1.12.2 のランタイムで補っています。
+
+### 1.12.2 の Forge の版
+
+RetroFuturaGradle 2.0.6 が 14.23.5.2847 に固定しているため、`crossforge.toml` の例にあった 14.23.5.2860 は使えません。2847 はビルドに使う版です。利用者に求める最小の版は、Log4j の対処を含めて未決定です。
+
 ## Phase 0 の確認項目
 
-- [ ] 1.12.2 のビルドがクリーンな環境から再現できる（RetroFuturaGradle の版、Forge のビルド番号、MCP の版の確定）
-- [ ] 空の MOD が両ターゲットの dedicated server に読み込まれる
-- [ ] 2 つのターゲットのビルドを 1 つの IDE プロジェクトに読み込める
+- [x] 1.12.2 のビルドがクリーンな環境から再現できる（RetroFuturaGradle 2.0.6、Forge 14.23.5.2847、MCP stable_39）
+- [x] 空の MOD が両ターゲットの dedicated server に読み込まれる
+- [ ] 2 つのターゲットのビルドを 1 つの IDE プロジェクトに読み込める（Gradle の複合ビルドとしての同居は確認済み。IntelliJ IDEA での読み込みが未確認）
 - [ ] mapping 連鎖（1.12.2 から 26.2）の到達率を測る
 
 ## 未決定事項
 
-- [ ] MVP のレシピ素材。バニラの銅は 1.12.2 に無い。雛形では仮に鉄インゴットと棒にしている
-- [ ] カスタム音声の中立形式（`sounds.json` と音声ファイルの置き場所）
-- [ ] クリエイティブタブの対応表
-- [ ] Maven のグループID。雛形では仮に `dev.crossforge` としている
+- [ ] MVP のレシピ素材。バニラの銅は 1.12.2 に無い。仮に鉄インゴットと棒にしている。元の `II / S / S` の形はバニラの鉄のクワと同じだったため、`III / ISI / S` に変えた。銅に替える場合も、26.2 の銅の道具と重ならない形にする
+- [ ] カスタム音声の中立形式（`sounds.json` と音声ファイルの置き場所）。仮に、バニラの音声を別名で使う `crossforge:alias` だけを用意した
+- [ ] クリエイティブタブの対応表。両ランタイムに仮の対応を入れてある
+- [ ] 1.12.2 で利用者に求める最小の Forge ビルド
+- [ ] Maven のグループID。仮に `dev.crossforge` としている
 - [ ] プロジェクトのライセンス
