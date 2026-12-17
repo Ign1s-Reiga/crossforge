@@ -26,6 +26,7 @@ import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
 import net.reiga7953.crossforge.runtime.DeferredHandle;
 import net.reiga7953.crossforge.runtime.SimpleDataKey;
 import net.reiga7953.crossforge.spi.CrossForgeBackend;
+import net.reiga7953.crossforge.spi.NetworkBackend;
 import net.reiga7953.crossforge.spi.RegistryBackend;
 import net.reiga7953.crossforge.spi.StackBackend;
 import org.apache.logging.log4j.LogManager;
@@ -43,6 +44,7 @@ import java.util.Map;
 public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, StackBackend {
     private static final Logger LOG = LogManager.getLogger("CrossForge");
 
+    private final NetworkBackend network = new ForgeNetwork();
     private final Map<CrossForgeItem, DeferredHandle<CrossItem>> items = new LinkedHashMap<>();
     private final Map<CrossForgeBlock, DeferredHandle<CrossBlock>> blocks = new LinkedHashMap<>();
     private final List<ItemBlock> blockItems = new ArrayList<>();
@@ -134,6 +136,11 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     @Override
     public Object unwrap(CrossItemStack stack) {
         return ((ForgeStack) stack).stack();
+    }
+
+    @Override
+    public NetworkBackend network() {
+        return network;
     }
 
     /** 登録したすべてのアイテム。ブロックのアイテムも含む。 */
