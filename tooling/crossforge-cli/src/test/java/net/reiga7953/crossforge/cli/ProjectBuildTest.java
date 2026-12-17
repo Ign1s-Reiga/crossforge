@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Gradle を起動する前に終わる部分だけを調べる。ビルド全体は TCK の手順で確かめる。 */
 class ProjectBuildTest {
@@ -24,6 +25,10 @@ class ProjectBuildTest {
     void writeProject() throws Exception {
         root = Files.createDirectories(temp.resolve("mod"));
         // 対応していない API の版にして、Gradle を起動する前に止める
+        writeProject("9.9");
+    }
+
+    private void writeProject(String api) throws Exception {
         Files.writeString(root.resolve("crossforge.toml"), """
                 [mod]
                 id = "examplemod"
@@ -32,11 +37,11 @@ class ProjectBuildTest {
                 entrypoint = "com.example.ExampleMod"
                 license = "MIT"
                 [crossforge]
-                api = "9.9"
+                api = "%s"
                 modules = ["core"]
                 [targets."neoforge-26.2"]
                 neoforge = "26.2.0.95"
-                """);
+                """.formatted(api));
     }
 
     @Test
@@ -55,6 +60,19 @@ class ProjectBuildTest {
         link(root.resolve("build"), outside);
         assertEquals("CF1006", code());
         assertEquals("keep", Files.readString(outside.resolve("crossforge/examplemod-1.0-neoforge-26.2.jar")));
+    }
+
+    /** Gradle が書くフォルダにリンクがあれば、Gradle を起動する前に止める。 */
+    @Test
+    void neverStartsGradleOverALinkedBuildFolder() throws Exception {
+        writeProject("1.0");
+        Path outside = Files.createDirectories(temp.resolve("outside"));
+        write(outside.resolve("classes/keep.txt"));
+        Files.createDirectories(root.resolve(".crossforge/common"));
+        link(root.resolve(".crossforge/common/build"), outside);
+        assertEquals("CF1006", code());
+        assertEquals("keep", Files.readString(outside.resolve("classes/keep.txt")));
+        assertFalse(Files.exists(root.resolve(".crossforge/logs/common.log")));
     }
 
     private String code() {

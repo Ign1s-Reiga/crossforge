@@ -5,9 +5,12 @@ import net.reiga7953.crossforge.project.DiagnosticException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -52,6 +55,32 @@ public final class GeneratedFiles {
         }
         rejectLinks(file);
         return file;
+    }
+
+    /**
+     * 生成先の中に、リンクが 1 つも無いことを確かめる。Gradle のように、生成先の中へ自由に書き込むツールを起動する前に呼ぶ。
+     * ディレクトリは実際のパスで比べ、ジャンクションの先へは入らない。
+     */
+    public void rejectLinksInside() throws IOException {
+        rejectLinks(root);
+        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
+            return;
+        }
+        Files.walkFileTree(root, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
+                rejectLinks(dir);
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                if (attrs.isSymbolicLink() || attrs.isOther()) {
+                    rejectLinks(file);
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 
     /** 受け取った MOD のフォルダにリンクが仕込まれていても、その先のファイルには触れない。 */
