@@ -126,6 +126,8 @@ class ProjectGeneratorTest {
         }
         write(RECIPE, recipe.replace("\"count\": 2", "\"count\": 0"));
         assertEquals(RECIPE + ":5", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).location());
+        write(RECIPE, recipe.replace(pattern, "[\"  \", \"  \"]").replaceAll("\"key\": \\{[^}]*}", "\"key\": {}"));
+        assertEquals("CF1303", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
     }
 
     @Test

@@ -168,6 +168,9 @@ enum Recipes implements Generator {
             return Diagnostic.error("CF1303", "pattern は 1 から 3 行で、どの行も同じ 1 から 3 文字の長さにします", recipe.at("pattern"),
                     "空きのマスは空白で埋めます。" + example);
         }
+        if (key.size() == 0) {
+            return Diagnostic.error("CF1303", "key に素材が 1 つもありません", recipe.at("key"), example);
+        }
         for (String symbol : key.keySet()) {
             if (symbol.length() != 1 || symbol.equals(" ")) {
                 return Diagnostic.error("CF1303", "key の記号 '" + symbol + "' は使えません", recipe.at("key"), "記号は空白以外の 1 文字です。" + example);
