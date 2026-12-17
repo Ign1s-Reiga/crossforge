@@ -104,6 +104,31 @@ class ProjectGeneratorTest {
     }
 
     @Test
+    void rejectsRecipesThatTheGameWouldRefuse() throws Exception {
+        String recipe = Files.readString(root.resolve(RECIPE));
+        String pattern = "[\"IP\", \" S\"]";
+        for (String[] change : new String[][] {
+                {pattern, "[\"IP\", \"S\"]"},
+                {pattern, "[\"IP\", \" S\", \" S\", \" S\"]"},
+                {pattern, "[\"IPSS\", \"   S\"]"},
+                {pattern, "[\"IP\", 1]"},
+                {pattern, "[]"},
+                {pattern, "[\"IP\", \"XS\"]"},
+                {pattern, "[\"IS\", \" S\"]"},
+                {"\"I\": \"cf:ingots/iron\"", "\"II\": \"cf:ingots/iron\""},
+                {"\"count\": 2", "\"count\": 0"},
+                {"\"count\": 2", "\"count\": 65"},
+                {"\"count\": 2", "\"count\": 1.5"},
+                {"\"count\": 2", "\"count\": \"2\""}}) {
+            write(RECIPE, recipe.replace(change[0], change[1]));
+            List<Diagnostic> errors = assertThrows(DiagnosticException.class, this::generate).diagnostics();
+            assertEquals(List.of("CF1303"), errors.stream().map(Diagnostic::code).toList(), change[1]);
+        }
+        write(RECIPE, recipe.replace("\"count\": 2", "\"count\": 0"));
+        assertEquals(RECIPE + ":5", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).location());
+    }
+
+    @Test
     void reportsContentMissingFromOneTarget() throws Exception {
         String recipe = Files.readString(root.resolve(RECIPE));
         write(RECIPE, recipe.replace("cf:stick", "cf:copper_ingot"));
