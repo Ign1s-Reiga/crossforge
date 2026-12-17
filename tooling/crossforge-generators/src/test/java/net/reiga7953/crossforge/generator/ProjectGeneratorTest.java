@@ -185,6 +185,8 @@ class ProjectGeneratorTest {
         write("settings.gradle.kts", "// mine");
         assertEquals("CF1005", assertThrows(DiagnosticException.class, () -> generator.generateIde(project)).diagnostics().get(0).code());
         assertEquals("// mine", Files.readString(root.resolve("settings.gradle.kts")));
+        Files.write(root.resolve("settings.gradle.kts"), "// \u81ea\u4f5c".getBytes("Shift_JIS"));
+        assertEquals("CF1005", assertThrows(DiagnosticException.class, () -> generator.generateIde(project)).diagnostics().get(0).code());
     }
 
     @Test
