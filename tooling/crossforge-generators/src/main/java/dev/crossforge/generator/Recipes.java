@@ -20,9 +20,10 @@ enum Recipes implements Generator {
             return gen.assets("recipes/" + name + ".json");
         }
 
+        /** 種類を分けていないアイテムのメタデータ値は耐久の減りなので、現代版と同じく、減っていても受け付ける。 */
         @Override
         JsonElement ingredient(ItemRef item) {
-            return result(item);
+            return result(item.meta() != null ? item : new ItemRef(item.item(), ANY_META));
         }
 
         @Override
@@ -67,6 +68,9 @@ enum Recipes implements Generator {
             return json;
         }
     };
+
+    /** 1.12.2 のレシピで、どのメタデータ値でもよいことを表す値。 */
+    private static final long ANY_META = 32767;
 
     abstract String path(Generation gen, String name);
 

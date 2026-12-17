@@ -14,7 +14,8 @@
       "data": 0
     },
     "S": {
-      "item": "minecraft:stick"
+      "item": "minecraft:stick",
+      "data": 32767
     }
   },
   "result": {
