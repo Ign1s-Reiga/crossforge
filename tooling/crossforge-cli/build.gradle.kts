@@ -42,6 +42,8 @@ distributions.main {
         // 生成するビルドが参照する成果物。作業用のフォルダには古い版も残っているので、この版だけを入れる
         from(files(localRepository).builtBy(publishLibraries)) {
             include("net/reiga7953/*/${project.version}/**")
+            // 他の版しか無い成果物のフォルダを、空のまま残さない
+            includeEmptyDirs = false
             into("repo")
         }
         // 利用者が mods フォルダに入れるファイル

@@ -4,6 +4,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.reiga7953.crossforge.capability.CapabilityDb;
+import net.reiga7953.crossforge.generator.GeneratedFiles;
 import net.reiga7953.crossforge.generator.NeutralResources;
 import net.reiga7953.crossforge.generator.ProjectGenerator;
 import net.reiga7953.crossforge.project.Diagnostic;
@@ -17,7 +18,6 @@ import net.reiga7953.crossforge.verifier.EntrypointCheck;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +25,8 @@ import java.util.TreeMap;
 
 /** 1 つの MOD に対する各コマンドの手順（設計書 10 章）。どのコマンドも、ビルドを止めない警告を返す。 */
 final class ProjectBuild {
+    private static final String REPORT = "report.json";
+
     private final ModProject project;
     private final NeutralResources resources;
     private final ProjectGenerator generator;
@@ -46,12 +48,19 @@ final class ProjectBuild {
     }
 
     List<Diagnostic> build() throws IOException, InterruptedException {
+        // 途中で失敗したときに前回の JAR と記録が残っていると、成功したように見える
+        GeneratedFiles output = new GeneratedFiles(project.root(), project.root().resolve("build/crossforge"));
+        for (String target : project.targets().keySet()) {
+            output.delete(artifact(target));
+        }
+        output.delete(REPORT);
+
         CapabilityDb db = CapabilityDb.load(project.api()).orElseThrow(() -> new DiagnosticException(Diagnostic.error("CF1002",
                 "crossforge.api " + project.api() + " には対応していません", project.at("\"" + project.api() + "\""), "例: api = \"1.0\"")));
         List<Diagnostic> diagnostics = new ArrayList<>(sync());
 
-        Path logs = project.work().resolve("logs");
-        GradleRunner.run(project, ProjectGenerator.commonBuild(project), "classes", logs.resolve("common.log"), project.at("[crossforge]"));
+        GeneratedFiles logs = new GeneratedFiles(project.root(), project.work().resolve("logs"));
+        GradleRunner.run(project, ProjectGenerator.commonBuild(project), "classes", logs.file("common.log"), project.at("[crossforge]"));
         Path classes = ProjectGenerator.commonClasses(project);
         diagnostics.addAll(EntrypointCheck.check(classes, project.entrypoint(), project.at(project.entrypoint())));
         CommonCode code = CommonCode.scan(classes, "src/common/java");
@@ -60,15 +69,10 @@ final class ProjectBuild {
         diagnostics.addAll(CapabilityCheck.check(db, project.targets().keySet(), required, code.guarded()));
         stopOnErrors(diagnostics);
 
-        Path output = project.root().resolve("build/crossforge");
-        Files.createDirectories(output);
         for (String target : project.targets().keySet()) {
-            Path artifact = output.resolve(project.id() + "-" + project.version() + "-" + target + ".jar");
-            // 失敗したときに前回の JAR が残っていると、成功したように見える
-            Files.deleteIfExists(artifact);
             Path build = project.targetBuild(target);
             try {
-                GradleRunner.run(project, build, "build", logs.resolve(target + ".log"), project.at("\"" + target + "\""));
+                GradleRunner.run(project, build, "build", logs.file(target + ".log"), project.at("\"" + target + "\""));
             } catch (DiagnosticException e) {
                 diagnostics.addAll(e.diagnostics());
                 continue;
@@ -77,13 +81,17 @@ final class ProjectBuild {
             List<Diagnostic> defects = ArtifactCheck.check(jar, classes, build.resolve("generated/resources"));
             diagnostics.addAll(defects);
             if (defects.isEmpty()) {
-                Files.copy(jar, artifact, StandardCopyOption.REPLACE_EXISTING);
-                System.out.println("生成しました: " + artifact);
+                output.write(artifact(target), Files.readAllBytes(jar));
+                System.out.println("生成しました: " + output.file(artifact(target)));
             }
         }
-        Files.writeString(output.resolve("report.json"), report(db, required, diagnostics));
+        output.write(REPORT, report(db, required, diagnostics));
         stopOnErrors(diagnostics);
         return diagnostics;
+    }
+
+    private String artifact(String target) {
+        return project.id() + "-" + project.version() + "-" + target + ".jar";
     }
 
     /** 共通コードの呼び出しと、使っている中立リソースの種類から求める。 */

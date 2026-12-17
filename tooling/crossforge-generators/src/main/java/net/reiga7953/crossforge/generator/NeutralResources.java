@@ -8,6 +8,7 @@ import net.reiga7953.crossforge.project.DiagnosticException;
 import net.reiga7953.crossforge.project.ModProject;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -58,6 +59,8 @@ public final class NeutralResources {
                         "この行か直前の行の、引用符、カンマ、括弧の対応を確かめます"));
             } catch (IllegalStateException e) {
                 throw new DiagnosticException(Diagnostic.error("CF1303", "最上位が JSON のオブジェクトではありません", location, "全体を { } で囲みます"));
+            } catch (CharacterCodingException e) {
+                throw new DiagnosticException(Diagnostic.error("CF1303", "UTF-8 として読み込めません", location, "文字コードを UTF-8 にして保存し直します"));
             }
         }
 
@@ -84,7 +87,7 @@ public final class NeutralResources {
         }
         List<Diagnostic> errors = new ArrayList<>();
         try (Stream<Path> walk = Files.walk(root)) {
-            for (Path file : walk.filter(Files::isRegularFile).sorted().toList()) {
+            for (Path file : walk.filter(Files::isRegularFile).filter(file -> !ignored(file)).sorted().toList()) {
                 String path = root.relativize(file).toString().replace('\\', '/');
                 String location = project.root().relativize(file).toString().replace('\\', '/');
                 Kind kind = Stream.of(Kind.values())
@@ -107,6 +110,12 @@ public final class NeutralResources {
         if (!errors.isEmpty()) {
             throw new DiagnosticException(errors);
         }
+    }
+
+    /** OS やツールが作るファイル（.DS_Store、._*、.gitkeep、Thumbs.db、desktop.ini）。作者が置いたリソースではない。 */
+    private static boolean ignored(Path file) {
+        String name = file.getFileName().toString();
+        return name.startsWith(".") || name.equalsIgnoreCase("Thumbs.db") || name.equalsIgnoreCase("desktop.ini");
     }
 
     public List<Resource> all(Kind kind) {

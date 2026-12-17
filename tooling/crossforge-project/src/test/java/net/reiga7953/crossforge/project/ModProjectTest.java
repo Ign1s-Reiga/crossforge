@@ -71,6 +71,23 @@ class ModProjectTest {
     }
 
     @Test
+    void rejectsIdsUsedByTheGameAndLoaders() {
+        for (String id : List.of("minecraft", "forge", "neoforge", "cf", "crossforge")) {
+            Diagnostic error = errors(VALID.replace("\"examplemod\"", "\"" + id + "\"")).get(0);
+            assertEquals("CF1002", error.code(), id);
+            assertEquals("crossforge.toml:2", error.location(), id);
+        }
+    }
+
+    @Test
+    void asksForUtf8() throws IOException {
+        Files.write(root.resolve(ModProject.FILE), VALID.replace("Example Mod", "\u4f8b").getBytes("Shift_JIS"));
+        Diagnostic error = assertThrows(DiagnosticException.class, () -> ModProject.load(root)).diagnostics().get(0);
+        assertEquals("CF1003", error.code());
+        assertEquals(ModProject.FILE, error.location());
+    }
+
+    @Test
     void reportsAllProblemsAtOnce() {
         List<Diagnostic> errors = errors("[mod]\nid = 1\n");
         assertTrue(errors.size() > 5, errors.toString());

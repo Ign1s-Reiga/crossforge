@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,12 +62,12 @@ final class GradleRunner {
         List<Diagnostic> diagnostics = new ArrayList<>();
         Matcher error = COMPILE_ERROR.matcher(output);
         while (error.find()) {
-            Path file = Path.of(error.group(1)).normalize();
+            Path file = path(error.group(1));
+            String place = file == null ? error.group(1) : (file.startsWith(project.root()) ? project.root().relativize(file) : file).toString();
             // 生成したコードの内容を決めているのは crossforge.toml
-            diagnostics.add(file.startsWith(project.work())
+            diagnostics.add(file != null && file.startsWith(project.work())
                     ? Diagnostic.error("CF1501", "生成したコードをコンパイルできません: " + error.group(3), location, "生成したコード: " + file + ":" + error.group(2))
-                    : Diagnostic.error("CF1501", "コンパイルできません: " + error.group(3),
-                            (file.startsWith(project.root()) ? project.root().relativize(file) : file).toString().replace('\\', '/') + ":" + error.group(2),
+                    : Diagnostic.error("CF1501", "コンパイルできません: " + error.group(3), place.replace('\\', '/') + ":" + error.group(2),
                             "共通コードは Java 8 と CrossForge の API だけで書きます。使う API モジュールは crossforge.toml の modules に並べます"));
         }
         if (!diagnostics.isEmpty()) {
@@ -80,5 +81,14 @@ final class GradleRunner {
         }
         // Gradle は同じコンパイルエラーを、出た場所と最後のまとめの 2 回表示する
         return diagnostics.stream().distinct().toList();
+    }
+
+    /** 文字コードが合わずに化けたパスは、パスとして読めない。そのときは null。 */
+    private static Path path(String text) {
+        try {
+            return Path.of(text).normalize();
+        } catch (InvalidPathException e) {
+            return null;
+        }
     }
 }

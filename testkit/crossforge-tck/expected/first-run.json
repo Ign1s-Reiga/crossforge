@@ -22,6 +22,7 @@
   "damage.repaired": "false x1 6",
   "damage.repairedTooMuch": "false x1 0",
   "damage.tooMuch": "true x0 0",
+  "damage.noneOnWorn": "false x1 128",
   "damage.withoutDurability": "false x1 0",
   "empty": "minecraft:air x0 0 / none / false",
   "bell.placed": "examplemod:copper_bell",

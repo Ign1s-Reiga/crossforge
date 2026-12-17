@@ -153,6 +153,13 @@ public final class ForgeTck {
         }
 
         @Override
+        public void holdWorn(Id item) {
+            ItemStack stack = new ItemStack(item(item.toString()));
+            stack.setItemDamage(stack.getMaxDamage());
+            hold(stack);
+        }
+
+        @Override
         public void holdNothing() {
             hold(ItemStack.EMPTY);
         }

@@ -13,7 +13,7 @@ import java.util.Optional;
 record TargetProfile(Target target, List<Generator> generators) {
     static final List<TargetProfile> ALL = List.of(
             new TargetProfile(Target.FORGE_1_12_2, List.of(
-                    new PlatformBuild(new RetroFuturaGradle("14.23.5.2847")),
+                    new PlatformBuild(new RetroFuturaGradle()),
                     new ForgeMod("net.minecraftforge.fml", 3),
                     Lang.PROPERTIES,
                     new Models(false, false),

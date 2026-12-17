@@ -127,6 +127,8 @@ public final class TckScenario {
         seen.put("damage.repaired", damage(host, 10, -4));
         seen.put("damage.repairedTooMuch", damage(host, -100));
         seen.put("damage.tooMuch", damage(host, 1000));
+        host.holdWorn(TckMod.FRAGILE);
+        seen.put("damage.noneOnWorn", damage(host, 0));
         host.holdNew(TckMod.PROBE);
         seen.put("damage.withoutDurability", damage(host, 1));
 

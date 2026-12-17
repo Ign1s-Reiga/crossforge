@@ -10,7 +10,9 @@ import net.reiga7953.crossforge.content.ContentDb.ItemRef;
 import net.reiga7953.crossforge.project.Diagnostic;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -97,6 +99,11 @@ enum Recipes implements Generator {
                         "例: \"pattern\": [\"I\"], \"key\": { \"I\": \"cf:stick\" }, \"result\": { \"item\": \"" + gen.project().id() + ":...\" }"));
                 continue;
             }
+            Diagnostic shape = checkShape(recipe, pattern, key);
+            if (shape != null) {
+                gen.diagnostics().add(shape);
+                continue;
+            }
             JsonObject keys = new JsonObject();
             for (String symbol : key.keySet()) {
                 String id = Json.string(gen, recipe, key, symbol);
@@ -114,8 +121,14 @@ enum Recipes implements Generator {
                 }
                 continue;
             }
+            int count = count(result);
+            if (count == 0) {
+                gen.diagnostics().add(Diagnostic.error("CF1303", "result の count は 1 から 64 の整数にします: " + result.get("count"),
+                        recipe.at("count"), "例: \"count\": 4。省略すると 1"));
+                continue;
+            }
             JsonObject generatedResult = result(resultItem.get());
-            generatedResult.add("count", result.has("count") ? result.get("count") : new JsonPrimitive(1));
+            generatedResult.addProperty("count", count);
 
             JsonObject generated = new JsonObject();
             generated.addProperty("type", "minecraft:crafting_shaped");
@@ -123,6 +136,61 @@ enum Recipes implements Generator {
             generated.add("key", keys);
             generated.add("result", generatedResult);
             gen.files().write(path(gen, recipe.name()), Json.text(generated));
+        }
+    }
+
+    /**
+     * 両ターゲットのゲームが読み込みを拒む形。拒まれたレシピは、ビルドが通ってもゲーム内で黙って使えない。
+     *
+     * @return 問題が無ければ null
+     */
+    private static Diagnostic checkShape(NeutralResources.Resource recipe, JsonArray pattern, JsonObject key) {
+        String example = "例: \"pattern\": [\"III\", \" S \"], \"key\": { \"I\": \"cf:ingots/iron\", \"S\": \"cf:stick\" }";
+        List<String> rows = new ArrayList<>();
+        for (JsonElement row : pattern) {
+            if (!(row instanceof JsonPrimitive text) || !text.isString()) {
+                return Diagnostic.error("CF1303", "pattern の各行は文字列で書きます", recipe.at("pattern"), example);
+            }
+            rows.add(text.getAsString());
+        }
+        int width = rows.isEmpty() ? 0 : rows.get(0).length();
+        if (rows.size() > 3 || width == 0 || width > 3 || rows.stream().anyMatch(row -> row.length() != width)) {
+            return Diagnostic.error("CF1303", "pattern は 1 から 3 行で、どの行も同じ 1 から 3 文字の長さにします", recipe.at("pattern"),
+                    "空きのマスは空白で埋めます。" + example);
+        }
+        for (String symbol : key.keySet()) {
+            if (symbol.length() != 1 || symbol.equals(" ")) {
+                return Diagnostic.error("CF1303", "key の記号 '" + symbol + "' は使えません", recipe.at("key"), "記号は空白以外の 1 文字です。" + example);
+            }
+            if (rows.stream().noneMatch(row -> row.contains(symbol))) {
+                return Diagnostic.error("CF1303", "key の '" + symbol + "' を pattern で使っていません", recipe.at("key"),
+                        "使わない記号は key から消します");
+            }
+        }
+        for (String row : rows) {
+            for (char symbol : row.toCharArray()) {
+                if (symbol != ' ' && !key.has(String.valueOf(symbol))) {
+                    return Diagnostic.error("CF1303", "pattern の '" + symbol + "' が key にありません", recipe.at("pattern"),
+                            "key に記号と素材の対応を足すか、空きのマスなら空白にします");
+                }
+            }
+        }
+        return null;
+    }
+
+    /** @return 1 から 64 の整数でなければ 0。省略すれば 1 */
+    private static int count(JsonObject result) {
+        if (!result.has("count")) {
+            return 1;
+        }
+        if (!(result.get("count") instanceof JsonPrimitive value) || !value.isNumber()) {
+            return 0;
+        }
+        try {
+            int count = value.getAsBigDecimal().intValueExact();
+            return count >= 1 && count <= 64 ? count : 0;
+        } catch (ArithmeticException e) {
+            return 0;
         }
     }
 

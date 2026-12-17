@@ -4,10 +4,9 @@ import java.util.List;
 
 /**
  * RetroFuturaGradle（1.7.10 と 1.12.2 に対応）。Forge の版はプラグインが Minecraft のバージョンごとに固定している。
- *
- * @param forgeVersion プラグインが使う Forge の版。crossforge.toml の値がこれと違えばエラーにする
+ * その版はバージョンカタログに、ターゲット名から記号を除いた別名（forge1122）で書く。crossforge.toml の値がこれと違えばエラーにする。
  */
-record RetroFuturaGradle(String forgeVersion) implements PlatformBuild.Toolchain {
+record RetroFuturaGradle() implements PlatformBuild.Toolchain {
     @Override
     public List<String> settings() {
         return List.of("forge", "mcp", "toolchain");
@@ -30,6 +29,7 @@ record RetroFuturaGradle(String forgeVersion) implements PlatformBuild.Toolchain
         if (!toolchain.equals("retrofuturagradle")) {
             throw PlatformBuild.invalid(gen, "toolchain '" + toolchain + "' には対応していません", "使える値: retrofuturagradle");
         }
+        String forgeVersion = gen.versions().get(gen.target().replaceAll("[-.]", ""));
         if (!PlatformBuild.required(gen, "forge").equals(forgeVersion)) {
             throw PlatformBuild.invalid(gen, "forge " + gen.settings().get("forge") + " は使えません",
                     "RetroFuturaGradle が対応する版は " + forgeVersion + " だけです",

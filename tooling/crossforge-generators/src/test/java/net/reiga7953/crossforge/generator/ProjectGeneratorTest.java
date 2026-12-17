@@ -112,6 +112,48 @@ class ProjectGeneratorTest {
     }
 
     @Test
+    void rejectsRecipesThatTheGameWouldRefuse() throws Exception {
+        String recipe = Files.readString(root.resolve(RECIPE));
+        String pattern = "[\"IP\", \" S\"]";
+        for (String[] change : new String[][] {
+                {pattern, "[\"IP\", \"S\"]"},
+                {pattern, "[\"IP\", \" S\", \" S\", \" S\"]"},
+                {pattern, "[\"IPSS\", \"   S\"]"},
+                {pattern, "[\"IP\", 1]"},
+                {pattern, "[]"},
+                {pattern, "[\"IP\", \"XS\"]"},
+                {pattern, "[\"IS\", \" S\"]"},
+                {"\"I\": \"cf:ingots/iron\"", "\"II\": \"cf:ingots/iron\""},
+                {"\"count\": 2", "\"count\": 0"},
+                {"\"count\": 2", "\"count\": 65"},
+                {"\"count\": 2", "\"count\": 1.5"},
+                {"\"count\": 2", "\"count\": \"2\""}}) {
+            write(RECIPE, recipe.replace(change[0], change[1]));
+            List<Diagnostic> errors = assertThrows(DiagnosticException.class, this::generate).diagnostics();
+            assertEquals(List.of("CF1303"), errors.stream().map(Diagnostic::code).toList(), change[1]);
+        }
+        write(RECIPE, recipe.replace("\"count\": 2", "\"count\": 0"));
+        assertEquals(RECIPE + ":5", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).location());
+    }
+
+    @Test
+    void ignoresFilesTheOsCreates() throws Exception {
+        for (String name : List.of(".DS_Store", "._hammer.png", "Thumbs.db", "desktop.ini", ".gitkeep")) {
+            write("src/common/resources/crossforge/textures/item/" + name, "");
+        }
+        assertEquals(List.of(), generate());
+    }
+
+    @Test
+    void asksForUtf8Resources() throws Exception {
+        Path lang = root.resolve("src/common/resources/crossforge/lang/ja_jp.json");
+        Files.write(lang, "{ \"item.testmod.hammer\": \"\u30cf\u30f3\u30de\u30fc\" }".getBytes("Shift_JIS"));
+        Diagnostic error = assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0);
+        assertEquals("CF1303", error.code());
+        assertEquals("src/common/resources/crossforge/lang/ja_jp.json", error.location());
+    }
+
+    @Test
     void reportsContentMissingFromOneTarget() throws Exception {
         String recipe = Files.readString(root.resolve(RECIPE));
         write(RECIPE, recipe.replace("cf:stick", "cf:copper_ingot"));
@@ -152,6 +194,8 @@ class ProjectGeneratorTest {
         write("settings.gradle.kts", "// mine");
         assertEquals("CF1005", assertThrows(DiagnosticException.class, () -> generator.generateIde(project)).diagnostics().get(0).code());
         assertEquals("// mine", Files.readString(root.resolve("settings.gradle.kts")));
+        Files.write(root.resolve("settings.gradle.kts"), "// \u81ea\u4f5c".getBytes("Shift_JIS"));
+        assertEquals("CF1005", assertThrows(DiagnosticException.class, () -> generator.generateIde(project)).diagnostics().get(0).code());
     }
 
     @Test

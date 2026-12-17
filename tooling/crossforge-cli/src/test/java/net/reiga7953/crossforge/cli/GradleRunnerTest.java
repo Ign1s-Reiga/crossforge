@@ -35,6 +35,13 @@ class GradleRunnerTest {
     }
 
     @Test
+    void keepsPathsThatCannotBeRead() {
+        // 文字コードが合わずに化けたパスは、Windows では ? になってパスとして読めない。どの OS でも読めない NUL で代える
+        List<Diagnostic> diagnostics = explain("src/Ex\u0000mple.java:7: error: cannot find symbol\n");
+        assertEquals(List.of("src/Ex\u0000mple.java:7", "build.log"), diagnostics.stream().map(Diagnostic::location).toList());
+    }
+
+    @Test
     void showsTheCausesOfOtherFailures() {
         List<Diagnostic> diagnostics = explain("""
                 > Task :compileJava FAILED

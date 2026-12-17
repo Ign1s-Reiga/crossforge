@@ -7,12 +7,14 @@ import org.tomlj.TomlPosition;
 import org.tomlj.TomlTable;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -26,6 +28,8 @@ public record ModProject(Path root, String id, String name, String version, Stri
     public static final String FILE = "crossforge.toml";
 
     private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_]{1,63}");
+    /** Minecraft、ローダー、CrossForge が使う ID。MOD の ID にすると、登録やリソースがぶつかる。 */
+    private static final Set<String> RESERVED_IDS = Set.of("cf", "crossforge", "minecraft", "mcp", "fml", "forge", "neoforge");
     private static final Pattern VERSION = Pattern.compile("[0-9A-Za-z][0-9A-Za-z._+-]*");
     private static final Pattern CLASS_NAME = Pattern.compile("([A-Za-z_][A-Za-z0-9_]*\\.)+[A-Za-z_][A-Za-z0-9_]*");
     private static final Pattern API_VERSION = Pattern.compile("[0-9]+\\.[0-9]+");
@@ -71,7 +75,14 @@ public record ModProject(Path root, String id, String name, String version, Stri
             throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " が見つかりません", file.toString(),
                     "MOD のフォルダで実行するか、--project <MOD のフォルダ> を指定します"));
         }
-        return new Reader(Toml.parse(file)).read(root.toAbsolutePath().normalize());
+        String text;
+        try {
+            text = Files.readString(file);
+        } catch (CharacterCodingException e) {
+            throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " を UTF-8 として読み込めません", FILE,
+                    "文字コードを UTF-8 にして保存し直します"));
+        }
+        return new Reader(Toml.parse(text)).read(root.toAbsolutePath().normalize());
     }
 
     private static final class Reader {
@@ -86,8 +97,13 @@ public record ModProject(Path root, String id, String name, String version, Stri
             toml.errors().forEach(e -> errors.add(Diagnostic.error("CF1003", "TOML の書式が不正です: " + e.getMessage(), at(e.position()),
                     "文字列は \" で囲み、ターゲット名は [targets.\"forge-1.12.2\"] のように書きます")));
             stopOnErrors();
+            String id = string("mod.id", MOD_ID);
+            if (RESERVED_IDS.contains(id)) {
+                errors.add(Diagnostic.error("CF1002", "mod.id に '" + id + "' は使えません", at(toml.inputPositionOf("mod.id")),
+                        "Minecraft、ローダー、CrossForge が使う ID です。MOD に合わせた名前にします。例: id = \"mymod\""));
+            }
             ModProject project = new ModProject(root,
-                    string("mod.id", MOD_ID), string("mod.name", TEXT), string("mod.version", VERSION),
+                    id, string("mod.name", TEXT), string("mod.version", VERSION),
                     string("mod.entrypoint", CLASS_NAME), string("mod.license", TEXT),
                     string("crossforge.api", API_VERSION), modules(), targets());
             stopOnErrors();

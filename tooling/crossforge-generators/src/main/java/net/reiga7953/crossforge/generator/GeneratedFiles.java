@@ -15,32 +15,43 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /** 生成先フォルダ。フォルダの外への書き込みを拒否し、内容が変わらないファイルには触れない。 */
-final class GeneratedFiles {
+public final class GeneratedFiles {
     private final Path project;
     private final Path root;
     private final Set<Path> written = new HashSet<>();
 
     /** @param root 生成先。project と同じか、その中にある */
-    GeneratedFiles(Path project, Path root) {
+    public GeneratedFiles(Path project, Path root) {
         this.project = project.toAbsolutePath().normalize();
         this.root = root.toAbsolutePath().normalize();
     }
 
-    void write(String path, String text) throws IOException {
+    public void write(String path, String text) throws IOException {
         write(path, text.getBytes(StandardCharsets.UTF_8));
     }
 
-    void write(String path, byte[] content) throws IOException {
-        Path file = root.resolve(path).normalize();
-        if (!file.startsWith(root) || file.equals(root)) {
-            throw new IllegalArgumentException("生成先の外に書き込もうとしました: " + path);
-        }
-        rejectLinks(file);
+    public void write(String path, byte[] content) throws IOException {
+        Path file = file(path);
         written.add(file);
         if (!Files.exists(file) || !Arrays.equals(Files.readAllBytes(file), content)) {
             Files.createDirectories(file.getParent());
             Files.write(file, content);
         }
+    }
+
+    /** 前回の出力を消す。無ければ何もしない。 */
+    public void delete(String path) throws IOException {
+        Files.deleteIfExists(file(path));
+    }
+
+    /** 生成先の中にあり、リンクを通らないことを確かめたパス。少しずつ書き出すファイルに使う。 */
+    public Path file(String path) throws IOException {
+        Path file = root.resolve(path).normalize();
+        if (!file.startsWith(root) || file.equals(root)) {
+            throw new IllegalArgumentException("生成先の外に書き込もうとしました: " + path);
+        }
+        rejectLinks(file);
+        return file;
     }
 
     /** 受け取った MOD のフォルダにリンクが仕込まれていても、その先のファイルには触れない。 */
