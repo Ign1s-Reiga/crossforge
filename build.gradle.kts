@@ -1,5 +1,6 @@
 plugins {
     base
+    id("jvm-toolchains")
 }
 
 val catalog = libs
@@ -64,5 +65,29 @@ subprojects {
                 }
             }
         }
+    }
+}
+
+// API の全モジュールをまとめた Javadoc
+tasks.register<Javadoc>("apiDocs") {
+    group = "documentation"
+    description = "公開 API の Javadoc を build/docs/api に作る"
+    val api = subprojects.filter { it.projectDir.parentFile.name == "api" }.map { it.the<SourceSetContainer>()["main"] }
+    source(api.map { it.allJava })
+    // API どうしのほかに依存は無い
+    classpath = files()
+    destinationDir = layout.buildDirectory.dir("docs/api").get().asFile
+    javadocTool = javaToolchains.javadocToolFor {
+        languageVersion = catalog.versions.java.tooling.map(JavaLanguageVersion::of)
+    }
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        charSet = "UTF-8"
+        docEncoding = "UTF-8"
+        locale = "ja"
+        windowTitle = "CrossForge API"
+        docTitle = "CrossForge API ${providers.gradleProperty("crossforgeApiVersion").get()}"
+        noTimestamp(true)
+        addStringOption("Xdoclint:all,-missing", "-quiet")
     }
 }

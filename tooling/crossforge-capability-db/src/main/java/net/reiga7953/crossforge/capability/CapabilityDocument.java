@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** 公開用の Capability Matrix（docs/capability-matrix.md）。ビルド時の検査と実行時の問い合わせと、同じ表から作る。 */
+/** 公開用の Capability Matrix（docs/guide/capability-matrix.md）。ビルド時の検査と実行時の問い合わせと、同じ表から作る。 */
 final class CapabilityDocument {
     private static final String HEADER = """
             # Capability Matrix（API %s）

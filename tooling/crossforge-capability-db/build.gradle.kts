@@ -3,7 +3,7 @@ dependencies {
     implementation(libs.tomlj)
 }
 
-val matrix = rootProject.file("docs/capability-matrix.md")
+val matrix = rootProject.file("docs/guide/capability-matrix.md")
 
 tasks.register<JavaExec>("writeMatrix") {
     group = "documentation"
