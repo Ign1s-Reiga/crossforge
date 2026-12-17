@@ -1,6 +1,10 @@
 {
   "hammer.damage": 3,
   "hammer.uses": 3,
+  "strict.hammer.damage": 5,
+  "strict.hammer.uses": 5,
+  "strict.hammer.sounds": ["examplemod:copper_hammer_use", "examplemod:copper_bell_ring"],
   "probe": "-7 / 日本語 \"quoted\" / true",
-  "bell": "examplemod:copper_bell"
+  "bell": "examplemod:copper_bell",
+  "strict.retainedWrapper": "CF2203"
 }

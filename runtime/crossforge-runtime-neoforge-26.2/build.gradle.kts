@@ -19,6 +19,7 @@ neoForge {
                 server()
                 gameDirectory = layout.buildDirectory.dir("tck/server")
                 loadedMods = setOf()
+                systemProperty("crossforge.strict", (name == "tckAfterRestart").toString())
             }
         }
     }

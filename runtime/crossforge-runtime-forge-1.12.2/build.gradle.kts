@@ -51,6 +51,7 @@ for (name in listOf("runTckFirstRun", "runTckAfterRestart")) {
         dependsOn(obfServer.dependsOn)
         classpath(obfServer.classpath)
         systemProperties(obfServer.systemProperties)
+        systemProperty("crossforge.strict", name == "runTckAfterRestart")
         mainClass = obfServer.mainClass
         tweakClasses = listOf()
         setWorkingDir(layout.buildDirectory.dir("tck/server").get().asFile)

@@ -163,13 +163,21 @@ public final class TckScenario {
         return sounds;
     }
 
+    /** 2 回目の起動は crossforge.strict を有効にしているので、窓口の検査が入っても動作が変わらないことも確かめる。 */
     private static Map<String, Object> afterRestart(TckHost host) {
         Map<String, Object> seen = new LinkedHashMap<>();
         seen.put("hammer.damage", host.held().damage());
         seen.put("hammer.uses", uses(host.held()));
+        host.rightClick();
+        host.rightClickColumn(1);
+        seen.put("strict.hammer.damage", host.held().damage());
+        seen.put("strict.hammer.uses", uses(host.held()));
+        seen.put("strict.hammer.sounds", modSounds(host));
         host.restore(1);
         seen.put("probe", TckMod.describe(host.held()));
         seen.put("bell", host.blockAt(1));
+        host.rightClick();
+        seen.put("strict.retainedWrapper", TckMod.useRetained());
         return seen;
     }
 
