@@ -9,6 +9,7 @@ import net.reiga7953.crossforge.api.event.UseResult;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.item.DataType;
+import net.reiga7953.crossforge.api.modern.Attachments;
 import net.reiga7953.crossforge.api.network.Networking;
 import net.reiga7953.crossforge.api.registry.BlockDef;
 import net.reiga7953.crossforge.api.registry.BlockMaterial;
@@ -38,6 +39,9 @@ public final class TckMod implements ModInitializer {
     @Override
     public void onInitialize(ModContext ctx) {
         TckNetwork.register(ctx.module(Networking.class));
+        if (ctx.capabilities().isUsable("modern.data-attachment")) {
+            TckModern.register(ctx.module(Attachments.class));
+        }
         Registrar r = ctx.module(Registrar.class);
         number = r.dataKey("number", DataType.INT, 0);
         text = r.dataKey("text", DataType.STRING, "none");

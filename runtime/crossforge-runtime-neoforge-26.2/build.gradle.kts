@@ -4,6 +4,7 @@ plugins {
 }
 
 extra["target"] = "neoforge-26.2"
+extra["optionalTckResults"] = listOf("modern.json")
 apply(from = "../runtime.gradle.kts")
 
 java {

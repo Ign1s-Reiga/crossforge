@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -91,7 +94,7 @@ public final class NeoForgeTck {
         private static final BlockPos COLUMN = new BlockPos(4, 100, 0);
 
         private final ServerLevel level;
-        private final FakePlayer player;
+        private FakePlayer player;
         private InteractionHand hand = InteractionHand.MAIN_HAND;
 
         Host(ServerLevel level) {
@@ -102,6 +105,21 @@ public final class NeoForgeTck {
             player.setPos(2.5, 101, 0.5);
             player.setOnGround(true);
             level.setBlock(COLUMN, Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        }
+
+        @Override
+        public void reloadPlayer() {
+            TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            player.saveWithoutId(saved);
+            player = new FakePlayer(level, player.getGameProfile());
+            player.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        }
+
+        @Override
+        public void respawnPlayer() {
+            FakePlayer dead = player;
+            player = new FakePlayer(level, dead.getGameProfile());
+            player.restoreFrom(dead, false);
         }
 
         @Override

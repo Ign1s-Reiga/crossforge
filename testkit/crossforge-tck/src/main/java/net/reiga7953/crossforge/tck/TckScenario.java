@@ -37,6 +37,9 @@ public final class TckScenario {
             write(results.resolve("after-restart.json"), afterRestart(host));
         } else {
             write(results.resolve("first-run.json"), firstRun(host));
+            if (TckModern.isAvailable()) {
+                write(results.resolve("modern.json"), TckModern.run(host));
+            }
         }
     }
 

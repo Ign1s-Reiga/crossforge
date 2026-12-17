@@ -106,7 +106,9 @@ tasks.register("tck") {
     group = "verification"
     description = "適合性テストを実行する。-Peula=true が必要"
     dependsOn("runTckAfterRestart")
-    doLast { compareTckResults("first-run.json", "after-restart.json") }
+    // 一部のターゲットだけが提供する機能の結果は、提供するビルドが extra で指定する
+    val optional = (if (extra.has("optionalTckResults")) extra["optionalTckResults"] else listOf<String>()) as List<*>
+    doLast { compareTckResults("first-run.json", "after-restart.json", *optional.map { it.toString() }.toTypedArray()) }
 }
 
 /** 観測結果を、全ターゲット共通の期待値と 1 文字ずつ比べる。 */

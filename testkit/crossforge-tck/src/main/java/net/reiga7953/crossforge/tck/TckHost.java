@@ -77,6 +77,16 @@ public interface TckHost {
     /** 利き手のスタックを、ワールドに保存される入れ物の指定した位置へしまう。 */
     void store(int slot);
 
+    /** プレイヤーを保存し、保存した内容から作り直す。crossforge-modern を提供するターゲットだけが実装する。 */
+    default void reloadPlayer() {
+        throw new UnsupportedOperationException();
+    }
+
+    /** プレイヤーを、死んで復活したときと同じ経路で作り直す。crossforge-modern を提供するターゲットだけが実装する。 */
+    default void respawnPlayer() {
+        throw new UnsupportedOperationException();
+    }
+
     /** 以前の起動でしまったスタックを利き手に持つ。入れ物が無ければ false。 */
     boolean restore(int slot);
 }
