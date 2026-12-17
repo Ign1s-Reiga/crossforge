@@ -54,6 +54,10 @@ public final class GeneratedFiles {
             throw new IllegalArgumentException("生成先の外に書き込もうとしました: " + path);
         }
         rejectLinks(file);
+        if (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS)) {
+            throw new DiagnosticException(Diagnostic.error("CF1005", "生成するファイルと同じ名前のフォルダがあるため、処理を止めました",
+                    file.toString(), "フォルダの中身を上書きしないための確認です。フォルダを移すか消してから、もう一度実行します"));
+        }
         return file;
     }
 

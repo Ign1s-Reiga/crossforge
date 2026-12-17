@@ -57,6 +57,13 @@ class ProjectBuildTest {
     }
 
     @Test
+    void stopsAtAFolderWithTheNameOfAnOutput() throws Exception {
+        Files.createDirectories(root.resolve("build/crossforge/report.json"));
+        assertEquals("CF1005", code());
+        assertTrue(Files.isDirectory(root.resolve("build/crossforge/report.json")));
+    }
+
+    @Test
     void neverTouchesFilesThroughALinkedOutputFolder() throws Exception {
         Path outside = Files.createDirectories(temp.resolve("outside"));
         write(outside.resolve("crossforge/examplemod-1.0-neoforge-26.2.jar"));
