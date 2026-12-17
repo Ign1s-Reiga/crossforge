@@ -10,8 +10,10 @@ import dev.crossforge.tck.TckScenario;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -115,11 +117,22 @@ public final class NeoForgeTck {
         @Override
         public String craft(String... grid) {
             CraftingInput input = CraftingInput.of(3, 3, Stream.of(grid)
-                    .map(id -> id.isEmpty() ? ItemStack.EMPTY : new ItemStack(item(id))).toList());
+                    .map(id -> id.isEmpty() ? ItemStack.EMPTY
+                            : id.equals(HELD) ? player.getMainHandItem().copy() : new ItemStack(item(id))).toList());
             return level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
                     .map(recipe -> recipe.value().assemble(input))
                     .map(NeoForgeTck::describe)
                     .orElse("");
+        }
+
+        @Override
+        public boolean hasContent(String kind, String id, Integer meta) {
+            Identifier name = Identifier.parse(id);
+            return switch (kind) {
+                case "ITEM" -> meta == null && BuiltInRegistries.ITEM.containsKey(name);
+                case "GROUP" -> BuiltInRegistries.ITEM.get(TagKey.create(Registries.ITEM, name)).filter(tag -> tag.size() > 0).isPresent();
+                default -> BuiltInRegistries.SOUND_EVENT.containsKey(name);
+            };
         }
 
         @Override

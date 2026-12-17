@@ -1,0 +1,6 @@
+{
+  "type": "crossforge:shaped",
+  "pattern": ["H", "B"],
+  "key": { "H": "examplemod:copper_hammer", "B": "cf:storage_blocks/iron" },
+  "result": { "item": "examplemod:copper_bell", "count": 1 }
+}

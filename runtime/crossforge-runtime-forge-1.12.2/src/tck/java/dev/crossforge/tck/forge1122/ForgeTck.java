@@ -8,6 +8,7 @@ import dev.crossforge.runtime.forge1122.Tags;
 import dev.crossforge.tck.TckHost;
 import dev.crossforge.tck.TckMod;
 import dev.crossforge.tck.TckScenario;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.inventory.Container;
@@ -24,7 +25,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameType;
 import net.minecraft.world.WorldServer;
@@ -38,6 +41,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.oredict.OreDictionary;
 
 import java.io.IOException;
 import java.nio.file.Paths;
@@ -140,10 +144,32 @@ public final class ForgeTck {
                 }
             }, 3, 3);
             for (int i = 0; i < grid.length; i++) {
-                inventory.setInventorySlotContents(i, grid[i].isEmpty() ? ItemStack.EMPTY : new ItemStack(item(grid[i])));
+                inventory.setInventorySlotContents(i, grid[i].isEmpty() ? ItemStack.EMPTY
+                        : grid[i].equals(HELD) ? player.getHeldItemMainhand().copy() : new ItemStack(item(grid[i])));
             }
             ItemStack result = CraftingManager.findMatchingResult(inventory, world);
             return result.isEmpty() ? "" : describe(result);
+        }
+
+        @Override
+        public boolean hasContent(String kind, String id, Integer meta) {
+            ResourceLocation name = new ResourceLocation(id);
+            switch (kind) {
+                case "ITEM":
+                    Item item = Item.REGISTRY.getObject(name);
+                    // 種類を分けているアイテムは、レシピで必ず meta を求められる
+                    return item != null && item.getHasSubtypes() == (meta != null) && (meta == null || hasSubtype(item, meta));
+                case "GROUP":
+                    return OreDictionary.doesOreNameExist(id) && !OreDictionary.getOres(id).isEmpty();
+                default:
+                    return SoundEvent.REGISTRY.containsKey(name);
+            }
+        }
+
+        private boolean hasSubtype(Item item, int meta) {
+            NonNullList<ItemStack> subtypes = NonNullList.create();
+            item.getSubItems(CreativeTabs.SEARCH, subtypes);
+            return subtypes.stream().anyMatch(stack -> stack.getMetadata() == meta);
         }
 
         @Override

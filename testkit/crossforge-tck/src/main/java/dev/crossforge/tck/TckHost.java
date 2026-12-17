@@ -7,6 +7,9 @@ import java.util.List;
 
 /** 操作の注入と観測。ターゲットごとに実装する。操作はすべて、サバイバルの偽プレイヤーが dedicated server 上で行う。 */
 public interface TckHost {
+    /** {@link #craft} の材料に、利き手のスタックそのものを使うことを表す。 */
+    String HELD = "held";
+
     /** 新品を 1 個、利き手に持つ。登録されていなければ例外を投げる。 */
     void holdNew(Id item);
 
@@ -22,7 +25,7 @@ public interface TckHost {
     /**
      * 作業台でクラフトする。
      *
-     * @param grid 3x3 の左上から順に並べたアイテム ID。空きは空文字
+     * @param grid 3x3 の左上から順に並べたアイテム ID か {@link #HELD}。空きは空文字
      * @return "ID x個数"。レシピに合わなければ空文字
      */
     String craft(String... grid);
@@ -47,6 +50,15 @@ public interface TckHost {
      * @return 落とした "ID x個数"。何も落とさなければ空文字
      */
     String breakBlock(int level);
+
+    /**
+     * コンテンツID対応表の 1 つの行が、このゲームで使えるか。
+     *
+     * @param kind ITEM、GROUP、SOUND のどれか
+     * @param id   このターゲットでの ID
+     * @param meta このターゲットで指定するメタデータ値。指定しなければ null
+     */
+    boolean hasContent(String kind, String id, Integer meta);
 
     /** 利き手のスタックを、ワールドに保存される入れ物の指定した位置へしまう。 */
     void store(int slot);

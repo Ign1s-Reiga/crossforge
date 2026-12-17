@@ -6,7 +6,9 @@ import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.registry.BlockMaterial;
 import dev.crossforge.runtime.CrossForgeRuntime;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,7 +39,7 @@ public final class TckScenario {
         }
     }
 
-    private static Map<String, Object> firstRun(TckHost host) {
+    private static Map<String, Object> firstRun(TckHost host) throws IOException {
         Map<String, Object> seen = new LinkedHashMap<>();
         seen.put("craft", host.craft(
                 IRON, IRON, IRON,
@@ -62,6 +64,11 @@ public final class TckScenario {
         seen.put("hammer.used3.damage", host.held().damage());
         seen.put("hammer.used3.uses", uses(host.held()));
         seen.put("hammer.used3.sounds", modSounds(host));
+        // 耐久が減っていても素材として使える
+        seen.put("craft.bellFromUsedHammer", host.craft(
+                TckHost.HELD, "", "",
+                "minecraft:iron_block", "", "",
+                "", "", ""));
         host.store(0);
 
         host.holdNew(HAMMER);
@@ -83,6 +90,7 @@ public final class TckScenario {
 
         bell(host, seen);
         materials(host, seen);
+        seen.put("content.unusable", unusableContent(host));
 
         // 再起動後の確認のために残しておく
         host.holdNew(BELL);
@@ -130,6 +138,22 @@ public final class TckScenario {
             }
             seen.put("material." + material, results);
         }
+    }
+
+    /** コンテンツID対応表のうち、このゲームで使えない行。生成した一覧を読むので、行が増えてもこのテストは変わらない。 */
+    private static List<String> unusableContent(TckHost host) throws IOException {
+        String resource = "/crossforge/content/" + CrossForgeRuntime.get().backend().target() + ".tsv";
+        List<String> unusable = new ArrayList<>();
+        try (BufferedReader rows = new BufferedReader(new InputStreamReader(
+                TckScenario.class.getResourceAsStream(resource), StandardCharsets.UTF_8))) {
+            for (String row = rows.readLine(); row != null; row = rows.readLine()) {
+                String[] cells = row.split("\t", -1);
+                if (!host.hasContent(cells[0], cells[2], cells[3].isEmpty() ? null : Integer.valueOf(cells[3]))) {
+                    unusable.add(cells[1]);
+                }
+            }
+        }
+        return unusable;
     }
 
     /** テストMOD が鳴らした音だけを取り出す。ブロックの設置音などは除く。 */
