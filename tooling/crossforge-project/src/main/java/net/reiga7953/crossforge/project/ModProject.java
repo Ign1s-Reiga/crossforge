@@ -7,6 +7,7 @@ import org.tomlj.TomlPosition;
 import org.tomlj.TomlTable;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -64,7 +65,14 @@ public record ModProject(Path root, String id, String name, String version, Stri
             throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " が見つかりません", file.toString(),
                     "MOD のフォルダで実行するか、--project <MOD のフォルダ> を指定します"));
         }
-        return new Reader(Toml.parse(file)).read(root.toAbsolutePath().normalize());
+        String text;
+        try {
+            text = Files.readString(file);
+        } catch (CharacterCodingException e) {
+            throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " を UTF-8 として読み込めません", FILE,
+                    "文字コードを UTF-8 にして保存し直します"));
+        }
+        return new Reader(Toml.parse(text)).read(root.toAbsolutePath().normalize());
     }
 
     private static final class Reader {

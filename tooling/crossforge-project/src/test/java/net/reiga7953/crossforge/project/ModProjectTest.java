@@ -71,6 +71,14 @@ class ModProjectTest {
     }
 
     @Test
+    void asksForUtf8() throws IOException {
+        Files.write(root.resolve(ModProject.FILE), VALID.replace("Example Mod", "\u4f8b").getBytes("Shift_JIS"));
+        Diagnostic error = assertThrows(DiagnosticException.class, () -> ModProject.load(root)).diagnostics().get(0);
+        assertEquals("CF1003", error.code());
+        assertEquals(ModProject.FILE, error.location());
+    }
+
+    @Test
     void reportsAllProblemsAtOnce() {
         List<Diagnostic> errors = errors("[mod]\nid = 1\n");
         assertTrue(errors.size() > 5, errors.toString());

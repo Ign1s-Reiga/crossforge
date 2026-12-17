@@ -16,7 +16,7 @@ API 1.0 で書ける内容の一覧です。Java の型の詳しい説明は、�
 | `targets."forge-1.12.2"` | `forge` と `mcp` は、いまは `14.23.5.2847` と `stable_39` だけが使える |
 | `targets."neoforge-26.2"` | `neoforge` に NeoForge の版を書く |
 
-片方のターゲットだけを書けば、その JAR だけを作ります。
+片方のターゲットだけを書けば、その JAR だけを作ります。`crossforge.toml` は UTF-8 で保存します。
 
 ## 共通コードの決まり
 
@@ -80,7 +80,7 @@ use.stack().set(uses, use.stack().get(uses) + 1);
 
 ## リソース
 
-`src/common/resources/crossforge/` に置きます。ターゲットごとの形式には、CrossForge が変換します。`.` で始まるファイル（`.DS_Store` など）と、`Thumbs.db`、`desktop.ini` は読み飛ばします。
+`src/common/resources/crossforge/` に置きます。ターゲットごとの形式には、CrossForge が変換します。JSON は UTF-8 で保存します。`.` で始まるファイル（`.DS_Store` など）と、`Thumbs.db`、`desktop.ini` は読み飛ばします。
 
 | 置き場所 | 内容 |
 | --- | --- |

@@ -137,6 +137,15 @@ class ProjectGeneratorTest {
     }
 
     @Test
+    void asksForUtf8Resources() throws Exception {
+        Path lang = root.resolve("src/common/resources/crossforge/lang/ja_jp.json");
+        Files.write(lang, "{ \"item.testmod.hammer\": \"\u30cf\u30f3\u30de\u30fc\" }".getBytes("Shift_JIS"));
+        Diagnostic error = assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0);
+        assertEquals("CF1303", error.code());
+        assertEquals("src/common/resources/crossforge/lang/ja_jp.json", error.location());
+    }
+
+    @Test
     void reportsContentMissingFromOneTarget() throws Exception {
         String recipe = Files.readString(root.resolve(RECIPE));
         write(RECIPE, recipe.replace("cf:stick", "cf:copper_ingot"));

@@ -8,6 +8,7 @@ import net.reiga7953.crossforge.project.DiagnosticException;
 import net.reiga7953.crossforge.project.ModProject;
 
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -58,6 +59,8 @@ public final class NeutralResources {
                         "この行か直前の行の、引用符、カンマ、括弧の対応を確かめます"));
             } catch (IllegalStateException e) {
                 throw new DiagnosticException(Diagnostic.error("CF1303", "最上位が JSON のオブジェクトではありません", location, "全体を { } で囲みます"));
+            } catch (CharacterCodingException e) {
+                throw new DiagnosticException(Diagnostic.error("CF1303", "UTF-8 として読み込めません", location, "文字コードを UTF-8 にして保存し直します"));
             }
         }
 
