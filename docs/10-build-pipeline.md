@@ -4,6 +4,7 @@
 >
 > - `build`、`sync`、`ide` は動く。生成するビルドは下の例と細部が違うので、実物は `tooling/crossforge-generators` の `PlatformBuild` を見る。
 > - RetroFuturaGradle 2.0.6 は 1.12.2 の Forge を 14.23.5.2847 に固定していて、`crossforge.toml` の `forge` に他の版は書けない。下の例の 14.23.5.2860 はエラーになる。
+> - アイテムを 1 つの枠に重ねられる数はコードで決まり、生成器には分からない。そこで、この MOD のアイテムを 2 個以上作るレシピを `META-INF/crossforge/<MOD ID>/recipe-results.properties` に書き出し、ランタイムが登録のあとで上限と照らす（CF2104）。
 > - `build` は最初に、前回の JAR と `report.json` を消す。途中で止まっても、古い成果物が今回の結果に見えないようにするため。
 > - reobf は共通コードのクラスまで書き換えるため、配布する JAR は `modJar` タスクで元のクラスファイルを入れ直して作る。
 > - 共通コードは独立した Gradle ビルド（`.crossforge/common`）でコンパイルし、ターゲットのビルドが複合ビルドとして参照する。
