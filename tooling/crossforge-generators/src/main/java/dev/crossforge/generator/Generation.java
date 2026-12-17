@@ -6,6 +6,7 @@ import dev.crossforge.project.ModProject;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 1 ターゲット分の生成に渡す入力と出力。
@@ -58,11 +59,15 @@ record Generation(ModProject project, String target, Map<String, String> setting
         return "generated/java/" + entrypointPackage().replace('.', '/') + "/" + className + ".java";
     }
 
-    /** 対応表で解決できない中立ID を報告する。 */
-    void reportUnresolved(String id, NeutralResources.Resource resource) {
-        diagnostics.add(content.knows(id)
-                ? Diagnostic.error("CF1301", "'" + id + "' は " + target + " に存在しません", resource.location())
-                : Diagnostic.error("CF1301", "'" + id + "' は対応表にありません", resource.location(),
-                        "バニラの要素は \"minecraft:...\" ではなく、crossforge-content-db にある \"cf:...\" で指定します"));
+    /** 対応表で解決できない中立ID を報告する。kinds は、その場所に書ける ID の種類。 */
+    void reportUnresolved(String id, NeutralResources.Resource resource, Set<ContentDb.Kind> kinds) {
+        if (content.knows(id, kinds)) {
+            diagnostics.add(Diagnostic.error("CF1301", "'" + id + "' は " + target + " に存在しません", resource.location(),
+                    "全ターゲットにあるものに替えるか、crossforge.toml から " + target + " を外します"));
+        } else {
+            diagnostics.add(Diagnostic.error("CF1301", "'" + id + "' は対応表にありません", resource.location(),
+                    content.suggest(id, kinds).map(near -> "もしかして: " + near)
+                            .orElse("全ターゲットにあるバニラの要素を、現代版の ID の \"minecraft:\" を \"cf:\" に替えて指定します（例: cf:stick）")));
+        }
     }
 }

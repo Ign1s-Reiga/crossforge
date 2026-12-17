@@ -4,12 +4,15 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import dev.crossforge.content.ContentDb;
 import dev.crossforge.content.ContentDb.GroupRef;
 import dev.crossforge.content.ContentDb.ItemRef;
 import dev.crossforge.project.Diagnostic;
 
 import java.io.IOException;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 
 /** クラフトレシピ。素材は中立ID（cf:...）か、この MOD のアイテムで指定する。 */
 enum Recipes implements Generator {
@@ -71,6 +74,7 @@ enum Recipes implements Generator {
 
     /** 1.12.2 のレシピで、どのメタデータ値でもよいことを表す値。 */
     private static final long ANY_META = 32767;
+    private static final Set<ContentDb.Kind> MATERIALS = EnumSet.of(ContentDb.Kind.ITEM, ContentDb.Kind.GROUP);
 
     abstract String path(Generation gen, String name);
 
@@ -97,15 +101,15 @@ enum Recipes implements Generator {
                 String id = Json.string(gen, recipe, key, symbol);
                 if (id != null) {
                     item(gen, id).map(this::ingredient)
-                            .or(() -> gen.content().group(id, gen.target()).map(this::ingredient))
-                            .ifPresentOrElse(ingredient -> keys.add(symbol, ingredient), () -> gen.reportUnresolved(id, recipe));
+                            .or(() -> group(gen, id, recipe).map(this::ingredient))
+                            .ifPresentOrElse(ingredient -> keys.add(symbol, ingredient), () -> gen.reportUnresolved(id, recipe, MATERIALS));
                 }
             }
             String resultId = Json.string(gen, recipe, result, "item");
             Optional<ItemRef> resultItem = resultId == null ? Optional.empty() : item(gen, resultId);
             if (resultItem.isEmpty()) {
                 if (resultId != null) {
-                    gen.reportUnresolved(resultId, recipe);
+                    gen.reportUnresolved(resultId, recipe, Set.of(ContentDb.Kind.ITEM));
                 }
                 continue;
             }
@@ -123,5 +127,14 @@ enum Recipes implements Generator {
 
     private static Optional<ItemRef> item(Generation gen, String id) {
         return id.startsWith(gen.project().id() + ":") ? Optional.of(new ItemRef(id, null)) : gen.content().item(id, gen.target());
+    }
+
+    private static Optional<GroupRef> group(Generation gen, String id, NeutralResources.Resource recipe) {
+        Optional<GroupRef> group = gen.content().group(id, gen.target());
+        group.filter(found -> !found.vanilla()).ifPresent(found -> gen.diagnostics().add(Diagnostic.warning("CF1305",
+                "'" + id + "' に当たるバニラのアイテムは " + gen.target() + " にありません。ほかの MOD が '" + found.name()
+                        + "' を登録していないと、このレシピは使えません", recipe.location(),
+                "全ターゲットのバニラにある素材に替えるか、素材を足す MOD が必要なことを利用者に知らせます")));
+        return group;
     }
 }

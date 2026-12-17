@@ -84,6 +84,19 @@ class ProjectGeneratorTest {
         assertEquals(1, errors.size(), errors.toString());
         assertEquals("CF1301", errors.get(0).code());
         assertEquals(RECIPE, errors.get(0).location());
+        assertEquals(List.of("もしかして: cf:stick"), errors.get(0).help());
+    }
+
+    @Test
+    void reportsContentMissingFromOneTarget() throws Exception {
+        String recipe = Files.readString(root.resolve(RECIPE));
+        write(RECIPE, recipe.replace("cf:stick", "cf:copper_ingot"));
+        List<Diagnostic> errors = assertThrows(DiagnosticException.class, this::generate).diagnostics();
+        assertEquals(1, errors.size(), errors.toString());
+        assertTrue(errors.get(0).message().contains("forge-1.12.2 に存在しません"), errors.toString());
+        // 鉱石辞書は、ほかの MOD が登録していれば使えるので、止めずに知らせる
+        write(RECIPE, recipe.replace("cf:stick", "cf:ingots/copper"));
+        assertEquals(List.of("CF1305"), generate().stream().map(Diagnostic::code).toList());
     }
 
     @Test

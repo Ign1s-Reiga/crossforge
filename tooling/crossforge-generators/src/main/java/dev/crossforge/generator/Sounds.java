@@ -2,9 +2,11 @@ package dev.crossforge.generator;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.crossforge.content.ContentDb;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.Set;
 
 /** sounds.json。対応しているのは、バニラの音声を別名で使う crossforge:alias だけ。 */
 record Sounds() implements Generator {
@@ -19,7 +21,7 @@ record Sounds() implements Generator {
             }
             Optional<String> vanilla = gen.content().sound(source, gen.target());
             if (vanilla.isEmpty()) {
-                gen.reportUnresolved(source, sound);
+                gen.reportUnresolved(source, sound, Set.of(ContentDb.Kind.SOUND));
                 continue;
             }
             JsonObject entry = new JsonObject();

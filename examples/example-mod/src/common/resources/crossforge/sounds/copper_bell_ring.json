@@ -1,4 +1,4 @@
 {
   "type": "crossforge:alias",
-  "sound": "cf:note_bell"
+  "sound": "cf:block.note_block.bell"
 }

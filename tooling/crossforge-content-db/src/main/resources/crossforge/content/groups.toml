@@ -1,10 +1,99 @@
 # コンテンツID対応表（素材の総称）。1.12.2 は鉱石辞書、26.2 はタグへ展開する。
+#
+# - 中立ID は、26.2 のタグの名前空間（"c:" か "minecraft:"）を "cf:" に替えたもの。
+# - 両方のバージョンにあるアイテムだけを比べたとき、中身が同じになる組だけを載せる。
+#   例えば 1.12.2 の chestWood は、c:chests/wooden と違ってトラップチェストを含まないので載せない。
 
-["cf:ingots/iron"]
-"forge-1.12.2" = { oredict = "ingotIron" }
-"neoforge-26.2" = { tag = "c:ingots/iron" }
+"cf:bones" = { "forge-1.12.2" = { oredict = "bone" }, "neoforge-26.2" = { tag = "c:bones" } }
+"cf:bricks/nether" = { "forge-1.12.2" = { oredict = "ingotBrickNether" }, "neoforge-26.2" = { tag = "c:bricks/nether" } }
+"cf:bricks/normal" = { "forge-1.12.2" = { oredict = "ingotBrick" }, "neoforge-26.2" = { tag = "c:bricks/normal" } }
+"cf:chests" = { "forge-1.12.2" = { oredict = "chest" }, "neoforge-26.2" = { tag = "c:chests" } }
+"cf:chests/ender" = { "forge-1.12.2" = { oredict = "chestEnder" }, "neoforge-26.2" = { tag = "c:chests/ender" } }
+"cf:chests/trapped" = { "forge-1.12.2" = { oredict = "chestTrapped" }, "neoforge-26.2" = { tag = "c:chests/trapped" } }
+"cf:cobblestones/normal" = { "forge-1.12.2" = { oredict = "cobblestone" }, "neoforge-26.2" = { tag = "c:cobblestones/normal" } }
+"cf:crops/cactus" = { "forge-1.12.2" = { oredict = "blockCactus" }, "neoforge-26.2" = { tag = "c:crops/cactus" } }
+"cf:crops/carrot" = { "forge-1.12.2" = { oredict = "cropCarrot" }, "neoforge-26.2" = { tag = "c:crops/carrot" } }
+"cf:crops/nether_wart" = { "forge-1.12.2" = { oredict = "cropNetherWart" }, "neoforge-26.2" = { tag = "c:crops/nether_wart" } }
+"cf:crops/potato" = { "forge-1.12.2" = { oredict = "cropPotato" }, "neoforge-26.2" = { tag = "c:crops/potato" } }
+"cf:crops/sugar_cane" = { "forge-1.12.2" = { oredict = "sugarcane" }, "neoforge-26.2" = { tag = "c:crops/sugar_cane" } }
+"cf:crops/wheat" = { "forge-1.12.2" = { oredict = "cropWheat" }, "neoforge-26.2" = { tag = "c:crops/wheat" } }
+"cf:dusts/glowstone" = { "forge-1.12.2" = { oredict = "dustGlowstone" }, "neoforge-26.2" = { tag = "c:dusts/glowstone" } }
+"cf:dusts/redstone" = { "forge-1.12.2" = { oredict = "dustRedstone" }, "neoforge-26.2" = { tag = "c:dusts/redstone" } }
+"cf:eggs" = { "forge-1.12.2" = { oredict = "egg" }, "neoforge-26.2" = { tag = "c:eggs" } }
+"cf:end_stones" = { "forge-1.12.2" = { oredict = "endstone" }, "neoforge-26.2" = { tag = "c:end_stones" } }
+"cf:ender_pearls" = { "forge-1.12.2" = { oredict = "enderpearl" }, "neoforge-26.2" = { tag = "c:ender_pearls" } }
+"cf:feathers" = { "forge-1.12.2" = { oredict = "feather" }, "neoforge-26.2" = { tag = "c:feathers" } }
+"cf:fence_gates/wooden" = { "forge-1.12.2" = { oredict = "fenceGateWood" }, "neoforge-26.2" = { tag = "c:fence_gates/wooden" } }
+"cf:fences/wooden" = { "forge-1.12.2" = { oredict = "fenceWood" }, "neoforge-26.2" = { tag = "c:fences/wooden" } }
+"cf:gems/diamond" = { "forge-1.12.2" = { oredict = "gemDiamond" }, "neoforge-26.2" = { tag = "c:gems/diamond" } }
+"cf:gems/emerald" = { "forge-1.12.2" = { oredict = "gemEmerald" }, "neoforge-26.2" = { tag = "c:gems/emerald" } }
+"cf:gems/lapis" = { "forge-1.12.2" = { oredict = "gemLapis" }, "neoforge-26.2" = { tag = "c:gems/lapis" } }
+"cf:gems/prismarine" = { "forge-1.12.2" = { oredict = "dustPrismarine" }, "neoforge-26.2" = { tag = "c:gems/prismarine" } }
+"cf:gems/quartz" = { "forge-1.12.2" = { oredict = "gemQuartz" }, "neoforge-26.2" = { tag = "c:gems/quartz" } }
+"cf:glass_blocks/cheap" = { "forge-1.12.2" = { oredict = "blockGlass" }, "neoforge-26.2" = { tag = "c:glass_blocks/cheap" } }
+"cf:glass_blocks/colorless" = { "forge-1.12.2" = { oredict = "blockGlassColorless" }, "neoforge-26.2" = { tag = "c:glass_blocks/colorless" } }
+"cf:glass_panes" = { "forge-1.12.2" = { oredict = "paneGlass" }, "neoforge-26.2" = { tag = "c:glass_panes" } }
+"cf:glass_panes/colorless" = { "forge-1.12.2" = { oredict = "paneGlassColorless" }, "neoforge-26.2" = { tag = "c:glass_panes/colorless" } }
+"cf:gravels" = { "forge-1.12.2" = { oredict = "gravel" }, "neoforge-26.2" = { tag = "c:gravels" } }
+"cf:gunpowders" = { "forge-1.12.2" = { oredict = "gunpowder" }, "neoforge-26.2" = { tag = "c:gunpowders" } }
+"cf:ingots/gold" = { "forge-1.12.2" = { oredict = "ingotGold" }, "neoforge-26.2" = { tag = "c:ingots/gold" } }
+"cf:ingots/iron" = { "forge-1.12.2" = { oredict = "ingotIron" }, "neoforge-26.2" = { tag = "c:ingots/iron" } }
+"cf:leathers" = { "forge-1.12.2" = { oredict = "leather" }, "neoforge-26.2" = { tag = "c:leathers" } }
+"cf:leaves" = { "forge-1.12.2" = { oredict = "treeLeaves" }, "neoforge-26.2" = { tag = "minecraft:leaves" } }
+"cf:logs" = { "forge-1.12.2" = { oredict = "logWood" }, "neoforge-26.2" = { tag = "minecraft:logs" } }
+"cf:music_discs" = { "forge-1.12.2" = { oredict = "record" }, "neoforge-26.2" = { tag = "c:music_discs" } }
+"cf:nether_stars" = { "forge-1.12.2" = { oredict = "netherStar" }, "neoforge-26.2" = { tag = "c:nether_stars" } }
+"cf:netherracks" = { "forge-1.12.2" = { oredict = "netherrack" }, "neoforge-26.2" = { tag = "c:netherracks" } }
+"cf:nuggets/gold" = { "forge-1.12.2" = { oredict = "nuggetGold" }, "neoforge-26.2" = { tag = "c:nuggets/gold" } }
+"cf:nuggets/iron" = { "forge-1.12.2" = { oredict = "nuggetIron" }, "neoforge-26.2" = { tag = "c:nuggets/iron" } }
+"cf:obsidians/normal" = { "forge-1.12.2" = { oredict = "obsidian" }, "neoforge-26.2" = { tag = "c:obsidians/normal" } }
+"cf:ores/coal" = { "forge-1.12.2" = { oredict = "oreCoal" }, "neoforge-26.2" = { tag = "c:ores/coal" } }
+"cf:ores/diamond" = { "forge-1.12.2" = { oredict = "oreDiamond" }, "neoforge-26.2" = { tag = "c:ores/diamond" } }
+"cf:ores/emerald" = { "forge-1.12.2" = { oredict = "oreEmerald" }, "neoforge-26.2" = { tag = "c:ores/emerald" } }
+"cf:ores/gold" = { "forge-1.12.2" = { oredict = "oreGold" }, "neoforge-26.2" = { tag = "c:ores/gold" } }
+"cf:ores/iron" = { "forge-1.12.2" = { oredict = "oreIron" }, "neoforge-26.2" = { tag = "c:ores/iron" } }
+"cf:ores/lapis" = { "forge-1.12.2" = { oredict = "oreLapis" }, "neoforge-26.2" = { tag = "c:ores/lapis" } }
+"cf:ores/quartz" = { "forge-1.12.2" = { oredict = "oreQuartz" }, "neoforge-26.2" = { tag = "c:ores/quartz" } }
+"cf:ores/redstone" = { "forge-1.12.2" = { oredict = "oreRedstone" }, "neoforge-26.2" = { tag = "c:ores/redstone" } }
+"cf:planks" = { "forge-1.12.2" = { oredict = "plankWood" }, "neoforge-26.2" = { tag = "minecraft:planks" } }
+"cf:player_workstations/crafting_tables" = { "forge-1.12.2" = { oredict = "workbench" }, "neoforge-26.2" = { tag = "c:player_workstations/crafting_tables" } }
+"cf:rods/wooden" = { "forge-1.12.2" = { oredict = "stickWood" }, "neoforge-26.2" = { tag = "c:rods/wooden" } }
+"cf:sands" = { "forge-1.12.2" = { oredict = "sand" }, "neoforge-26.2" = { tag = "c:sands" } }
+"cf:sandstone/blocks" = { "forge-1.12.2" = { oredict = "sandstone" }, "neoforge-26.2" = { tag = "c:sandstone/blocks" } }
+"cf:saplings" = { "forge-1.12.2" = { oredict = "treeSapling" }, "neoforge-26.2" = { tag = "minecraft:saplings" } }
+"cf:slime_balls" = { "forge-1.12.2" = { oredict = "slimeball" }, "neoforge-26.2" = { tag = "c:slime_balls" } }
+"cf:storage_blocks/coal" = { "forge-1.12.2" = { oredict = "blockCoal" }, "neoforge-26.2" = { tag = "c:storage_blocks/coal" } }
+"cf:storage_blocks/diamond" = { "forge-1.12.2" = { oredict = "blockDiamond" }, "neoforge-26.2" = { tag = "c:storage_blocks/diamond" } }
+"cf:storage_blocks/emerald" = { "forge-1.12.2" = { oredict = "blockEmerald" }, "neoforge-26.2" = { tag = "c:storage_blocks/emerald" } }
+"cf:storage_blocks/gold" = { "forge-1.12.2" = { oredict = "blockGold" }, "neoforge-26.2" = { tag = "c:storage_blocks/gold" } }
+"cf:storage_blocks/iron" = { "forge-1.12.2" = { oredict = "blockIron" }, "neoforge-26.2" = { tag = "c:storage_blocks/iron" } }
+"cf:storage_blocks/lapis" = { "forge-1.12.2" = { oredict = "blockLapis" }, "neoforge-26.2" = { tag = "c:storage_blocks/lapis" } }
+"cf:storage_blocks/redstone" = { "forge-1.12.2" = { oredict = "blockRedstone" }, "neoforge-26.2" = { tag = "c:storage_blocks/redstone" } }
+"cf:storage_blocks/slime" = { "forge-1.12.2" = { oredict = "blockSlime" }, "neoforge-26.2" = { tag = "c:storage_blocks/slime" } }
+"cf:strings" = { "forge-1.12.2" = { oredict = "string" }, "neoforge-26.2" = { tag = "c:strings" } }
+"cf:wooden_doors" = { "forge-1.12.2" = { oredict = "doorWood" }, "neoforge-26.2" = { tag = "minecraft:wooden_doors" } }
+"cf:wooden_slabs" = { "forge-1.12.2" = { oredict = "slabWood" }, "neoforge-26.2" = { tag = "minecraft:wooden_slabs" } }
+"cf:wooden_stairs" = { "forge-1.12.2" = { oredict = "stairWood" }, "neoforge-26.2" = { tag = "minecraft:wooden_stairs" } }
+"cf:wool" = { "forge-1.12.2" = { oredict = "wool" }, "neoforge-26.2" = { tag = "minecraft:wool" } }
 
-# バニラの銅は 1.12.2 に存在しない。1.12.2 では他の MOD が ingotCopper を登録している場合だけ解決できる。
-["cf:ingots/copper"]
-"forge-1.12.2" = { oredict = "ingotCopper" }
-"neoforge-26.2" = { tag = "c:ingots/copper" }
+# 染料だけは中身が違う。1.12.2 ではイカスミ、カカオ豆、ラピスラズリ、骨粉が染料そのものだが、26.2 では別のアイテムで、染料に含まれない。
+"cf:dyes" = { "forge-1.12.2" = { oredict = "dye" }, "neoforge-26.2" = { tag = "c:dyes" } }
+"cf:dyes/black" = { "forge-1.12.2" = { oredict = "dyeBlack" }, "neoforge-26.2" = { tag = "c:dyes/black" } }
+"cf:dyes/blue" = { "forge-1.12.2" = { oredict = "dyeBlue" }, "neoforge-26.2" = { tag = "c:dyes/blue" } }
+"cf:dyes/brown" = { "forge-1.12.2" = { oredict = "dyeBrown" }, "neoforge-26.2" = { tag = "c:dyes/brown" } }
+"cf:dyes/cyan" = { "forge-1.12.2" = { oredict = "dyeCyan" }, "neoforge-26.2" = { tag = "c:dyes/cyan" } }
+"cf:dyes/gray" = { "forge-1.12.2" = { oredict = "dyeGray" }, "neoforge-26.2" = { tag = "c:dyes/gray" } }
+"cf:dyes/green" = { "forge-1.12.2" = { oredict = "dyeGreen" }, "neoforge-26.2" = { tag = "c:dyes/green" } }
+"cf:dyes/light_blue" = { "forge-1.12.2" = { oredict = "dyeLightBlue" }, "neoforge-26.2" = { tag = "c:dyes/light_blue" } }
+"cf:dyes/light_gray" = { "forge-1.12.2" = { oredict = "dyeLightGray" }, "neoforge-26.2" = { tag = "c:dyes/light_gray" } }
+"cf:dyes/lime" = { "forge-1.12.2" = { oredict = "dyeLime" }, "neoforge-26.2" = { tag = "c:dyes/lime" } }
+"cf:dyes/magenta" = { "forge-1.12.2" = { oredict = "dyeMagenta" }, "neoforge-26.2" = { tag = "c:dyes/magenta" } }
+"cf:dyes/orange" = { "forge-1.12.2" = { oredict = "dyeOrange" }, "neoforge-26.2" = { tag = "c:dyes/orange" } }
+"cf:dyes/pink" = { "forge-1.12.2" = { oredict = "dyePink" }, "neoforge-26.2" = { tag = "c:dyes/pink" } }
+"cf:dyes/purple" = { "forge-1.12.2" = { oredict = "dyePurple" }, "neoforge-26.2" = { tag = "c:dyes/purple" } }
+"cf:dyes/red" = { "forge-1.12.2" = { oredict = "dyeRed" }, "neoforge-26.2" = { tag = "c:dyes/red" } }
+"cf:dyes/white" = { "forge-1.12.2" = { oredict = "dyeWhite" }, "neoforge-26.2" = { tag = "c:dyes/white" } }
+"cf:dyes/yellow" = { "forge-1.12.2" = { oredict = "dyeYellow" }, "neoforge-26.2" = { tag = "c:dyes/yellow" } }
+
+# バニラの銅は 1.12.2 に存在しない。ほかの MOD が ingotCopper を登録している場合だけ使えるので、vanilla = false と書く。
+"cf:ingots/copper" = { "forge-1.12.2" = { oredict = "ingotCopper", vanilla = false }, "neoforge-26.2" = { tag = "c:ingots/copper" } }
