@@ -34,7 +34,12 @@ since = "1.0"
 
 ["item.use"]
 since = "1.0"
-"forge-1.12.2" = { status = "native", notes = ["use-result-consume: limited"] }
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }
+
+["item.use.consume"]
+since = "1.0"
+"forge-1.12.2" = { status = "limited", notes = ["UseResult.CONSUME は SUCCESS と同じ扱いになり、腕を振る"] }
 "neoforge-26.2" = { status = "native" }
 
 ["block.interact"]
@@ -79,7 +84,7 @@ since = "1.0"
 
 ["content.blockstate"]
 since = "1.0"
-"forge-1.12.2" = { status = "limited", notes = ["single-variant-only"] }
+"forge-1.12.2" = { status = "limited", notes = ["variant は 1 つだけ"] }
 "neoforge-26.2" = { status = "adapted" }
 
 ["content.recipe.crafting"]

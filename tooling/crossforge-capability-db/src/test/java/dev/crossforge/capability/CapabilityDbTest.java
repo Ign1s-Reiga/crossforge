@@ -16,7 +16,7 @@ class CapabilityDbTest {
     @Test
     void readsStatusAndNotes() {
         assertEquals(CapabilityStatus.TARGET_SPECIFIC, db.find("worldgen", "forge-1.12.2").status());
-        assertEquals(List.of("single-variant-only"), db.find("content.blockstate", "forge-1.12.2").notes());
+        assertEquals(List.of("variant は 1 つだけ"), db.find("content.blockstate", "forge-1.12.2").notes());
     }
 
     @Test
@@ -27,6 +27,9 @@ class CapabilityDbTest {
                 // 列の書き忘れは unsupported と区別できないので、意図した unsupported だけを許す
                 boolean unsupported = db.find(capability, target).status() == CapabilityStatus.UNSUPPORTED;
                 assertTrue(!unsupported || capability.matches("(networking|modern|legacy)\\..*"), capability + " / " + target);
+                // CF1202 は差の内容を表示する
+                assertTrue(db.find(capability, target).status() != CapabilityStatus.LIMITED
+                        || !db.find(capability, target).notes().isEmpty(), capability + " / " + target);
             }
         }
     }

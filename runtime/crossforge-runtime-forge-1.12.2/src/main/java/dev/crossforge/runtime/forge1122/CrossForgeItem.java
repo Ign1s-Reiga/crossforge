@@ -33,7 +33,7 @@ final class CrossForgeItem extends Item {
         return new ActionResult<>(nativeResult(result), stack);
     }
 
-    /** CONSUME に当たる値が無いため SUCCESS にする。腕を振るかどうかの差が残る（Capability Matrix の item.use）。 */
+    /** CONSUME に当たる値が無いため SUCCESS にする。腕を振るかどうかの差が残る（Capability Matrix の item.use.consume）。 */
     private static EnumActionResult nativeResult(UseResult result) {
         switch (result) {
             case SUCCESS:
