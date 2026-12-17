@@ -46,11 +46,14 @@ class ProjectBuildTest {
 
     @Test
     void removesThePreviousOutputEvenWhenItStopsEarly() throws Exception {
-        write(root.resolve(JAR));
-        write(root.resolve("build/crossforge/report.json"));
+        for (String old : new String[] {JAR, "build/crossforge/examplemod-0.9-forge-1.12.2.jar", "build/crossforge/report.json"}) {
+            write(root.resolve(old));
+        }
+        write(root.resolve("build/crossforge/notes.txt"));
         assertEquals("CF1002", code());
-        assertFalse(Files.exists(root.resolve(JAR)));
-        assertFalse(Files.exists(root.resolve("build/crossforge/report.json")));
+        try (var left = Files.list(root.resolve("build/crossforge"))) {
+            assertEquals(java.util.List.of("notes.txt"), left.map(file -> file.getFileName().toString()).toList());
+        }
     }
 
     @Test

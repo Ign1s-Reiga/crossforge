@@ -48,10 +48,12 @@ final class ProjectBuild {
     }
 
     List<Diagnostic> build() throws IOException, InterruptedException {
-        // 途中で失敗したときに前回の JAR と記録が残っていると、成功したように見える
+        // 途中で失敗したときに前回の JAR と記録が残っていると、成功したように見える。版やターゲットを変える前の JAR も消す
         GeneratedFiles output = new GeneratedFiles(project.root(), project.root().resolve("build/crossforge"));
-        for (String target : project.targets().keySet()) {
-            output.delete(artifact(target));
+        for (String name : output.list()) {
+            if (name.endsWith(".jar")) {
+                output.delete(name);
+            }
         }
         output.delete(REPORT);
 

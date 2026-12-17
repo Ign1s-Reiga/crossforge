@@ -57,6 +57,17 @@ public final class GeneratedFiles {
         return file;
     }
 
+    /** 生成先の直下にあるファイルの名前。生成先が無ければ空。 */
+    public List<String> list() throws IOException {
+        rejectLinks(root);
+        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(root)) {
+            return files.filter(Files::isRegularFile).map(file -> file.getFileName().toString()).sorted().toList();
+        }
+    }
+
     /**
      * 生成先の中に、リンクが 1 つも無いことを確かめる。Gradle のように、生成先の中へ自由に書き込むツールを起動する前に呼ぶ。
      * ディレクトリは実際のパスで比べ、ジャンクションの先へは入らない。
