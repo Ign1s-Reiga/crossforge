@@ -40,6 +40,7 @@ subprojects {
     tasks.withType<Jar>().configureEach {
         isPreserveFileTimestamps = false
         isReproducibleFileOrder = true
+        from(rootProject.file("LICENSE")) { into("META-INF") }
     }
 
     // 公開先が決まるまでは、MOD のビルドとランタイムのビルドがこのフォルダを Maven リポジトリとして参照する
@@ -53,6 +54,14 @@ subprojects {
         publications {
             create<MavenPublication>("maven") {
                 from(components["java"])
+                pom {
+                    licenses {
+                        license {
+                            name = "MIT License"
+                            url = "https://opensource.org/license/mit"
+                        }
+                    }
+                }
             }
         }
     }
