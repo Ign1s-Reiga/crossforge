@@ -129,6 +129,14 @@ class ProjectGeneratorTest {
     }
 
     @Test
+    void ignoresFilesTheOsCreates() throws Exception {
+        for (String name : List.of(".DS_Store", "._hammer.png", "Thumbs.db", "desktop.ini", ".gitkeep")) {
+            write("src/common/resources/crossforge/textures/item/" + name, "");
+        }
+        assertEquals(List.of(), generate());
+    }
+
+    @Test
     void reportsContentMissingFromOneTarget() throws Exception {
         String recipe = Files.readString(root.resolve(RECIPE));
         write(RECIPE, recipe.replace("cf:stick", "cf:copper_ingot"));

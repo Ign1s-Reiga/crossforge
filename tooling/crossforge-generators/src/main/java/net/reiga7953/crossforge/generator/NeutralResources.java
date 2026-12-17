@@ -84,7 +84,7 @@ public final class NeutralResources {
         }
         List<Diagnostic> errors = new ArrayList<>();
         try (Stream<Path> walk = Files.walk(root)) {
-            for (Path file : walk.filter(Files::isRegularFile).sorted().toList()) {
+            for (Path file : walk.filter(Files::isRegularFile).filter(file -> !ignored(file)).sorted().toList()) {
                 String path = root.relativize(file).toString().replace('\\', '/');
                 String location = project.root().relativize(file).toString().replace('\\', '/');
                 Kind kind = Stream.of(Kind.values())
@@ -107,6 +107,12 @@ public final class NeutralResources {
         if (!errors.isEmpty()) {
             throw new DiagnosticException(errors);
         }
+    }
+
+    /** OS やツールが作るファイル（.DS_Store、._*、.gitkeep、Thumbs.db、desktop.ini）。作者が置いたリソースではない。 */
+    private static boolean ignored(Path file) {
+        String name = file.getFileName().toString();
+        return name.startsWith(".") || name.equalsIgnoreCase("Thumbs.db") || name.equalsIgnoreCase("desktop.ini");
     }
 
     public List<Resource> all(Kind kind) {
