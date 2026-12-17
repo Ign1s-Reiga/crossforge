@@ -5,6 +5,8 @@
 > - 機能モジュールの入口は `ctx.registrar()` / `ctx.events()` ではなく `ctx.module(Registrar.class)` に変えた（理由は [README.md](README.md)）。下のコード例は変更後の形に直してある。
 > - `EventBus` は未定義。右クリックの挙動は `ItemDef.onUse` と `BlockDef.onUse` で受ける。
 > - 「ブロック」の節は、設計書に無かった内容を実装に合わせて書き足したもの。
+> - `ModContext.service` は、実装する仕組みができるまで外した（理由は [README.md](README.md)）。下のコード例からも除いてある。
+> - 公開している型とメンバーの一覧は `api/api-1.0.txt`。下の「設計規則」の型の制限と合わせて、`ApiSurfaceTest` が検査する。
 > - 耐久値を持つアイテムに 2 以上のスタック数を指定すると、定義の時点で例外になる。
 
 共通APIは「両ターゲットで意味が一致する操作」だけを載せ、型はすべて CrossForge 自身の interface にする。
@@ -12,7 +14,7 @@
 ## 設計規則
 
 - 公開型は interface、final な値クラス、enum のみ。Minecraft、Forge、NeoForge、DFU、Netty、Guava の型を公開シグネチャに出さない。
-- 文字列IDは `Id`(namespace と path)で統一する。パスは小文字スネークケースに制限し、1.12.2 と現代版の両方で有効な形だけを許す。
+- 文字列IDは `Id`(namespace と path)で統一する。`Id` は Minecraft が許す文字をすべて受け付け、登録できる名前だけを小文字スネークケースに制限する。
 - 登録は遅延ハンドル `Handle<T>` を返す。実体の生成時期は backend が決める。
 - 例外ではなく Capability で機能差を表す。任意機能は `Optional` か Capability 問い合わせを経由する。
 - API に default メソッドの追加は許すが、既存メソッドの意味変更はメジャー更新でのみ行う。
@@ -45,7 +47,6 @@ public interface ModContext {
     Side physicalSide();             // CLIENT / DEDICATED_SERVER
     <M> M module(Class<M> moduleApi);         // 機能モジュールの入口。例: ctx.module(Registrar.class)
     Capabilities capabilities();
-    <S> Optional<S> service(Class<S> type);   // ターゲット固有実装の取得(14章)
 }
 
 public final class Id {
@@ -71,6 +72,7 @@ public final class ItemDef {
     public ItemDef durability(int maxDamage);     // 指定時は stack size 1
     public ItemDef creativeTab(CreativeTab tab);  // 中立の列挙。backend が実タブへ写す
     public ItemDef onUse(ItemUseHandler handler);
+    public ItemDef copy();                        // 登録した時点の内容が使われる
 }
 
 @FunctionalInterface

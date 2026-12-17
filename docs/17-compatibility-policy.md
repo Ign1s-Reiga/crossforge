@@ -2,7 +2,10 @@
 
 > **実装の状況**
 >
-> - いまの版は `0.1.0-SNAPSHOT`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.0（`crossforgeApiVersion`）。
+> - いまの版は `1.0.0-rc.1`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.0（`crossforgeApiVersion`）。外部の試用で破壊的な変更が要らないと分かったら 1.0.0 にする。
+> - 約束した API は `api/api-1.0.txt` に記録してある。メンバーを消したり変えたりすると `ApiSurfaceTest` が失敗する。候補版の間だけは、理由を [README.md](README.md) に書いたうえで書き換えてよい。
+> - 1.0.0 のあとで API を足すときは、`crossforgeApiVersion` を上げ、`api/api-1.1.txt` と `api-1.1.toml` を新しく作る。1.0 のファイルは変えない。
+> - MOD が実装してよいインターフェースは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler` だけ。ほかのインターフェースへのメソッドの追加は、互換性を壊さない変更として扱う。
 > - ターゲットを足す具体的な手順は [adding-a-target.md](adding-a-target.md)。
 
 互換性の約束は「API 世代 × ターゲット」の組に対して行い、Minecraft のバージョン番号と API のバージョン番号を結び付けない。

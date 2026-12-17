@@ -2,7 +2,7 @@
 
 > **実装の状況**
 >
-> - 固有実装の仕組みは未実装。`ModContext.service` は常に空を返し、`@TargetService`、`@Implements`、`Native` は無い。
+> - 固有実装の仕組みは未実装。`ModContext.service`、`@TargetService`、`@Implements`、`Native` は無い。`service` は、仕組みができるまで API から外してある。
 > - 検査のうち動くのは、共通コードの Minecraft 参照（CF1101）と Java 8 でのコンパイルだけ。
 
 固有実装は、共通コードが宣言した interface をターゲット別ソースセットが実装する形に限る。

@@ -9,13 +9,15 @@
 
 MOD 作者は CrossForge の API だけで共通コードを書きます。共通コードは Minecraft に依存しない Java 8 のライブラリとして 1 回だけコンパイルされ、同じクラスファイルが両方の JAR に入ります。Minecraft との接点は、ターゲットごとの前提MOD（ランタイム）が持ちます。
 
+MOD を作る人は [docs/guide/README.md](docs/guide/README.md) から読んでください。以下は、CrossForge 自体を開発する人向けの説明です。
+
 ## 現在の状態
 
-アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。レシピと音声では、両方のバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
+アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。API 1.0 の候補版（`1.0.0-rc.1`）で、外部の MOD 作者に試してもらう準備ができています。レシピと音声では、両方のバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
 
 | 部分 | 状態 |
 | --- | --- |
-| API（core、item-data、events、registry） | アイテムと、状態を持たない立方体のブロックは実装済み |
+| API（core、item-data、events、registry） | アイテムと、状態を持たない立方体のブロックは実装済み。1.0 として記録した形から変わると、テストが失敗する |
 | ランタイム（forge-1.12.2、neoforge-26.2） | 実装済み。両方とも適合性テストに合格 |
 | CLI | `build`、`sync`、`ide` は実装済み。`xref` は未実装 |
 | 生成器、検査器 | 実装済み。ターゲット固有のソースには未対応 |
@@ -74,6 +76,12 @@ Gradle は JDK 25 で動かします。コンパイルに使う JDK（8、17、2
 ./gradlew :crossforge-cli:run --args="build --project examples/example-mod"
 ```
 
+MOD 作者に渡す配布物は、上の手順のあとで作ります。`tooling/crossforge-cli/build/distributions/` に ZIP ができます。
+
+```bash
+./gradlew :crossforge-cli:distZip
+```
+
 適合性テストは開発用のサーバーを起動します。[Minecraft EULA](https://aka.ms/MinecraftEULA) に同意する場合だけ `-Peula=true` を付けてください。
 
 ```bash
@@ -88,3 +96,7 @@ Gradle は JDK 25 で動かします。コンパイルに使う JDK（8、17、2
 ## 設計
 
 設計の全体は [docs/README.md](docs/README.md) から辿れます。1.7.10 などのターゲットを足す手順は [docs/adding-a-target.md](docs/adding-a-target.md) にあります。
+
+## ライセンス
+
+[MIT License](LICENSE) です。配布物に含まれるほかのソフトウェアは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にあります。

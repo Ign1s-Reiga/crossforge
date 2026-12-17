@@ -5,6 +5,7 @@
 > - `crossforge-networking`、`crossforge-modern`、`crossforge-legacy`、`crossforge-xref` はまだ無い。
 > - `crossforge.toml` の読み込みと診断は、生成器と検査器の両方が使うため `tooling/crossforge-project` に分けた。
 > - テストMODは `testkit/crossforge-testmod` ではなく `examples/example-mod` にある。
+> - `crossforge-content` は空のまま。中立形式は JSON ファイルだけで書けるので、Java の型はまだ要らない。
 > - `CrossWorld` などのワールドとプレイヤーの型は `crossforge-core` に置いている（理由は [README.md](README.md)）。
 > - `EventBus` は未作成。ブロックの右クリックは `BlockInteractEvent` ではなく、`BlockDef.onUse` に渡す `BlockUseHandler` で受ける。MOD 側のラッパースクリプト `crossforge` / `crossforge.bat` は未作成。
 

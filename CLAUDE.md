@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2）が両ターゲットで動く。状態を持つブロック、ターゲット固有実装、`xref` は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
+CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2）が両ターゲットで動く。API 1.0 は候補版 `1.0.0-rc.1` で、外部の試用を待っている（Phase 3）。状態を持つブロック、ターゲット固有実装、`xref` は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
 
 ## コマンド
 
@@ -18,6 +18,9 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 # 適合性テスト。上のビルドが済んでいること。サーバーを 2 回起動する
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tck -Peula=true
+
+# MOD 作者に渡す配布物。両ランタイムの publish が済んでいること
+./gradlew :crossforge-cli:distZip
 ```
 
 - `-Peula=true` は Minecraft EULA への同意を表す。ユーザーが同意していない環境では付けない。
@@ -43,6 +46,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 - **Minecraft に依存させない。** `api/`、`spi/`、`runtime-common`、TCK の共通部、テストMODの共通コードに、Minecraft、Forge、NeoForge、DFU、Netty、Guava の型を出さない。SPI でプラットフォームの型を渡すのは `StackBackend` の `wrap` / `unwrap` だけで、`Object` を使う。
 - **ターゲット名で分岐しない。** 共通部とツールに `if (forge)` のような分岐を書かず、`TargetProfile` の組み合わせ、対応表の列、SPI の実装で差を表す。
 - **core に機能モジュールを知らせない。** 入口は `ctx.module(Registrar.class)` で取る。`ModContext` に `registrar()` などを足すとモジュールが循環する。
+- **約束した API を変えない。** `api/api-1.0.txt` に記録した型とメンバーは、消したり変えたりしない。`ApiSurfaceTest` が検査する。手順は [17 章](docs/17-compatibility-policy.md)。
 - **公開 API の型は interface、final な値クラス、enum だけ。** 登録は `Handle<T>` を返す。機能差は例外ではなく Capability か `Optional` で表す。
 - **片方のターゲットにしか無い概念を core に入れない。** 新機能は新しいモジュールにする（[17 章](docs/17-compatibility-policy.md)）。
 - **ラッパーを保持しない。** `CrossItemStack`、`CrossPlayer`、`CrossWorld` はイベント 1 回の範囲でだけ有効。
@@ -53,7 +57,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 
 - **依存とプラグインの版:** `gradle/libs.versions.toml` だけを変える。ランタイムのビルドも、生成される MOD のビルドもここを参照する。例外は `settings.gradle.kts` に直接書いた foojay の版。
 - **モジュールの追加:** `settings.gradle.kts` に `module("<フォルダ>", "<名前>")` を足す。Java の版はフォルダで決まる（`tooling/` は 17、それ以外は 8）。
-- **API の機能追加:** メンバーに `@Requires` を付け、`tooling/crossforge-capability-db` の `api-1.0.toml` に全ターゲットの行を足す。
+- **API の機能追加:** メンバーに `@Requires` を付け、`tooling/crossforge-capability-db` の `api-1.0.toml` に全ターゲットの行を足して、`./gradlew :crossforge-capability-db:writeMatrix` で公開用の表を作り直す。`api/` の記録と [docs/guide/reference.md](docs/guide/reference.md) も直す。
 - **`cf:` ID の追加:** `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` に全ターゲットの対応を足す。ID は 26.2 の ID やタグの名前空間を `cf:` に替えたもの。実物との照合は `tck` がする。
 - **診断の追加:** 番号、原因、場所（分かれば行まで）、手段の 4 点を必ず書き、[15 章](docs/15-diagnostics.md) の番号を更新する。
 - **生成物の変更:** `tooling/crossforge-generators/src/test/resources/golden` の期待値も直す。
@@ -62,10 +66,11 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 
 ## 未決定のもの
 
-レシピ素材、音声の中立形式（いまは `crossforge:alias` だけ）、クリエイティブタブの対応表、グループID `net.reiga7953`、ライセンスはどれも仮のもの。確定したものとして扱わず、決めるときはユーザーに確認する。一覧は [docs/README.md](docs/README.md)。
+決定事項と未決定事項の一覧は [docs/README.md](docs/README.md)。未決定のものを決めるときは、ユーザーに確認する。
 
 ## ドキュメント
 
 - [docs/00-overview.md](docs/00-overview.md): 設計資料の入口と章の一覧。ファイル番号は、コードのコメントにある「設計書 N 章」の番号と同じ。
+- [docs/guide/](docs/guide/README.md): MOD を作る人向け。配布物に入る。コード例は、配布物だけで実際にビルドして確かめる。
 - 設計を変えたら、該当する章と、`docs/README.md` の「設計書からの変更点」を更新する。
 - ドキュメント、Javadoc、例外メッセージは日本語で書く。
