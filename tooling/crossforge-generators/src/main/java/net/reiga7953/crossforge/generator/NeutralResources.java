@@ -52,7 +52,7 @@ public final class NeutralResources {
     public record Resource(String name, Path file, String location) {
         JsonObject json() throws IOException {
             try {
-                return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                return JsonParser.parseString(ModProject.withoutBom(Files.readString(file))).getAsJsonObject();
             } catch (JsonParseException e) {
                 Matcher line = LINE.matcher(String.valueOf(e.getMessage()));
                 throw new DiagnosticException(Diagnostic.error("CF1303", "JSON として読み込めません", location + (line.find() ? ":" + line.group(1) : ""),
@@ -87,7 +87,7 @@ public final class NeutralResources {
         }
         List<Diagnostic> errors = new ArrayList<>();
         try (Stream<Path> walk = Files.walk(root)) {
-            for (Path file : walk.filter(Files::isRegularFile).filter(file -> !ignored(file)).sorted().toList()) {
+            for (Path file : walk.filter(Files::isRegularFile).filter(file -> !ignored(root.relativize(file))).sorted().toList()) {
                 String path = root.relativize(file).toString().replace('\\', '/');
                 String location = project.root().relativize(file).toString().replace('\\', '/');
                 Kind kind = Stream.of(Kind.values())
@@ -112,10 +112,19 @@ public final class NeutralResources {
         }
     }
 
-    /** OS やツールが作るファイル（.DS_Store、._*、.gitkeep、Thumbs.db、desktop.ini）。作者が置いたリソースではない。 */
-    private static boolean ignored(Path file) {
-        String name = file.getFileName().toString();
-        return name.startsWith(".") || name.equalsIgnoreCase("Thumbs.db") || name.equalsIgnoreCase("desktop.ini");
+    /**
+     * OS やツールが作るファイル（.DS_Store、._*、.gitkeep、.thumbnails/ の中、Thumbs.db、desktop.ini）。作者が置いたリソースではない。
+     *
+     * @param path 中立リソースのフォルダから見たパス
+     */
+    private static boolean ignored(Path path) {
+        for (Path name : path) {
+            if (name.toString().startsWith(".")) {
+                return true;
+            }
+        }
+        String name = path.getFileName().toString();
+        return name.equalsIgnoreCase("Thumbs.db") || name.equalsIgnoreCase("desktop.ini");
     }
 
     public List<Resource> all(Kind kind) {

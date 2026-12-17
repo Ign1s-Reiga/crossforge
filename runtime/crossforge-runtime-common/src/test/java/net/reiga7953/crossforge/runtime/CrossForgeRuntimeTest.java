@@ -60,6 +60,27 @@ class CrossForgeRuntimeTest {
         assertEquals(Arrays.asList("data examplemod:uses", "item examplemod:copper_hammer"), backend.calls);
     }
 
+    /** 結果の一覧は src/test/resources の META-INF/crossforge/stacktest にある。 */
+    @Test
+    void rejectsRecipesThatMakeMoreThanOneSlotHolds() {
+        CrossForgeException e = assertThrows(CrossForgeException.class, () -> runtime.initialize("stacktest", "1.0", ctx -> {
+            Registrar r = ctx.module(Registrar.class);
+            r.item("hammer", ItemDef.create().durability(10));
+            r.item("nugget", ItemDef.create());
+        }));
+        assertEquals("CF2104", e.code());
+        assertTrue(e.getMessage().contains("recipes/hammers.json"), e.getMessage());
+    }
+
+    @Test
+    void acceptsRecipesWithinTheStackLimit() {
+        runtime.initialize("stacktest", "1.0", ctx -> {
+            Registrar r = ctx.module(Registrar.class);
+            r.item("hammer", ItemDef.create().maxStackSize(2));
+            r.item("nugget", ItemDef.create());
+        });
+    }
+
     @Test
     void rejectsDuplicateAndLateRegistration() {
         AtomicReference<ModContext> leaked = new AtomicReference<>();

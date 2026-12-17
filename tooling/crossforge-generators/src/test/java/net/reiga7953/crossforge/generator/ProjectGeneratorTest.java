@@ -134,13 +134,22 @@ class ProjectGeneratorTest {
         }
         write(RECIPE, recipe.replace("\"count\": 2", "\"count\": 0"));
         assertEquals(RECIPE + ":5", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).location());
+        write(RECIPE, recipe.replace(pattern, "[\"  \", \"  \"]").replaceAll("\"key\": \\{[^}]*}", "\"key\": {}"));
+        assertEquals("CF1303", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
     }
 
     @Test
     void ignoresFilesTheOsCreates() throws Exception {
-        for (String name : List.of(".DS_Store", "._hammer.png", "Thumbs.db", "desktop.ini", ".gitkeep")) {
+        for (String name : List.of(".DS_Store", "._hammer.png", "Thumbs.db", "desktop.ini", ".gitkeep", ".thumbnails/hammer.png")) {
             write("src/common/resources/crossforge/textures/item/" + name, "");
         }
+        assertEquals(List.of(), generate());
+    }
+
+    @Test
+    void readsResourcesWithABom() throws Exception {
+        Path lang = root.resolve("src/common/resources/crossforge/lang/ja_jp.json");
+        Files.writeString(lang, "\uFEFF" + Files.readString(lang));
         assertEquals(List.of(), generate());
     }
 

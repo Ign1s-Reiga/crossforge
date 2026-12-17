@@ -29,14 +29,21 @@ import net.reiga7953.crossforge.api.world.CrossSound;
 import net.reiga7953.crossforge.api.world.CrossWorld;
 import net.reiga7953.crossforge.spi.CrossForgeBackend;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Properties;
 import java.util.ServiceLoader;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
@@ -46,6 +53,8 @@ import java.util.regex.Pattern;
 public final class CrossForgeRuntime {
     /** 登録できる名前。どのターゲットでも、ファイル名や翻訳キーの一部として使える形に限る。 */
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]+(/[a-z0-9_]+)*");
+    /** 生成器が MOD の JAR に書く、2 個以上を作るレシピの結果の一覧。古い CLI で作った MOD には無い。 */
+    static final String RECIPE_RESULTS = "META-INF/crossforge/%s/recipe-results.properties";
 
     private static CrossForgeRuntime instance;
 
@@ -56,6 +65,8 @@ public final class CrossForgeRuntime {
     private final MessageTable messages;
     private final Set<String> registered = new HashSet<>();
     private final Map<Id, DataKey<?>> dataKeys = new HashMap<>();
+    /** 登録したアイテムの、1 つの枠に重ねられる数。 */
+    private final Map<Id, Integer> stackLimits = new HashMap<>();
     private boolean frozen;
 
     CrossForgeRuntime(CrossForgeBackend backend, boolean strict) {
@@ -114,8 +125,36 @@ public final class CrossForgeRuntime {
                 modules.put(Attachments.class, registrar);
             }
             mod.onInitialize(new RuntimeModContext(this, modId, modules));
+            checkRecipeResults(modId, mod);
         } catch (CrossForgeException e) {
             throw backend.startupFailure(e);
+        }
+    }
+
+    /**
+     * 1 つの枠に重ねられる数を超えて作るレシピを拒む。26.2 は何も作らず、1.12.2 は重ねて作るので、どちらでも起動を止めて揃える。
+     * アイテムの上限はコードで決まり、生成器には分からないため、登録が済んだここで調べる。
+     */
+    private void checkRecipeResults(String modId, ModInitializer mod) {
+        Properties results = new Properties();
+        try (InputStream in = mod.getClass().getClassLoader().getResourceAsStream(String.format(RECIPE_RESULTS, modId))) {
+            if (in == null) {
+                return;
+            }
+            results.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        for (String recipe : new TreeSet<>(results.stringPropertyNames())) {
+            String[] result = results.getProperty(recipe).split(" ");
+            Id item = Id.of(modId, result[0]);
+            int count = Integer.parseInt(result[1]);
+            Integer limit = stackLimits.get(item);
+            if (limit != null && count > limit) {
+                throw new CrossForgeException("CF2104", "レシピ '" + recipe + "' は " + item + " を " + count
+                        + " 個作りますが、1 つの枠に重ねられるのは " + limit + " 個までです",
+                        "src/common/resources/crossforge/recipes/" + recipe + ".json の count を " + limit + " 以下にします。耐久を持つアイテムは 1 です");
+            }
         }
     }
 
@@ -177,7 +216,9 @@ public final class CrossForgeRuntime {
         public Handle<CrossItem> item(String path, ItemDef def) {
             Objects.requireNonNull(def, "def");
             synchronized (CrossForgeRuntime.this) {
-                return backend.registry().registerItem(claim("item", path), def.copy());
+                Id id = claim("item", path);
+                stackLimits.put(id, def.maxStackSize());
+                return backend.registry().registerItem(id, def.copy());
             }
         }
 

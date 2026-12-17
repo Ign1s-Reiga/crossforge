@@ -82,7 +82,12 @@ public record ModProject(Path root, String id, String name, String version, Stri
             throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " を UTF-8 として読み込めません", FILE,
                     "文字コードを UTF-8 にして保存し直します"));
         }
-        return new Reader(Toml.parse(text)).read(root.toAbsolutePath().normalize());
+        return new Reader(Toml.parse(withoutBom(text))).read(root.toAbsolutePath().normalize());
+    }
+
+    /** Windows のメモ帳などが UTF-8 の先頭に付ける BOM を除く。TOML と JSON の読み込みは BOM を受け付けない。 */
+    public static String withoutBom(String text) {
+        return text.startsWith("\uFEFF") ? text.substring(1) : text;
     }
 
     private static final class Reader {

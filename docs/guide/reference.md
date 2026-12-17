@@ -16,7 +16,7 @@ API 1.1 までで書ける内容の一覧です。1.1 から使えるものに�
 | `targets."forge-1.12.2"` | `forge` と `mcp` は、いまは `14.23.5.2847` と `stable_39` だけが使える |
 | `targets."neoforge-26.2"` | `neoforge` に NeoForge の版を書く |
 
-片方のターゲットだけを書けば、その JAR だけを作ります。`crossforge.toml` は UTF-8 で保存します。
+片方のターゲットだけを書けば、その JAR だけを作ります。`crossforge.toml` は UTF-8 で保存します。BOM は付いていても構いません。
 
 ## 共通コードの決まり
 
@@ -125,7 +125,7 @@ if (mana != null && !use.isClientWorld()) {
 
 ## リソース
 
-`src/common/resources/crossforge/` に置きます。ターゲットごとの形式には、CrossForge が変換します。JSON は UTF-8 で保存します。`.` で始まるファイル（`.DS_Store` など）と、`Thumbs.db`、`desktop.ini` は読み飛ばします。
+`src/common/resources/crossforge/` に置きます。ターゲットごとの形式には、CrossForge が変換します。JSON は UTF-8 で保存します。`.` で始まるファイルとフォルダ（`.DS_Store` など）と、`Thumbs.db`、`desktop.ini` は読み飛ばします。
 
 | 置き場所 | 内容 |
 | --- | --- |
@@ -162,8 +162,8 @@ if (mana != null && !use.isClientWorld()) {
 ```
 
 - `pattern` は 1 から 3 行で、どの行も同じ 1 から 3 文字の長さにします。空きのマスは空白で埋めます。
-- `key` の記号は空白以外の 1 文字です。`pattern` に出る記号はすべて `key` に書き、`key` の記号はすべて `pattern` で使います。
-- `count` は 1 から 64 の整数です。省略すると 1 になります。
+- `key` には記号を 1 つ以上書きます。記号は空白以外の 1 文字です。`pattern` に出る記号はすべて `key` に書き、`key` の記号はすべて `pattern` で使います。
+- `count` は 1 から 64 の整数です。省略すると 1 になります。この MOD のアイテムを作るときは、そのアイテムを 1 つの枠に重ねられる数（耐久を持つアイテムは 1）までにします。超えていると、ゲームの起動時に止めます（CF2104）。
 
 ゲームはこれに合わないレシピを読み込まないので、ビルドの時点で止めます（CF1303）。
 

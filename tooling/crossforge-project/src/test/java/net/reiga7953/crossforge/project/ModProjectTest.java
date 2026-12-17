@@ -80,6 +80,11 @@ class ModProjectTest {
     }
 
     @Test
+    void readsUtf8WithABom() throws IOException {
+        assertEquals("examplemod", load("\uFEFF" + VALID).id());
+    }
+
+    @Test
     void asksForUtf8() throws IOException {
         Files.write(root.resolve(ModProject.FILE), VALID.replace("Example Mod", "\u4f8b").getBytes("Shift_JIS"));
         Diagnostic error = assertThrows(DiagnosticException.class, () -> ModProject.load(root)).diagnostics().get(0);

@@ -48,10 +48,12 @@ final class ProjectBuild {
     }
 
     List<Diagnostic> build() throws IOException, InterruptedException {
-        // 途中で失敗したときに前回の JAR と記録が残っていると、成功したように見える
+        // 途中で失敗したときに前回の JAR と記録が残っていると、成功したように見える。版やターゲットを変える前の JAR も消す
         GeneratedFiles output = new GeneratedFiles(project.root(), project.root().resolve("build/crossforge"));
-        for (String target : project.targets().keySet()) {
-            output.delete(artifact(target));
+        for (String name : output.list()) {
+            if (name.endsWith(".jar")) {
+                output.delete(name);
+            }
         }
         output.delete(REPORT);
 
@@ -60,6 +62,8 @@ final class ProjectBuild {
         List<Diagnostic> diagnostics = new ArrayList<>(sync());
 
         GeneratedFiles logs = new GeneratedFiles(project.root(), project.work().resolve("logs"));
+        // Gradle はビルドのフォルダの中に自由に書くので、起動する前にリンクが無いことを確かめる
+        new GeneratedFiles(project.root(), ProjectGenerator.commonBuild(project)).rejectLinksInside();
         GradleRunner.run(project, ProjectGenerator.commonBuild(project), "classes", logs.file("common.log"), project.at("[crossforge]"));
         Path classes = ProjectGenerator.commonClasses(project);
         diagnostics.addAll(EntrypointCheck.check(classes, project.entrypoint(), project.at(project.entrypoint())));
@@ -71,6 +75,7 @@ final class ProjectBuild {
 
         for (String target : project.targets().keySet()) {
             Path build = project.targetBuild(target);
+            new GeneratedFiles(project.root(), build).rejectLinksInside();
             try {
                 GradleRunner.run(project, build, "build", logs.file(target + ".log"), project.at("\"" + target + "\""));
             } catch (DiagnosticException e) {
