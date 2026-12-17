@@ -154,6 +154,11 @@ public final class ForgeTck {
         }
 
         @Override
+        public String nameKey() {
+            return player.getHeldItem(hand).getTranslationKey().replaceFirst("^tile\\.", "block.");
+        }
+
+        @Override
         public void rightClick() {
             player.interactionManager.processRightClick(player, world, player.getHeldItem(hand), hand);
         }

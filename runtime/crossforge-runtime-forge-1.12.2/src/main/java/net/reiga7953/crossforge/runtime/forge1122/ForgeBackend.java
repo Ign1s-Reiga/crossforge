@@ -93,7 +93,7 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     public Handle<CrossItem> registerItem(Id id, ItemDef def) {
         CrossForgeItem item = new CrossForgeItem(def);
         item.setRegistryName(NativeValues.location(id));
-        item.setTranslationKey(id.namespace() + "." + id.path());
+        item.setTranslationKey(NativeValues.translationKey(id));
         DeferredHandle<CrossItem> handle = new DeferredHandle<>(id);
         items.put(item, handle);
         return handle;
@@ -103,7 +103,7 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     public Handle<CrossBlock> registerBlock(Id id, BlockDef def) {
         CrossForgeBlock block = new CrossForgeBlock(def);
         block.setRegistryName(NativeValues.location(id));
-        block.setTranslationKey(id.namespace() + "." + id.path());
+        block.setTranslationKey(NativeValues.translationKey(id));
         ItemBlock item = new ItemBlock(block);
         item.setRegistryName(NativeValues.location(id));
         blockItems.add(item);

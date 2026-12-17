@@ -89,6 +89,10 @@ public final class TckScenario {
         TckMod.fill(host.held());
         host.store(1);
 
+        for (Id id : Arrays.asList(HAMMER, BELL, TckMod.NESTED)) {
+            host.holdNew(id);
+            seen.put("nameKey." + id.path(), host.nameKey());
+        }
         hands(host, seen);
         edges(host, seen);
         bell(host, seen);

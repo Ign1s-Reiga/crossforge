@@ -132,6 +132,11 @@ public final class NeoForgeTck {
         }
 
         @Override
+        public String nameKey() {
+            return player.getItemInHand(hand).getItem().getDescriptionId();
+        }
+
+        @Override
         public void rightClick() {
             player.gameMode.useItem(player, level, player.getItemInHand(hand), hand);
         }

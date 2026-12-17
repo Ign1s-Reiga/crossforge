@@ -16,6 +16,11 @@ final class NativeValues {
         return new ResourceLocation(id.namespace(), id.path());
     }
 
+    /** 現代版と同じく、パスの区切りもドットにする。中立形式の翻訳キーはこの形で書く。 */
+    static String translationKey(Id id) {
+        return id.namespace() + "." + id.path().replace('/', '.');
+    }
+
     /** この版は ID の文字を制限していないので、現代版で使えない文字を替える。 */
     static Id id(ResourceLocation location) {
         return Id.of(location.getNamespace().replaceAll("[^a-z0-9_.-]", "_"), location.getPath().replaceAll("[^a-z0-9_./-]", "_"));

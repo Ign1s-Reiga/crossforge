@@ -27,6 +27,9 @@ public interface TckHost {
     /** 手に持っているスタック。 */
     CrossItemStack held();
 
+    /** 手のアイテムの名前を引く翻訳キー。中立形式での書き方に直したもの。 */
+    String nameKey();
+
     /** 手のアイテムを、実際のプレイヤーと同じ経路で右クリックする。 */
     void rightClick();
 

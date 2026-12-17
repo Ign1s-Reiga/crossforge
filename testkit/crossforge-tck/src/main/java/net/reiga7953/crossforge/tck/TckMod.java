@@ -23,6 +23,7 @@ public final class TckMod implements ModInitializer {
     public static final String MOD_ID = "crossforge_tck";
     static final Id PROBE = Id.of(MOD_ID, "probe");
     static final Id FRAGILE = Id.of(MOD_ID, "fragile");
+    static final Id NESTED = Id.of(MOD_ID, "nested/item");
 
     private static DataKey<Integer> number;
     private static DataKey<String> text;
@@ -47,6 +48,7 @@ public final class TckMod implements ModInitializer {
         });
         r.item("probe", probe);
         r.item("fragile", probe.durability(128));
+        r.item("nested/item", ItemDef.create());
         for (BlockMaterial material : BlockMaterial.values()) {
             r.block(blockPath(material), BlockDef.create(material).strength(2.0f, 3.0f));
         }
