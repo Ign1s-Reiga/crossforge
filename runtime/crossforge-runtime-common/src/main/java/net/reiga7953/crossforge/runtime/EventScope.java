@@ -30,7 +30,7 @@ final class EventScope implements AutoCloseable {
     }
 
     /** backend が受け取れるのは自分で作った窓口だけなので、引数に渡すときはプロキシを外す。 */
-    private static Object unwrap(Object argument) {
+    static Object unwrap(Object argument) {
         if (argument != null && Proxy.isProxyClass(argument.getClass())) {
             InvocationHandler handler = Proxy.getInvocationHandler(argument);
             return handler instanceof Bound ? ((Bound) handler).wrapper : argument;

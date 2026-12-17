@@ -23,6 +23,7 @@ module("api", "crossforge-item-data")
 module("api", "crossforge-events")
 module("api", "crossforge-registry")
 module("api", "crossforge-content")
+module("api", "crossforge-networking")
 
 // backend が実装する契約。Java 8、Minecraft 依存なし
 module("spi", "crossforge-spi")

@@ -10,6 +10,11 @@ import net.reiga7953.crossforge.api.event.UseResult;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.item.DataType;
+import net.reiga7953.crossforge.api.network.MessageCodec;
+import net.reiga7953.crossforge.api.network.MessageHandler;
+import net.reiga7953.crossforge.api.network.MessageToClient;
+import net.reiga7953.crossforge.api.network.MessageToServer;
+import net.reiga7953.crossforge.api.network.Networking;
 import net.reiga7953.crossforge.api.registry.BlockDef;
 import net.reiga7953.crossforge.api.registry.CrossBlock;
 import net.reiga7953.crossforge.api.registry.CrossItem;
@@ -45,6 +50,7 @@ public final class CrossForgeRuntime {
     private final CapabilityTable capabilities;
     private final RuntimeWarnings warnings;
     private final boolean checksWrappers;
+    private final MessageTable messages;
     private final Set<String> registered = new HashSet<>();
     private final Map<Id, DataKey<?>> dataKeys = new HashMap<>();
     private boolean frozen;
@@ -59,6 +65,7 @@ public final class CrossForgeRuntime {
         this.capabilities = new CapabilityTable(backend.target());
         this.warnings = new RuntimeWarnings(backend::warn, strict);
         this.checksWrappers = strict || backend.isDevelopment();
+        this.messages = new MessageTable(backend, warnings, this::newScope);
     }
 
     public static synchronized CrossForgeRuntime get() {
@@ -95,7 +102,8 @@ public final class CrossForgeRuntime {
                         + " 向けですが、このランタイムが実装するのは API " + capabilities.apiVersion() + " です",
                         "API " + apiVersion + " を実装した CrossForge のランタイムに入れ替えます");
             }
-            mod.onInitialize(new RuntimeModContext(this, modId, new ModRegistrar(modId)));
+            ModRegistrar registrar = new ModRegistrar(modId);
+            mod.onInitialize(new RuntimeModContext(this, modId, registrar, registrar));
         } catch (CrossForgeException e) {
             throw backend.startupFailure(e);
         }
@@ -114,6 +122,16 @@ public final class CrossForgeRuntime {
         try (EventScope scope = newScope()) {
             return handler.use(new SimpleBlockUseContext(scope, player, stack, hand, world, position));
         }
+    }
+
+    /** クライアントから届いたバイト列を渡す。メインスレッドで呼ぶ。 */
+    public void receiveFromClient(byte[] data, CrossPlayer player, CrossWorld world) {
+        messages.receiveFromClient(data, player, world);
+    }
+
+    /** サーバーから届いたバイト列を渡す。メインスレッドで呼ぶ。 */
+    public void receiveFromServer(byte[] data, CrossPlayer player, CrossWorld world) {
+        messages.receiveFromServer(data, player, world);
     }
 
     private EventScope newScope() {
@@ -138,7 +156,7 @@ public final class CrossForgeRuntime {
     }
 
     /** 1 つの MOD から見た登録の入口。名前空間は MOD ID に固定する。 */
-    private final class ModRegistrar implements Registrar {
+    private final class ModRegistrar implements Registrar, Networking {
         private final String modId;
 
         ModRegistrar(String modId) {
@@ -179,6 +197,24 @@ public final class CrossForgeRuntime {
                 DataKey<T> key = backend.registry().registerDataKey(id, type, defaultValue);
                 dataKeys.put(id, key);
                 return key;
+            }
+        }
+
+        @Override
+        public <T> MessageToServer<T> toServer(String path, MessageCodec<T> codec, MessageHandler<T> handler) {
+            Objects.requireNonNull(codec, "codec");
+            Objects.requireNonNull(handler, "handler");
+            synchronized (CrossForgeRuntime.this) {
+                return messages.toServer(claim("message", path), codec, handler);
+            }
+        }
+
+        @Override
+        public <T> MessageToClient<T> toClient(String path, MessageCodec<T> codec, MessageHandler<T> handler) {
+            Objects.requireNonNull(codec, "codec");
+            Objects.requireNonNull(handler, "handler");
+            synchronized (CrossForgeRuntime.this) {
+                return messages.toClient(claim("message", path), codec, handler);
             }
         }
 

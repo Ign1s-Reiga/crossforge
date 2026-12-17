@@ -17,11 +17,13 @@ import net.reiga7953.crossforge.api.registry.CrossBlock;
 import net.reiga7953.crossforge.api.registry.CrossItem;
 import net.reiga7953.crossforge.api.registry.ItemDef;
 import net.reiga7953.crossforge.api.registry.Registrar;
+import net.reiga7953.crossforge.api.world.CrossPlayer;
 import net.reiga7953.crossforge.api.world.CrossSound;
 import net.reiga7953.crossforge.api.world.CrossWorld;
 import net.reiga7953.crossforge.api.world.Position;
 import net.reiga7953.crossforge.api.world.SoundCategory;
 import net.reiga7953.crossforge.spi.CrossForgeBackend;
+import net.reiga7953.crossforge.spi.NetworkBackend;
 import net.reiga7953.crossforge.spi.RegistryBackend;
 import net.reiga7953.crossforge.spi.StackBackend;
 import org.junit.jupiter.api.Test;
@@ -173,7 +175,7 @@ class CrossForgeRuntimeTest {
         assertThrows(IllegalStateException.class, () -> handle.bind("again"));
     }
 
-    private static final class FakeWorld implements CrossWorld {
+    static final class FakeWorld implements CrossWorld {
         @Override
         public boolean isClient() {
             return true;
@@ -185,11 +187,14 @@ class CrossForgeRuntimeTest {
         }
     }
 
-    private static final class FakeBackend implements CrossForgeBackend, RegistryBackend {
+    static final class FakeBackend implements CrossForgeBackend, RegistryBackend, NetworkBackend {
         final List<String> calls = new ArrayList<>();
         final List<String> warnings = new ArrayList<>();
         final List<ItemDef> items = new ArrayList<>();
         boolean development;
+        Side side = Side.DEDICATED_SERVER;
+        /** 最後に送り出したバイト列。 */
+        byte[] sent;
         private final int spiLevel;
 
         FakeBackend(int spiLevel) {
@@ -208,7 +213,7 @@ class CrossForgeRuntimeTest {
 
         @Override
         public Side physicalSide() {
-            return Side.DEDICATED_SERVER;
+            return side;
         }
 
         @Override
@@ -229,6 +234,28 @@ class CrossForgeRuntimeTest {
         @Override
         public StackBackend stacks() {
             throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public NetworkBackend network() {
+            return this;
+        }
+
+        @Override
+        public void sendToServer(byte[] data) {
+            sent = data;
+        }
+
+        @Override
+        public boolean sendToPlayer(CrossPlayer player, byte[] data) {
+            sent = data;
+            return player instanceof MessageTableTest.FakePlayer;
+        }
+
+        @Override
+        public boolean sendToAll(byte[] data) {
+            sent = data;
+            return true;
         }
 
         @Override

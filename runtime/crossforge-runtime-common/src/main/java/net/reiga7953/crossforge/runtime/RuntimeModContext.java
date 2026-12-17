@@ -4,9 +4,10 @@ import net.reiga7953.crossforge.api.Capabilities;
 import net.reiga7953.crossforge.api.ModContext;
 import net.reiga7953.crossforge.api.Side;
 import net.reiga7953.crossforge.api.Target;
+import net.reiga7953.crossforge.api.network.Networking;
 import net.reiga7953.crossforge.api.registry.Registrar;
 
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 /** MOD ごとに作る文脈。機能モジュールを足すときは、入口を modules に加える。 */
@@ -15,10 +16,12 @@ final class RuntimeModContext implements ModContext {
     private final String modId;
     private final Map<Class<?>, Object> modules;
 
-    RuntimeModContext(CrossForgeRuntime runtime, String modId, Registrar registrar) {
+    RuntimeModContext(CrossForgeRuntime runtime, String modId, Registrar registrar, Networking networking) {
         this.runtime = runtime;
         this.modId = modId;
-        this.modules = Collections.singletonMap(Registrar.class, registrar);
+        this.modules = new HashMap<>();
+        modules.put(Registrar.class, registrar);
+        modules.put(Networking.class, networking);
     }
 
     @Override

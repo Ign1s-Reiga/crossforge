@@ -2,6 +2,7 @@ val capabilityExporter = configurations.create("capabilityExporter")
 
 dependencies {
     api(project(":crossforge-spi"))
+    api(project(":crossforge-networking"))
     capabilityExporter(project(":crossforge-capability-db"))
 }
 
