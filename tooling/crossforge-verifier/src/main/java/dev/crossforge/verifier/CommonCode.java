@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -53,13 +54,13 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
             ClassReader reader = new ClassReader(Files.readAllBytes(file));
             Scanner scanner = code.new Scanner(api, sources);
             reader.accept(scanner, ClassReader.SKIP_FRAMES);
-            code.findPlatformReferences(reader, scanner.source);
+            code.findPlatformReferences(reader, scanner);
         }
         return code;
     }
 
     /** 定数プールのすべての文字列を調べる。クラス名、シグネチャ、文字列リテラルのどれもここに現れる。 */
-    private void findPlatformReferences(ClassReader reader, String location) throws IOException {
+    private void findPlatformReferences(ClassReader reader, Scanner scanner) throws IOException {
         Set<String> found = new HashSet<>();
         for (int i = 1; i < reader.getItemCount(); i++) {
             int offset = reader.getItem(i);
@@ -71,11 +72,13 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
             for (int b = 0; b < length; b++) {
                 bytes[b] = (byte) reader.readByte(offset + b);
             }
-            Matcher matcher = PLATFORM.matcher(new DataInputStream(new ByteArrayInputStream(bytes)).readUTF());
+            String text = new DataInputStream(new ByteArrayInputStream(bytes)).readUTF();
+            Matcher matcher = PLATFORM.matcher(text);
             while (matcher.find()) {
                 if (found.add(matcher.group(1))) {
-                    diagnostics.add(Diagnostic.error("CF1101", "共通コードからプラットフォームの '" + matcher.group(1) + "' を参照しています", location,
-                            "共通コードは CrossForge の API だけで書きます"));
+                    diagnostics.add(Diagnostic.error("CF1101", "共通コードからプラットフォームの '" + matcher.group(1) + "' を参照しています",
+                            scanner.literals.getOrDefault(text, scanner.source),
+                            "共通コードは CrossForge の API だけで書きます。API に無い機能は、まだ共通コードからは使えません"));
                 }
             }
         }
@@ -83,6 +86,8 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
 
     private final class Scanner extends ClassVisitor {
         private final ApiRequirements api;
+        /** 文字列リテラルと、それを使っている最初の行。 */
+        private final Map<String, String> literals = new HashMap<>();
         private String source;
         private String[] interfaces;
 
@@ -142,6 +147,7 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
                 public void visitLdcInsn(Object value) {
                     if (value instanceof String text) {
                         strings.add(text);
+                        literals.putIfAbsent(text, location);
                     }
                 }
 

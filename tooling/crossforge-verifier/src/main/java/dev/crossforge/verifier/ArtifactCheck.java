@@ -15,6 +15,8 @@ import java.util.zip.ZipFile;
 
 /** できた JAR に、共通コードと生成したリソースが変わらずに入っているかを調べる。 */
 public final class ArtifactCheck {
+    private static final String INTERNAL = "CrossForge かビルドプラグインの不具合です。.crossforge/ を削除して作り直しても続く場合は報告してください";
+
     private ArtifactCheck() {
     }
 
@@ -31,12 +33,12 @@ public final class ArtifactCheck {
                     String name = folder.relativize(file).toString().replace('\\', '/');
                     ZipEntry entry = zip.getEntry(name);
                     if (entry == null) {
-                        diagnostics.add(Diagnostic.error("CF1502", "成果物に " + name + " が入っていません", jar.toString()));
+                        diagnostics.add(Diagnostic.error("CF1502", "成果物に " + name + " が入っていません", jar.toString(), INTERNAL));
                         continue;
                     }
                     try (InputStream in = zip.getInputStream(entry)) {
                         if (!Arrays.equals(in.readAllBytes(), Files.readAllBytes(file))) {
-                            diagnostics.add(Diagnostic.error("CF1502", "成果物の " + name + " がビルドの途中で書き換えられています", jar.toString()));
+                            diagnostics.add(Diagnostic.error("CF1502", "成果物の " + name + " がビルドの途中で書き換えられています", jar.toString(), INTERNAL));
                         }
                     }
                 }

@@ -62,10 +62,10 @@ record Generation(ModProject project, String target, Map<String, String> setting
     /** 対応表で解決できない中立ID を報告する。kinds は、その場所に書ける ID の種類。 */
     void reportUnresolved(String id, NeutralResources.Resource resource, Set<ContentDb.Kind> kinds) {
         if (content.knows(id, kinds)) {
-            diagnostics.add(Diagnostic.error("CF1301", "'" + id + "' は " + target + " に存在しません", resource.location(),
+            diagnostics.add(Diagnostic.error("CF1301", "'" + id + "' は " + target + " に存在しません", resource.at(id),
                     "全ターゲットにあるものに替えるか、crossforge.toml から " + target + " を外します"));
         } else {
-            diagnostics.add(Diagnostic.error("CF1301", "'" + id + "' は対応表にありません", resource.location(),
+            diagnostics.add(Diagnostic.error("CF1301", "'" + id + "' は対応表にありません", resource.at(id),
                     content.suggest(id, kinds).map(near -> "もしかして: " + near)
                             .orElse("全ターゲットにあるバニラの要素を、現代版の ID の \"minecraft:\" を \"cf:\" に替えて指定します（例: cf:stick）")));
         }

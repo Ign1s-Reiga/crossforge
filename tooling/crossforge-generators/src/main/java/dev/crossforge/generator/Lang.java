@@ -18,7 +18,8 @@ enum Lang implements Generator {
                 String value = entry.getValue().getAsString();
                 if (value.indexOf('\n') >= 0) {
                     gen.diagnostics().add(Diagnostic.error("CF1303",
-                            entry.getKey() + " は改行を含むため、" + gen.target() + " の .lang では表せません", lang.location()));
+                            entry.getKey() + " は改行を含むため、" + gen.target() + " の .lang では表せません", lang.at(entry.getKey()),
+                            "改行を使わず、複数のキーに分けます"));
                 }
                 text.append(key(entry.getKey(), gen.project().id())).append('=').append(value).append('\n');
             }

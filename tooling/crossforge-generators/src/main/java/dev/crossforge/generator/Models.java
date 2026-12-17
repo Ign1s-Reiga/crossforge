@@ -62,12 +62,13 @@ record Models(boolean flattened, boolean itemDefinitions) implements Generator {
         }
         String prefix = gen.project().id() + ":";
         if (!texture.startsWith(prefix)) {
-            gen.diagnostics().add(Diagnostic.error("CF1303", "texture は \"" + prefix + "...\" の形で指定します: " + texture, model.location()));
+            gen.diagnostics().add(Diagnostic.error("CF1303", "texture は \"" + prefix + "...\" の形で指定します: " + texture, model.at(texture),
+                    "バニラのテクスチャは名前がバージョンで違うため、使う画像を src/common/resources/crossforge/textures/" + folder + "/ に置きます"));
             return null;
         }
         String name = texture.substring(prefix.length());
         if (!gen.resources().has(Kind.TEXTURE, folder + "/" + name)) {
-            gen.diagnostics().add(Diagnostic.warning("CF1304", "テクスチャがありません: " + texture, model.location(),
+            gen.diagnostics().add(Diagnostic.warning("CF1304", "テクスチャがありません: " + texture, model.at(texture),
                     "src/common/resources/crossforge/textures/" + folder + "/" + name + ".png に置きます"));
         }
         return prefix + folder + (flattened ? "/" : "s/") + name;

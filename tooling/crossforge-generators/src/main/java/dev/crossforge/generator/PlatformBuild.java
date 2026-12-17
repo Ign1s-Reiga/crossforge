@@ -2,7 +2,6 @@ package dev.crossforge.generator;
 
 import dev.crossforge.project.Diagnostic;
 import dev.crossforge.project.DiagnosticException;
-import dev.crossforge.project.ModProject;
 
 import java.io.IOException;
 import java.util.List;
@@ -39,14 +38,14 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
     static String required(Generation gen, String key) {
         String value = gen.settings().get(key);
         if (value == null) {
-            throw invalid(gen, key + " がありません");
+            throw invalid(gen, key + " がありません", "例は examples/example-mod/crossforge.toml にあります");
         }
         return value;
     }
 
-    static DiagnosticException invalid(Generation gen, String message, String... help) {
+    static DiagnosticException invalid(Generation gen, String message, String help, String... moreHelp) {
         return new DiagnosticException(Diagnostic.error("CF1002",
-                "[targets.\"" + gen.target() + "\"] " + message, ModProject.FILE, help));
+                "[targets.\"" + gen.target() + "\"] " + message, gen.project().at("\"" + gen.target() + "\""), help, moreHelp));
     }
 
     @Override

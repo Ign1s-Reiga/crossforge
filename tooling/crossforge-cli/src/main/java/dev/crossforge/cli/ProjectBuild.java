@@ -46,14 +46,15 @@ final class ProjectBuild {
 
     List<Diagnostic> build() throws IOException, InterruptedException {
         CapabilityDb db = CapabilityDb.load(project.api()).orElseThrow(() -> new DiagnosticException(Diagnostic.error("CF1002",
-                "crossforge.api " + project.api() + " には対応していません", ModProject.FILE)));
+                "crossforge.api " + project.api() + " には対応していません", project.at("\"" + project.api() + "\""), "例: api = \"1.0\"")));
         List<Diagnostic> diagnostics = new ArrayList<>(sync());
 
         Path logs = project.work().resolve("logs");
         GradleRunner.run(ProjectGenerator.commonBuild(project), "classes", logs.resolve("common.log"));
         Path classes = ProjectGenerator.commonClasses(project);
         if (!Files.exists(classes.resolve(project.entrypoint().replace('.', '/') + ".class"))) {
-            throw new DiagnosticException(Diagnostic.error("CF1002", "mod.entrypoint のクラスがありません: " + project.entrypoint(), ModProject.FILE));
+            throw new DiagnosticException(Diagnostic.error("CF1002", "mod.entrypoint のクラスがありません: " + project.entrypoint(),
+                    project.at(project.entrypoint()), "src/common/java にあるクラスの、パッケージを含む名前を書きます"));
         }
         CommonCode code = CommonCode.scan(classes, "src/common/java");
         Map<String, String> required = requiredCapabilities(code);

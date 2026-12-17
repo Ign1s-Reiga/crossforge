@@ -36,7 +36,7 @@ final class GradleRunner {
         int exitCode = process.waitFor();
         if (exitCode != 0) {
             throw new DiagnosticException(Diagnostic.error("CF1501",
-                    build.getFileName() + " の Gradle ビルドが失敗しました（終了コード " + exitCode + "）", log.toString()));
+                    build.getFileName() + " の Gradle ビルドが失敗しました（終了コード " + exitCode + "）", log.toString(), "ログの「What went wrong」に原因があります"));
         }
     }
 }

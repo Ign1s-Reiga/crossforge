@@ -51,7 +51,8 @@ final class GeneratedFiles {
         }
         // isSymbolicLink は Windows のジャンクションを見分けられないため、実際のパスで比べる
         if (!existing.toRealPath().equals(project.toRealPath().resolve(project.relativize(existing)).normalize())) {
-            throw new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、処理を止めました", existing.toString()));
+            throw new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、処理を止めました", existing.toString(),
+                    "リンクの先を書き換えないための確認です。リンクを削除してから、もう一度実行します"));
         }
     }
 

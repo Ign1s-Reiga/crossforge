@@ -29,7 +29,8 @@ final class Json {
     static String string(Generation gen, NeutralResources.Resource resource, JsonObject json, String key) {
         JsonElement value = json.get(key);
         if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
-            gen.diagnostics().add(Diagnostic.error("CF1303", "文字列の項目 \"" + key + "\" が必要です", resource.location()));
+            gen.diagnostics().add(Diagnostic.error("CF1303", "文字列の項目 \"" + key + "\" が必要です", resource.at(key),
+                    "例: \"" + key + "\": \"...\""));
             return null;
         }
         return value.getAsString();
@@ -44,7 +45,7 @@ final class Json {
         if (List.of(supported).contains(type)) {
             return true;
         }
-        gen.diagnostics().add(Diagnostic.error("CF1303", "type '" + type + "' には対応していません", resource.location(),
+        gen.diagnostics().add(Diagnostic.error("CF1303", "type '" + type + "' には対応していません", resource.at(type),
                 "使える値: " + String.join(", ", supported)));
         return false;
     }

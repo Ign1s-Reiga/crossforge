@@ -53,10 +53,16 @@ public record ModProject(Path root, String id, String name, String version, Stri
         return work().resolve("targets").resolve(target);
     }
 
+    /** crossforge.toml のうち、text が書かれている場所。 */
+    public String at(String text) {
+        return Diagnostic.locate(root.resolve(FILE), FILE, text);
+    }
+
     public static ModProject load(Path root) throws IOException {
         Path file = root.resolve(FILE);
         if (!Files.isRegularFile(file)) {
-            throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " が見つかりません", file.toString()));
+            throw new DiagnosticException(Diagnostic.error("CF1003", FILE + " が見つかりません", file.toString(),
+                    "MOD のフォルダで実行するか、--project <MOD のフォルダ> を指定します"));
         }
         return new Reader(Toml.parse(file)).read(root.toAbsolutePath().normalize());
     }
@@ -70,7 +76,8 @@ public record ModProject(Path root, String id, String name, String version, Stri
         }
 
         ModProject read(Path root) {
-            toml.errors().forEach(e -> errors.add(Diagnostic.error("CF1003", "TOML の書式が不正です: " + e.getMessage(), at(e.position()))));
+            toml.errors().forEach(e -> errors.add(Diagnostic.error("CF1003", "TOML の書式が不正です: " + e.getMessage(), at(e.position()),
+                    "文字列は \" で囲み、ターゲット名は [targets.\"forge-1.12.2\"] のように書きます")));
             stopOnErrors();
             ModProject project = new ModProject(root,
                     string("mod.id", MOD_ID), string("mod.name", TEXT), string("mod.version", VERSION),
@@ -86,7 +93,7 @@ public record ModProject(Path root, String id, String name, String version, Stri
 
         private String check(String key, Object value, TomlPosition position, Pattern pattern) {
             if (value == null) {
-                errors.add(Diagnostic.error("CF1002", key + " がありません", FILE));
+                errors.add(Diagnostic.error("CF1002", key + " がありません", FILE, "使える形: " + pattern));
             } else if (!(value instanceof String text) || !pattern.matcher(text).matches()) {
                 errors.add(Diagnostic.error("CF1002", key + " の値が不正です: " + value, at(position), "使える形: " + pattern));
             } else {
@@ -99,7 +106,8 @@ public record ModProject(Path root, String id, String name, String version, Stri
             List<String> modules = new ArrayList<>();
             Object value = toml.get("crossforge.modules");
             if (!(value instanceof TomlArray array)) {
-                errors.add(Diagnostic.error("CF1002", "crossforge.modules に使う API モジュールの一覧が必要です", FILE));
+                errors.add(Diagnostic.error("CF1002", "crossforge.modules に使う API モジュールの一覧が必要です", FILE,
+                        "例: modules = [\"core\", \"registry\"]"));
                 return modules;
             }
             for (Object module : array.toList()) {
@@ -112,13 +120,15 @@ public record ModProject(Path root, String id, String name, String version, Stri
             Map<String, Map<String, String>> targets = new LinkedHashMap<>();
             TomlTable table = toml.getTable("targets");
             if (table == null || table.isEmpty()) {
-                errors.add(Diagnostic.error("CF1002", "[targets.\"<ターゲット名>\"] が 1 つも無いため、生成するものがありません", FILE));
+                errors.add(Diagnostic.error("CF1002", "[targets.\"<ターゲット名>\"] が 1 つも無いため、生成するものがありません", FILE,
+                        "例: [targets.\"neoforge-26.2\"]"));
                 return targets;
             }
             for (String target : table.keySet()) {
                 check("ターゲット名", target, table.inputPositionOf(List.of(target)), TARGET);
                 if (!(table.get(List.of(target)) instanceof TomlTable entry)) {
-                    errors.add(Diagnostic.error("CF1002", "targets." + target + " はテーブルで書きます", at(table.inputPositionOf(List.of(target)))));
+                    errors.add(Diagnostic.error("CF1002", "targets." + target + " はテーブルで書きます", at(table.inputPositionOf(List.of(target))),
+                            "例: [targets.\"" + target + "\"]"));
                     continue;
                 }
                 Map<String, String> settings = new LinkedHashMap<>();

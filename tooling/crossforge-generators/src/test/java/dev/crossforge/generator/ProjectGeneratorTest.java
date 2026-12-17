@@ -83,8 +83,17 @@ class ProjectGeneratorTest {
         List<Diagnostic> errors = assertThrows(DiagnosticException.class, this::generate).diagnostics();
         assertEquals(1, errors.size(), errors.toString());
         assertEquals("CF1301", errors.get(0).code());
-        assertEquals(RECIPE, errors.get(0).location());
+        assertEquals(RECIPE + ":4", errors.get(0).location());
         assertEquals(List.of("もしかして: cf:stick"), errors.get(0).help());
+    }
+
+    @Test
+    void pointsAtTheBrokenLine() throws Exception {
+        String recipe = Files.readString(root.resolve(RECIPE));
+        write(RECIPE, recipe.replace("\"IP\",", "\"IP\""));
+        assertEquals(RECIPE + ":3", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).location());
+        write(RECIPE, recipe.replace("crossforge:shaped", "crossforge:shapeless"));
+        assertEquals(RECIPE + ":2", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).location());
     }
 
     @Test

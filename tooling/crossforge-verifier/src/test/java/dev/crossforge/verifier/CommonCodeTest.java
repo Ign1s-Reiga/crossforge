@@ -3,6 +3,9 @@ package dev.crossforge.verifier;
 import dev.crossforge.api.ModContext;
 import dev.crossforge.api.ModInitializer;
 import dev.crossforge.api.Target;
+import dev.crossforge.api.event.ItemUseContext;
+import dev.crossforge.api.event.ItemUseHandler;
+import dev.crossforge.api.event.UseResult;
 import dev.crossforge.api.item.DataType;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.registry.Registrar;
@@ -43,6 +46,13 @@ class CommonCodeTest {
         }
     }
 
+    static final class Consuming implements ItemUseHandler {
+        @Override
+        public UseResult use(ItemUseContext use) {
+            return UseResult.CONSUME;
+        }
+    }
+
     static final class Reflective {
         // 「net.minecraft」に続きが無い文章は参照とみなさない
         static final String MESSAGE = "See net.minecraft for details";
@@ -53,12 +63,16 @@ class CommonCodeTest {
     }
 
     private CommonCode scan(Class<?> type) throws IOException {
+        copy(type);
+        return CommonCode.scan(classes, "src/common/java");
+    }
+
+    private void copy(Class<?> type) throws IOException {
         String name = type.getName().replace('.', '/') + ".class";
         try (InputStream in = type.getResourceAsStream("/" + name)) {
             Files.createDirectories(classes.resolve(name).getParent());
             Files.write(classes.resolve(name), in.readAllBytes());
         }
-        return CommonCode.scan(classes, "src/common/java");
     }
 
     @Test
@@ -79,6 +93,17 @@ class CommonCodeTest {
         assertEquals(1, diagnostics.size(), diagnostics.toString());
         assertEquals("CF1101", diagnostics.get(0).code());
         assertTrue(diagnostics.get(0).message().contains("net.minecraft.item.Item"));
+        assertTrue(diagnostics.get(0).location().matches(".*CommonCodeTest\\.java:\\d+"), diagnostics.toString());
+    }
+
+    @Test
+    void warnsAboutKnownDifferencesUnlessTheModChecks() throws IOException {
+        CommonCode code = scan(Consuming.class);
+        CapabilityDb db = CapabilityDb.load("1.0").orElseThrow();
+        List<Diagnostic> warnings = CapabilityCheck.check(db, TARGETS, code.required(), code.guarded());
+        assertEquals(List.of("CF1202"), warnings.stream().map(Diagnostic::code).toList());
+        assertTrue(warnings.get(0).message().contains("CONSUME"), warnings.toString());
+        assertEquals(List.of(), CapabilityCheck.check(db, TARGETS, code.required(), Set.of("item.use.consume")));
     }
 
     @Test

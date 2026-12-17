@@ -59,7 +59,7 @@ public final class ProjectGenerator {
         for (String target : project.targets().keySet()) {
             Optional<TargetProfile> profile = TargetProfile.find(target);
             if (profile.isEmpty()) {
-                diagnostics.add(Diagnostic.error("CF1001", "ターゲット '" + target + "' には対応していません", ModProject.FILE,
+                diagnostics.add(Diagnostic.error("CF1001", "ターゲット '" + target + "' には対応していません", project.at("\"" + target + "\""),
                         "使えるターゲット: " + TargetProfile.ALL.stream().map(p -> p.target().id()).collect(Collectors.joining(", "))));
                 continue;
             }

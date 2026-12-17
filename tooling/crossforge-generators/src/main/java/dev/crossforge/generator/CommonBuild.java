@@ -23,7 +23,7 @@ final class CommonBuild {
         for (String module : project.modules()) {
             if (!MODULES.contains(module)) {
                 throw new DiagnosticException(Diagnostic.error("CF1002", "API モジュール '" + module + "' はありません",
-                        ModProject.FILE, "使えるモジュール: " + MODULES.stream().sorted().collect(Collectors.joining(", "))));
+                        project.at("\"" + module + "\""), "使えるモジュール: " + MODULES.stream().sorted().collect(Collectors.joining(", "))));
             }
         }
         files.write("settings.gradle.kts", Templates.fill("""

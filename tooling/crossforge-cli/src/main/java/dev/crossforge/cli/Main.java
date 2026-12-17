@@ -39,12 +39,13 @@ public final class Main {
             System.err.println(USAGE);
             return 2;
         }
+        root = root.toAbsolutePath().normalize();
         try {
-            ProjectBuild build = new ProjectBuild(root.toAbsolutePath().normalize(), repository());
+            ProjectBuild build = new ProjectBuild(root, repository());
             switch (args[0]) {
-                case "build" -> print(build.build());
-                case "sync" -> print(build.sync());
-                case "ide" -> print(build.ide());
+                case "build" -> print(root, build.build());
+                case "sync" -> print(root, build.sync());
+                case "ide" -> print(root, build.ide());
                 default -> {
                     System.err.println("コマンド '" + args[0] + "' はありません。\n" + USAGE);
                     return 2;
@@ -52,13 +53,13 @@ public final class Main {
             }
             return 0;
         } catch (DiagnosticException e) {
-            print(e.diagnostics());
+            print(root, e.diagnostics());
             return 1;
         }
     }
 
-    private static void print(List<Diagnostic> diagnostics) {
-        diagnostics.forEach(d -> System.err.println(d + "\n"));
+    private static void print(Path root, List<Diagnostic> diagnostics) {
+        diagnostics.forEach(d -> System.err.println(d.render(root) + "\n"));
     }
 
     /** CrossForge の成果物の置き場所。配布物では CLI の隣の repo/ に入っている。 */

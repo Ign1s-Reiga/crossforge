@@ -93,7 +93,8 @@ enum Recipes implements Generator {
             }
             if (!(json.get("pattern") instanceof JsonArray pattern) || !(json.get("key") instanceof JsonObject key)
                     || !(json.get("result") instanceof JsonObject result)) {
-                gen.diagnostics().add(Diagnostic.error("CF1303", "pattern、key、result が必要です", recipe.location()));
+                gen.diagnostics().add(Diagnostic.error("CF1303", "pattern、key、result が必要です", recipe.location(),
+                        "例: \"pattern\": [\"I\"], \"key\": { \"I\": \"cf:stick\" }, \"result\": { \"item\": \"" + gen.project().id() + ":...\" }"));
                 continue;
             }
             JsonObject keys = new JsonObject();
@@ -133,7 +134,7 @@ enum Recipes implements Generator {
         Optional<GroupRef> group = gen.content().group(id, gen.target());
         group.filter(found -> !found.vanilla()).ifPresent(found -> gen.diagnostics().add(Diagnostic.warning("CF1305",
                 "'" + id + "' に当たるバニラのアイテムは " + gen.target() + " にありません。ほかの MOD が '" + found.name()
-                        + "' を登録していないと、このレシピは使えません", recipe.location(),
+                        + "' を登録していないと、このレシピは使えません", recipe.at(id),
                 "全ターゲットのバニラにある素材に替えるか、素材を足す MOD が必要なことを利用者に知らせます")));
         return group;
     }
