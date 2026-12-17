@@ -18,8 +18,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.reiga7953.crossforge.api.Handle;
 import net.reiga7953.crossforge.api.Id;
@@ -28,6 +30,8 @@ import net.reiga7953.crossforge.api.Target;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.item.DataType;
+import net.reiga7953.crossforge.api.modern.AttachmentDef;
+import net.reiga7953.crossforge.api.modern.PlayerAttachment;
 import net.reiga7953.crossforge.api.registry.BlockDef;
 import net.reiga7953.crossforge.api.registry.CreativeTab;
 import net.reiga7953.crossforge.api.registry.CrossBlock;
@@ -36,6 +40,7 @@ import net.reiga7953.crossforge.api.registry.ItemDef;
 import net.reiga7953.crossforge.api.world.CrossSound;
 import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
 import net.reiga7953.crossforge.runtime.DeferredHandle;
+import net.reiga7953.crossforge.spi.AttachmentBackend;
 import net.reiga7953.crossforge.spi.CrossForgeBackend;
 import net.reiga7953.crossforge.spi.RegistryBackend;
 import net.reiga7953.crossforge.spi.StackBackend;
@@ -45,10 +50,11 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /** 登録内容をためておき、{@link RegisterEvent} でまとめて登録する。 */
-public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend, StackBackend {
+public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend, StackBackend, AttachmentBackend {
     /** 登録待ちの要素。 */
     private record Pending<D, T>(D def, DeferredHandle<T> handle) {
     }
@@ -65,6 +71,7 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     private final List<TabEntry> tabEntries = new ArrayList<>();
     private final List<DeferredHandle<CrossSound>> sounds = new ArrayList<>();
     private final List<ComponentKey<?>> dataKeys = new ArrayList<>();
+    private final List<NeoForgeAttachment<?>> attachments = new ArrayList<>();
 
     @Override
     public Target target() {
@@ -148,11 +155,26 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
         return network;
     }
 
+    @Override
+    public Optional<AttachmentBackend> attachments() {
+        return Optional.of(this);
+    }
+
+    @Override
+    public <T> PlayerAttachment<T> registerPlayerAttachment(Id id, AttachmentDef<T> def) {
+        AttachmentType.Builder<T> type = AttachmentType.builder(def::defaultValue).serialize(codec(def.type()).fieldOf("value"));
+        NeoForgeAttachment<T> attachment = new NeoForgeAttachment<>(id, (def.isKeptOnDeath() ? type.copyOnDeath() : type).build(), def.defaultValue());
+        attachments.add(attachment);
+        return attachment;
+    }
+
     /** 最初の登録イベントは全 MOD の構築が終わったあとに来るので、ここで登録を締め切る。 */
     void onRegister(RegisterEvent event) {
         CrossForgeRuntime.get().freeze();
         event.register(Registries.DATA_COMPONENT_TYPE, helper ->
                 dataKeys.forEach(key -> helper.register(NativeValues.identifier(key.id()), key.component())));
+        event.register(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, helper ->
+                attachments.forEach(attachment -> helper.register(NativeValues.identifier(attachment.id()), attachment.type())));
         event.register(Registries.SOUND_EVENT, helper -> sounds.forEach(handle -> {
             SoundEvent sound = SoundEvent.createVariableRangeEvent(NativeValues.identifier(handle.id()));
             helper.register(NativeValues.identifier(handle.id()), sound);
