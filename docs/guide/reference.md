@@ -1,0 +1,165 @@
+# リファレンス
+
+API 1.0 で書ける内容の一覧です。Java の型の詳しい説明は、配布物の `docs/api/index.html`（Javadoc）にあります。
+
+## crossforge.toml
+
+| 項目 | 内容 |
+| --- | --- |
+| `mod.id` | MOD ID。小文字で始まる、小文字、数字、アンダースコア。2 文字以上 |
+| `mod.name` | 表示名 |
+| `mod.version` | MOD の版 |
+| `mod.entrypoint` | `ModInitializer` を実装したクラス。パッケージを含めて書く |
+| `mod.license` | MOD のライセンス |
+| `crossforge.api` | 使う API の版。いまは `"1.0"` |
+| `crossforge.modules` | 使う API モジュール。`core`、`item-data`、`events`、`registry` |
+| `targets."forge-1.12.2"` | `forge` と `mcp` は、いまは `14.23.5.2847` と `stable_39` だけが使える |
+| `targets."neoforge-26.2"` | `neoforge` に NeoForge の版を書く |
+
+片方のターゲットだけを書けば、その JAR だけを作ります。
+
+## 共通コードの決まり
+
+- Java 8 の文法と標準ライブラリだけを使います。
+- Minecraft、Forge、NeoForge のクラスは使えません。リフレクションで名前を書いても、ビルドで止まります（CF1101）。
+- `use.stack()`、`use.player()`、`use.world()` で得たものは、そのイベントの中だけで使えます。フィールドに残さず、必要な値だけを取り出してください。
+- `onUse` の処理は、クライアント側とサーバー側の両方で呼ばれます。状態を変えるのは `use.isClientWorld()` が false のときだけにします。
+- API のインターフェースのうち、MOD が実装してよいのは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler` だけです。ほかは、あとの版でメソッドが増えることがあります。
+
+## 登録
+
+`onInitialize` の中で、`ctx.module(Registrar.class)` を使って登録します。名前に使えるのは、小文字、数字、アンダースコアと、区切りの `/` です。
+
+| 登録するもの | 書き方 |
+| --- | --- |
+| アイテム | `r.item("wand", ItemDef.create()...)` |
+| ブロック | `r.block("lamp", BlockDef.create(BlockMaterial.METAL)...)`。置くためのアイテムも同じ名前で登録される |
+| 音声 | `r.sound("wand_chime")` |
+| ItemStack に保存するデータ | `r.dataKey("uses", DataType.INT, 0)` |
+
+### アイテム
+
+| 設定 | 内容 | 指定しない場合 |
+| --- | --- | --- |
+| `maxStackSize(n)` | 重ねられる数。1 から 64 | 64 |
+| `durability(n)` | 耐久。重ねられる数は 1 になる | なし |
+| `creativeTab(tab)` | クリエイティブタブ | `MISC` |
+| `onUse(handler)` | 右クリックしたときの処理 | 何もしない |
+
+### ブロック
+
+状態を持たない立方体だけを作れます。壊すと自分自身を 1 個落とします。
+
+| 設定 | 内容 | 指定しない場合 |
+| --- | --- | --- |
+| `create(material)` | 音、合う道具、素手で採れるかを決める材質。`STONE`、`METAL`、`WOOD`、`DIRT` | 必須 |
+| `strength(硬さ, 爆発耐性)` | 現代版の数値で書く。石は 1.5 と 6.0 | 石と同じ |
+| `creativeTab(tab)` | クリエイティブタブ | `BUILDING_BLOCKS` |
+| `onUse(handler)` | 右クリックされたときの処理 | 何もしない |
+
+26.2 のドロップと採掘道具は、ランタイムが自動で用意します。MOD やデータパックで上書きできます。
+
+### 使用の結果
+
+| 値 | 意味 |
+| --- | --- |
+| `SUCCESS` | 処理した。腕を振る |
+| `CONSUME` | 処理したが、腕は振らない。1.12.2 では `SUCCESS` と同じになり、ビルド時に警告が出る |
+| `PASS` | 処理しなかった。ブロックなら、手に持ったアイテムの使用や設置に進む |
+| `FAIL` | 処理に失敗した。ブロックでは `PASS` と同じ |
+
+### ItemStack のデータ
+
+```java
+DataKey<Integer> uses = r.dataKey("uses", DataType.INT, 0);
+// イベントの中で
+use.stack().set(uses, use.stack().get(uses) + 1);
+```
+
+型は `INT`、`STRING`、`BOOL` です。文字列は UTF-8 で 32767 バイトまで保存できます。
+
+## リソース
+
+`src/common/resources/crossforge/` に置きます。ターゲットごとの形式には、CrossForge が変換します。
+
+| 置き場所 | 内容 |
+| --- | --- |
+| `lang/<言語>.json` | 翻訳。キーは `item.<MOD ID>.<名前>` と `block.<MOD ID>.<名前>`。名前の `/` は `.` にする |
+| `textures/item/*.png`、`textures/block/*.png` | 画像 |
+| `models/item/*.json` | アイテムのモデル |
+| `models/block/*.json` | ブロックのモデル。ブロックのアイテムの見た目も、ここから作る |
+| `recipes/*.json` | クラフトレシピ |
+| `sounds/*.json` | 登録した音声の内容 |
+
+### モデル
+
+```json
+{ "type": "crossforge:handheld", "texture": "mymod:wand" }
+```
+
+| `type` | 見た目 |
+| --- | --- |
+| `crossforge:generated` | 平らなアイテム |
+| `crossforge:handheld` | 手に持つ道具 |
+| `crossforge:cube_all` | 全部の面が同じ画像のブロック（`models/block/` だけ） |
+
+### レシピ
+
+定形のクラフト（`crossforge:shaped`）だけに対応しています。
+
+```json
+{
+  "type": "crossforge:shaped",
+  "pattern": ["III", " S "],
+  "key": { "I": "cf:ingots/iron", "S": "cf:stick" },
+  "result": { "item": "mymod:wand", "count": 1 }
+}
+```
+
+### 音声
+
+バニラの音声を、別の名前で鳴らせます。自作の音声ファイルには未対応です。
+
+```json
+{ "type": "crossforge:alias", "sound": "cf:block.anvil.land" }
+```
+
+## バニラの要素の指定（cf: ID）
+
+バニラのアイテムや音声は、バージョンによって ID が違います。レシピと音声では、26.2 の ID の `minecraft:` を `cf:` に替えて書きます。素材の総称（タグと鉱石辞書）は `cf:ingots/iron` のように書きます。
+
+| 例 | 1.12.2 | 26.2 |
+| --- | --- | --- |
+| `cf:oak_planks` | `minecraft:planks` のメタデータ 0 | `minecraft:oak_planks` |
+| `cf:ingots/iron` | 鉱石辞書の `ingotIron` | タグの `c:ingots/iron` |
+| `cf:block.note_block.bell` | `minecraft:block.note.bell` | `minecraft:block.note_block.bell` |
+
+使えるのは、両方のバージョンにあるものです。一覧は配布物の `docs/content/` にあります。書き間違えると、近い ID を表示します。
+
+この MOD のアイテムは `mymod:wand` のように指定します。
+
+## ターゲットごとの差
+
+- 差がある機能の一覧は [Capability Matrix](capability-matrix.md) にあります。
+- クリエイティブタブは、近い実タブに並びます。タブの名前はバージョンによって違います。
+- 染料の総称（`cf:dyes/black` など）は中身が違います。1.12.2 ではイカスミや骨粉も染料ですが、26.2 では含まれません。
+
+## コマンド
+
+どのコマンドも MOD のフォルダで実行します。別の場所から実行するときは、`--project <MOD のフォルダ>` を付けます。
+
+| コマンド | すること |
+| --- | --- |
+| `crossforge build` | 検査し、両方の JAR を `build/crossforge/` に作る。`report.json` に、使った機能と警告も書く |
+| `crossforge sync` | `crossforge.toml` とリソースから、`.crossforge/` を作り直す |
+| `crossforge ide` | IntelliJ IDEA 用のファイルを作る |
+
+## 配布するとき
+
+MOD の JAR は CrossForge を含みません。配布ページで、同じターゲットの CrossForge のランタイムを前提MOD に指定してください。入っていなければ、ゲームの起動時にローダーが不足を知らせます。
+
+## API 1.0 でできないこと
+
+向きなどの状態を持つブロック、ブロックエンティティ、インベントリ、GUI、エンティティ、独自の描画、ワールド生成、通信、設定ファイル、右クリック以外のイベント、不定形レシピとかまどのレシピ、自作の音声ファイル、ターゲットごとの固有コードです。
+
+作りたいものがここに当たる場合は、[trial.md](trial.md) の方法で教えてください。次の版で何を優先するかの材料になります。
