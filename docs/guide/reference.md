@@ -6,7 +6,7 @@ API 1.0 で書ける内容の一覧です。Java の型の詳しい説明は、�
 
 | 項目 | 内容 |
 | --- | --- |
-| `mod.id` | MOD ID。小文字で始まる、小文字、数字、アンダースコア。2 文字以上 |
+| `mod.id` | MOD ID。小文字で始まる、小文字、数字、アンダースコア。2 文字以上。`cf`、`crossforge`、`minecraft`、`mcp`、`fml`、`forge`、`neoforge` は使えない |
 | `mod.name` | 表示名 |
 | `mod.version` | MOD の版 |
 | `mod.entrypoint` | `ModInitializer` を実装したクラス。パッケージを含めて書く |
