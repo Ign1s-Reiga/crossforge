@@ -25,7 +25,7 @@ class CapabilityDbTest {
         assertEquals(1, consume.notes().size());
     }
 
-    /** 使えない機能を載せないので、列の書き忘れも unsupported として見つかる。 */
+    /** 使えないターゲットがあってよいのは modern.* だけ。列の書き忘れも unsupported になるので、ここで見つかる。 */
     @Test
     void everyRowIsUsableOnEveryTarget() {
         assertEquals(Set.of(Target.FORGE_1_12_2.id(), Target.NEOFORGE_26_2.id()), db.targets());
@@ -33,7 +33,7 @@ class CapabilityDbTest {
             assertFalse(db.description(capability).isEmpty(), capability);
             for (String target : db.targets()) {
                 CapabilityDb.Entry entry = db.find(capability, target);
-                assertTrue(entry.status().isUsable(), capability + " / " + target);
+                assertTrue(entry.status().isUsable() || capability.startsWith("modern."), capability + " / " + target);
                 // CF1202 と公開用の文書は、差の内容を表示する
                 assertEquals(entry.status() == CapabilityStatus.LIMITED, !entry.notes().isEmpty(), capability + " / " + target);
             }

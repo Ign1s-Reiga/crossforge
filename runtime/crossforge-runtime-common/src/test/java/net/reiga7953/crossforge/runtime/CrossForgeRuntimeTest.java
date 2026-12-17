@@ -11,6 +11,7 @@ import net.reiga7953.crossforge.api.event.ItemUseHandler;
 import net.reiga7953.crossforge.api.event.UseResult;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.item.DataType;
+import net.reiga7953.crossforge.api.modern.Attachments;
 import net.reiga7953.crossforge.api.registry.BlockDef;
 import net.reiga7953.crossforge.api.registry.BlockMaterial;
 import net.reiga7953.crossforge.api.registry.CrossBlock;
@@ -114,6 +115,14 @@ class CrossForgeRuntimeTest {
             SimpleDataKey.check(text, new String(longest));
             longest[0] = 'あ';
             assertThrows(IllegalArgumentException.class, () -> SimpleDataKey.check(text, new String(longest)));
+        });
+    }
+
+    @Test
+    void modulesOfOtherTargetsAreRefused() {
+        runtime.initialize("examplemod", "1.1", ctx -> {
+            assertFalse(ctx.capabilities().isUsable("modern.data-attachment"));
+            assertEquals("CF2004", assertThrows(CrossForgeException.class, () -> ctx.module(Attachments.class)).code());
         });
     }
 

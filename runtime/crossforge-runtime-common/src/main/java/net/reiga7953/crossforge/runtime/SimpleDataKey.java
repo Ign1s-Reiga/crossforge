@@ -24,9 +24,13 @@ public class SimpleDataKey<T> implements DataKey<T> {
 
     /** 両ターゲットで安全に保存と同期ができる値かを調べる。 */
     public static void check(DataKey<?> key, Object value) {
+        check(key.id(), value);
+    }
+
+    static void check(Id id, Object value) {
         Objects.requireNonNull(value, "value");
         if (value instanceof String && ((String) value).getBytes(StandardCharsets.UTF_8).length > MAX_STRING_BYTES) {
-            throw new IllegalArgumentException(key.id() + " に保存できる文字列は、UTF-8 で " + MAX_STRING_BYTES + " バイトまでです");
+            throw new IllegalArgumentException(id + " に保存できる文字列は、UTF-8 で " + MAX_STRING_BYTES + " バイトまでです");
         }
     }
 

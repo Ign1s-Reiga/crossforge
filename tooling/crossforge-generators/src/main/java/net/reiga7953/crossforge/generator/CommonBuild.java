@@ -16,7 +16,7 @@ final class CommonBuild {
     static final String CLASSES = "build/classes/java/main";
     /** API モジュールと、使えるようになった API の版。 */
     private static final Map<String, String> MODULES = Map.of("core", "1.0", "item-data", "1.0", "events", "1.0", "registry", "1.0", "content", "1.0",
-            "networking", "1.1");
+            "networking", "1.1", "modern", "1.1");
 
     private CommonBuild() {
     }

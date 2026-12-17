@@ -10,6 +10,9 @@ import net.reiga7953.crossforge.api.event.UseResult;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.item.DataType;
+import net.reiga7953.crossforge.api.modern.AttachmentDef;
+import net.reiga7953.crossforge.api.modern.Attachments;
+import net.reiga7953.crossforge.api.modern.PlayerAttachment;
 import net.reiga7953.crossforge.api.network.MessageCodec;
 import net.reiga7953.crossforge.api.network.MessageHandler;
 import net.reiga7953.crossforge.api.network.MessageToClient;
@@ -103,7 +106,14 @@ public final class CrossForgeRuntime {
                         "API " + apiVersion + " を実装した CrossForge のランタイムに入れ替えます");
             }
             ModRegistrar registrar = new ModRegistrar(modId);
-            mod.onInitialize(new RuntimeModContext(this, modId, registrar, registrar));
+            // 機能モジュールを足すときは、入口をここに加える
+            Map<Class<?>, Object> modules = new HashMap<>();
+            modules.put(Registrar.class, registrar);
+            modules.put(Networking.class, registrar);
+            if (backend.attachments().isPresent()) {
+                modules.put(Attachments.class, registrar);
+            }
+            mod.onInitialize(new RuntimeModContext(this, modId, modules));
         } catch (CrossForgeException e) {
             throw backend.startupFailure(e);
         }
@@ -156,7 +166,7 @@ public final class CrossForgeRuntime {
     }
 
     /** 1 つの MOD から見た登録の入口。名前空間は MOD ID に固定する。 */
-    private final class ModRegistrar implements Registrar, Networking {
+    private final class ModRegistrar implements Registrar, Networking, Attachments {
         private final String modId;
 
         ModRegistrar(String modId) {
@@ -215,6 +225,16 @@ public final class CrossForgeRuntime {
             Objects.requireNonNull(handler, "handler");
             synchronized (CrossForgeRuntime.this) {
                 return messages.toClient(claim("message", path), codec, handler);
+            }
+        }
+
+        @Override
+        public <T> PlayerAttachment<T> player(String path, AttachmentDef<T> def) {
+            Objects.requireNonNull(def, "def");
+            synchronized (CrossForgeRuntime.this) {
+                Id id = claim("attachment", path);
+                SimpleDataKey.check(id, def.defaultValue());
+                return new CheckedAttachment<>(backend.attachments().get().registerPlayerAttachment(id, def));
             }
         }
 

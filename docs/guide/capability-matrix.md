@@ -29,6 +29,7 @@ CrossForge の機能が、各ターゲットでどう実現されているかの
 | `itemdata.default-on-item` | 保存していない値の既定値 | 1.0 | emulated | native |
 | `itemdata.int` | ItemStack への整数の保存 | 1.0 | adapted | adapted |
 | `itemdata.string` | ItemStack への文字列の保存 | 1.0 | adapted | adapted |
+| `modern.data-attachment` | プレイヤーに保存するデータ（Data Attachment） | 1.1 | unsupported | native |
 | `networking.message` | サーバーとクライアントの間のメッセージ | 1.1 | native | native |
 | `registry.block.simple` | 状態を持たない立方体のブロックの登録 | 1.0 | native | native |
 | `registry.item` | アイテムの登録 | 1.0 | native | native |
