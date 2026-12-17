@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":crossforge-generators"))
     implementation(project(":crossforge-verifier"))
+    implementation(project(":crossforge-xref"))
     implementation(libs.gson)
 }
 

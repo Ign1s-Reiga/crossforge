@@ -39,6 +39,7 @@ module("tooling", "crossforge-generators")
 module("tooling", "crossforge-verifier")
 module("tooling", "crossforge-capability-db")
 module("tooling", "crossforge-content-db")
+module("tooling", "crossforge-xref")
 
 // 適合性テスト。テストMOD（examples/example-mod）は CLI でビルドするので、ここには含めない
 module("testkit", "crossforge-tck")

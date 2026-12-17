@@ -2,6 +2,7 @@ package net.reiga7953.crossforge.cli;
 
 import net.reiga7953.crossforge.project.Diagnostic;
 import net.reiga7953.crossforge.project.DiagnosticException;
+import net.reiga7953.crossforge.xref.Xref;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -16,7 +17,8 @@ public final class Main {
               build   共通コードをコンパイルし、ターゲットごとの JAR を生成する
               sync    crossforge.toml と中立リソースから .crossforge/ を生成し直す
               ide     IntelliJ IDEA 用の集約ビルドと実行構成を生成する
-              xref    バージョン間のコード要素の対応候補を検索する（未実装）""";
+              xref    1.12.2 のクラスやメソッドが 26.2 ではどれかの候補を表示する。例: crossforge xref ItemStack#damageItem
+                      初めて使うときは、crossforge xref --download で対応表のデータを取得する""";
 
     private Main() {
     }
@@ -31,6 +33,9 @@ public final class Main {
             String version = Main.class.getPackage().getImplementationVersion();
             System.out.println("crossforge " + (version == null ? "(開発版)" : version) + "\n\n" + USAGE);
             return 0;
+        }
+        if (args[0].equals("xref")) {
+            return xref(args);
         }
         Path root = Path.of("");
         if (args.length == 3 && args[1].equals("--project")) {
@@ -54,6 +59,27 @@ public final class Main {
             return 0;
         } catch (DiagnosticException e) {
             print(root, e.diagnostics());
+            return 1;
+        }
+    }
+
+    /** プロジェクトとは関係なく使える、ランタイムや固有コードを書く人のための検索。 */
+    private static int xref(String[] args) throws IOException, InterruptedException {
+        if (args.length != 2) {
+            System.err.println(USAGE);
+            return 2;
+        }
+        try {
+            Path folder = Xref.defaultFolder();
+            if (args[1].equals("--download")) {
+                Xref.download(folder);
+                System.out.println("取得しました: " + folder);
+            } else {
+                System.out.print(Xref.load(folder).describe(args[1]));
+            }
+            return 0;
+        } catch (DiagnosticException e) {
+            print(Path.of(""), e.diagnostics());
             return 1;
         }
     }
