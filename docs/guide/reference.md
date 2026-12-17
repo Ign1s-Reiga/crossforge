@@ -80,7 +80,7 @@ use.stack().set(uses, use.stack().get(uses) + 1);
 
 ## リソース
 
-`src/common/resources/crossforge/` に置きます。ターゲットごとの形式には、CrossForge が変換します。JSON は UTF-8 で保存します。`.` で始まるファイル（`.DS_Store` など）と、`Thumbs.db`、`desktop.ini` は読み飛ばします。
+`src/common/resources/crossforge/` に置きます。ターゲットごとの形式には、CrossForge が変換します。JSON は UTF-8 で保存します。`.` で始まるファイルとフォルダ（`.DS_Store` など）と、`Thumbs.db`、`desktop.ini` は読み飛ばします。
 
 | 置き場所 | 内容 |
 | --- | --- |
