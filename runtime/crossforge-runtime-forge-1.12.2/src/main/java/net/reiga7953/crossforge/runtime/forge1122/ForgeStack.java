@@ -105,9 +105,12 @@ final class ForgeStack implements CrossItemStack {
         if (player.world.isRemote || stack.isEmpty()) {
             return false;
         }
+        int before = stack.getItemDamage();
         stack.damageItem(amount, player);
-        // 1.12.2 は残りが 0 でもまだ壊れず、次の使用で壊れる。API の約束と現代版に合わせ、0 になった時点で壊す
-        if (!stack.isEmpty() && stack.isItemStackDamageable() && stack.getItemDamage() >= stack.getMaxDamage()) {
+        // 1.12.2 は残りが 0 でもまだ壊れず、次の使用で壊れる。API の約束と現代版に合わせ、0 になった時点で壊す。
+        // 耐久が減らなかったとき（クリエイティブ、耐久力のエンチャント）は、元から残りが 0 でも壊さない
+        int after = stack.getItemDamage();
+        if (!stack.isEmpty() && stack.isItemStackDamageable() && after > before && after >= stack.getMaxDamage()) {
             player.renderBrokenItemStack(stack);
             stack.shrink(1);
         }

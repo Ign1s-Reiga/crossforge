@@ -22,6 +22,9 @@ public interface TckHost {
     /** CrossForge を通さずに登録された、{@link TckMod#MOD_ID}:odd-name.v2 という ID のアイテムを持つ。 */
     void holdForeign();
 
+    /** 新品を 1 個持ち、耐久の残りを 0 にする。API では作れないが、他の MOD やコマンドで作られる状態。 */
+    void holdWorn(Id item);
+
     void holdNothing();
 
     /** 手に持っているスタック。 */

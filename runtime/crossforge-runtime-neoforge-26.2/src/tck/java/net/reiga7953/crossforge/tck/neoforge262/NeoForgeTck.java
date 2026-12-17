@@ -118,6 +118,13 @@ public final class NeoForgeTck {
         }
 
         @Override
+        public void holdWorn(Id item) {
+            ItemStack stack = new ItemStack(item(item.toString()));
+            stack.setDamageValue(stack.getMaxDamage());
+            hold(stack);
+        }
+
+        @Override
         public void holdNothing() {
             hold(ItemStack.EMPTY);
         }
