@@ -62,7 +62,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 
 ## 未決定のもの
 
-レシピ素材、音声の中立形式（いまは `crossforge:alias` だけ）、クリエイティブタブの対応表、グループID `dev.crossforge`、ライセンスはどれも仮のもの。確定したものとして扱わず、決めるときはユーザーに確認する。一覧は [docs/README.md](docs/README.md)。
+レシピ素材、音声の中立形式（いまは `crossforge:alias` だけ）、クリエイティブタブの対応表、グループID `net.reiga7953`、ライセンスはどれも仮のもの。確定したものとして扱わず、決めるときはユーザーに確認する。一覧は [docs/README.md](docs/README.md)。
 
 ## ドキュメント
 

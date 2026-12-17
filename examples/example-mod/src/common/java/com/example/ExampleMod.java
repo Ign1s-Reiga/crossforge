@@ -1,20 +1,20 @@
 package com.example;
 
-import dev.crossforge.api.Handle;
-import dev.crossforge.api.ModContext;
-import dev.crossforge.api.ModInitializer;
-import dev.crossforge.api.event.ItemUseContext;
-import dev.crossforge.api.event.UseResult;
-import dev.crossforge.api.item.DataKey;
-import dev.crossforge.api.item.DataType;
-import dev.crossforge.api.registry.BlockDef;
-import dev.crossforge.api.registry.BlockMaterial;
-import dev.crossforge.api.registry.CreativeTab;
-import dev.crossforge.api.registry.CrossItem;
-import dev.crossforge.api.registry.ItemDef;
-import dev.crossforge.api.registry.Registrar;
-import dev.crossforge.api.world.CrossSound;
-import dev.crossforge.api.world.SoundCategory;
+import net.reiga7953.crossforge.api.Handle;
+import net.reiga7953.crossforge.api.ModContext;
+import net.reiga7953.crossforge.api.ModInitializer;
+import net.reiga7953.crossforge.api.event.ItemUseContext;
+import net.reiga7953.crossforge.api.event.UseResult;
+import net.reiga7953.crossforge.api.item.DataKey;
+import net.reiga7953.crossforge.api.item.DataType;
+import net.reiga7953.crossforge.api.registry.BlockDef;
+import net.reiga7953.crossforge.api.registry.BlockMaterial;
+import net.reiga7953.crossforge.api.registry.CreativeTab;
+import net.reiga7953.crossforge.api.registry.CrossItem;
+import net.reiga7953.crossforge.api.registry.ItemDef;
+import net.reiga7953.crossforge.api.registry.Registrar;
+import net.reiga7953.crossforge.api.world.CrossSound;
+import net.reiga7953.crossforge.api.world.SoundCategory;
 
 /**
  * テストMOD。ハンマーは右クリックで音を鳴らし、耐久を減らし、使用回数を ItemStack に保存する。

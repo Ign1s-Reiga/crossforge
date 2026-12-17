@@ -32,7 +32,7 @@
 ## コア型
 
 ```java
-package dev.crossforge.api;
+package net.reiga7953.crossforge.api;
 
 public interface ModInitializer {
     /** レジストリ確定前に1回だけ呼ばれる。登録と購読はここで行う。 */

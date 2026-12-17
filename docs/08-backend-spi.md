@@ -12,7 +12,7 @@
 SPI は「API の各 interface の実体を作る工場」と「プラットフォームのイベントを API のイベントへ変換する橋」の2種類の契約からなる。
 
 ```java
-package dev.crossforge.spi;
+package net.reiga7953.crossforge.spi;
 
 public interface CrossForgeBackend {
     int SPI_LEVEL = 1;

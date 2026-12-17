@@ -9,7 +9,7 @@ dependencies {
 }
 
 application {
-    mainClass = "dev.crossforge.cli.Main"
+    mainClass = "net.reiga7953.crossforge.cli.Main"
     applicationName = "crossforge"
 }
 

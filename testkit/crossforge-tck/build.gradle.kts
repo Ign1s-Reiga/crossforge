@@ -9,7 +9,7 @@ dependencies {
 val exportContent = tasks.register<JavaExec>("exportContent") {
     val output = layout.buildDirectory.dir("generated/content")
     classpath = contentExporter
-    mainClass = "dev.crossforge.content.ContentDb"
+    mainClass = "net.reiga7953.crossforge.content.ContentDb"
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = libs.versions.java.tooling.map(JavaLanguageVersion::of)
     }

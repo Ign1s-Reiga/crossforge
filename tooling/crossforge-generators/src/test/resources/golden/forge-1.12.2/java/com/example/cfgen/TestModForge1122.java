@@ -1,7 +1,7 @@
 // crossforge が生成したファイル。手で編集しない
 package com.example.cfgen;
 
-import dev.crossforge.runtime.CrossForgeRuntime;
+import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 

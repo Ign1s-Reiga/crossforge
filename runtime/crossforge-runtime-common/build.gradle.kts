@@ -9,7 +9,7 @@ dependencies {
 val exportCapabilities = tasks.register<JavaExec>("exportCapabilities") {
     val output = layout.buildDirectory.dir("generated/capabilities")
     classpath = capabilityExporter
-    mainClass = "dev.crossforge.capability.CapabilityDb"
+    mainClass = "net.reiga7953.crossforge.capability.CapabilityDb"
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = libs.versions.java.tooling.map(JavaLanguageVersion::of)
     }

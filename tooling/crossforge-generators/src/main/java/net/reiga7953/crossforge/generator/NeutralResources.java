@@ -1,0 +1,119 @@
+package net.reiga7953.crossforge.generator;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import net.reiga7953.crossforge.project.Diagnostic;
+import net.reiga7953.crossforge.project.DiagnosticException;
+import net.reiga7953.crossforge.project.ModProject;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/** src/common/resources/crossforge/ にある中立形式のコンテンツ定義。 */
+public final class NeutralResources {
+    /** 中立リソースの種類。 */
+    public enum Kind {
+        LANG("lang/", ".json", "content.lang"),
+        ITEM_MODEL("models/item/", ".json", "content.model.item"),
+        BLOCK_MODEL("models/block/", ".json", "content.model.block"),
+        RECIPE("recipes/", ".json", "content.recipe.crafting"),
+        SOUND("sounds/", ".json", "registry.sound"),
+        TEXTURE("textures/", ".png", null);
+
+        private final String folder;
+        private final String extension;
+        private final String capability;
+
+        Kind(String folder, String extension, String capability) {
+            this.folder = folder;
+            this.extension = extension;
+            this.capability = capability;
+        }
+
+        /** この種類を使うときに必要な Capability。無ければ null。 */
+        public String capability() {
+            return capability;
+        }
+    }
+
+    /** @param name 種類のフォルダから見た、拡張子を除いたパス */
+    public record Resource(String name, Path file, String location) {
+        JsonObject json() throws IOException {
+            try {
+                return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            } catch (JsonParseException e) {
+                Matcher line = LINE.matcher(String.valueOf(e.getMessage()));
+                throw new DiagnosticException(Diagnostic.error("CF1303", "JSON として読み込めません", location + (line.find() ? ":" + line.group(1) : ""),
+                        "この行か直前の行の、引用符、カンマ、括弧の対応を確かめます"));
+            } catch (IllegalStateException e) {
+                throw new DiagnosticException(Diagnostic.error("CF1303", "最上位が JSON のオブジェクトではありません", location, "全体を { } で囲みます"));
+            }
+        }
+
+        /** 項目名か値として text が書かれている場所。 */
+        String at(String text) {
+            return Diagnostic.locate(file, location, "\"" + text + "\"");
+        }
+    }
+
+    /** Gson の例外の文章から行番号を取り出す。 */
+    private static final Pattern LINE = Pattern.compile("at line (\\d+)");
+    // Id のパスと同じ形。1.12.2 と現代版の両方で有効なものに限る
+    private static final Pattern NAME = Pattern.compile("[a-z0-9_]+(/[a-z0-9_]+)*");
+
+    private final Map<Kind, Map<String, Resource>> resources = new EnumMap<>(Kind.class);
+
+    public NeutralResources(ModProject project) throws IOException {
+        for (Kind kind : Kind.values()) {
+            resources.put(kind, new TreeMap<>());
+        }
+        Path root = project.neutralResources();
+        if (!Files.isDirectory(root)) {
+            return;
+        }
+        List<Diagnostic> errors = new ArrayList<>();
+        try (Stream<Path> walk = Files.walk(root)) {
+            for (Path file : walk.filter(Files::isRegularFile).sorted().toList()) {
+                String path = root.relativize(file).toString().replace('\\', '/');
+                String location = project.root().relativize(file).toString().replace('\\', '/');
+                Kind kind = Stream.of(Kind.values())
+                        .filter(k -> path.startsWith(k.folder) && path.endsWith(k.extension))
+                        .findFirst().orElse(null);
+                if (kind == null) {
+                    errors.add(Diagnostic.error("CF1302", "この種類の中立リソースには対応していません", location,
+                            "置ける場所: " + Stream.of(Kind.values()).map(k -> k.folder + "*" + k.extension).collect(Collectors.joining(", "))));
+                    continue;
+                }
+                String name = path.substring(kind.folder.length(), path.length() - kind.extension.length());
+                if (NAME.matcher(name).matches()) {
+                    resources.get(kind).put(name, new Resource(name, file, location));
+                } else {
+                    errors.add(Diagnostic.error("CF1302", "ファイル名に使えるのは小文字、数字、アンダースコアだけです", location,
+                            "ファイル名はそのまま登録名になります。例: copper_hammer" + kind.extension));
+                }
+            }
+        }
+        if (!errors.isEmpty()) {
+            throw new DiagnosticException(errors);
+        }
+    }
+
+    public List<Resource> all(Kind kind) {
+        return List.copyOf(resources.get(kind).values());
+    }
+
+    boolean has(Kind kind, String name) {
+        return resources.get(kind).containsKey(name);
+    }
+}

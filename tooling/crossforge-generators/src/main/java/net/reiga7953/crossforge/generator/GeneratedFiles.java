@@ -1,0 +1,75 @@
+package net.reiga7953.crossforge.generator;
+
+import net.reiga7953.crossforge.project.Diagnostic;
+import net.reiga7953.crossforge.project.DiagnosticException;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/** 生成先フォルダ。フォルダの外への書き込みを拒否し、内容が変わらないファイルには触れない。 */
+final class GeneratedFiles {
+    private final Path project;
+    private final Path root;
+    private final Set<Path> written = new HashSet<>();
+
+    /** @param root 生成先。project と同じか、その中にある */
+    GeneratedFiles(Path project, Path root) {
+        this.project = project.toAbsolutePath().normalize();
+        this.root = root.toAbsolutePath().normalize();
+    }
+
+    void write(String path, String text) throws IOException {
+        write(path, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    void write(String path, byte[] content) throws IOException {
+        Path file = root.resolve(path).normalize();
+        if (!file.startsWith(root) || file.equals(root)) {
+            throw new IllegalArgumentException("生成先の外に書き込もうとしました: " + path);
+        }
+        rejectLinks(file);
+        written.add(file);
+        if (!Files.exists(file) || !Arrays.equals(Files.readAllBytes(file), content)) {
+            Files.createDirectories(file.getParent());
+            Files.write(file, content);
+        }
+    }
+
+    /** 受け取った MOD のフォルダにリンクが仕込まれていても、その先のファイルには触れない。 */
+    private void rejectLinks(Path file) throws IOException {
+        Path existing = file;
+        while (!Files.exists(existing, LinkOption.NOFOLLOW_LINKS)) {
+            existing = existing.getParent();
+        }
+        // isSymbolicLink は Windows のジャンクションを見分けられないため、実際のパスで比べる
+        if (!existing.toRealPath().equals(project.toRealPath().resolve(project.relativize(existing)).normalize())) {
+            throw new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、処理を止めました", existing.toString(),
+                    "リンクの先を書き換えないための確認です。リンクを削除してから、もう一度実行します"));
+        }
+    }
+
+    /** 前回の生成で作られ、今回は作られなかったファイルを消す。対象は generated/ の中だけ。 */
+    void deleteStale() throws IOException {
+        Path generated = root.resolve("generated");
+        if (!Files.isDirectory(generated)) {
+            return;
+        }
+        List<Path> stale;
+        try (Stream<Path> walk = Files.walk(generated)) {
+            stale = walk.filter(Files::isRegularFile).filter(file -> !written.contains(file)).toList();
+        }
+        for (Path file : stale) {
+            // Files.walk は Windows のジャンクションの先まで辿るため、消す直前にも調べる
+            rejectLinks(file);
+            Files.delete(file);
+        }
+    }
+}

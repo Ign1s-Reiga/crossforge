@@ -85,8 +85,8 @@ sourceSets.main {
 
 dependencies {
     implementation(files("../../common/common.jar"))          // 共通コード。remap しない
-    compileOnly("dev.crossforge:crossforge-api:1.0.0")
-    runtimeOnly("dev.crossforge:crossforge-runtime-forge-1.12.2:1.0.0")
+    compileOnly("net.reiga7953:crossforge-api:1.0.0")
+    runtimeOnly("net.reiga7953:crossforge-runtime-forge-1.12.2:1.0.0")
 }
 ```
 
@@ -116,8 +116,8 @@ sourceSets.main {
 
 dependencies {
     implementation files('../../common/common.jar')
-    compileOnly 'dev.crossforge:crossforge-api:1.0.0'
-    runtimeOnly 'dev.crossforge:crossforge-runtime-neoforge-26.2:1.0.0'
+    compileOnly 'net.reiga7953:crossforge-api:1.0.0'
+    runtimeOnly 'net.reiga7953:crossforge-runtime-neoforge-26.2:1.0.0'
 }
 ```
 

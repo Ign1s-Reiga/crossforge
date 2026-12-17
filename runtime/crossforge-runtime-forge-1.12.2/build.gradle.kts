@@ -20,7 +20,7 @@ minecraft {
 }
 
 tasks.injectTags {
-    outputClassName = "dev.crossforge.runtime.forge1122.Tags"
+    outputClassName = "net.reiga7953.crossforge.runtime.forge1122.Tags"
 }
 
 // 実行時は SRG 名なので、配布用の JAR と同じ設定で適合性テストの JAR も変換する

@@ -39,9 +39,9 @@ CrossForge 本体は、ターゲットごとに `mods` へ入れる JAR 1つと�
 
 ```text
 crossforge-runtime-forge-1.12.2-1.0.0.jar      MOD ID: crossforge
-├─ dev/crossforge/api/...        API 全モジュール(core, registry, events, item-data, content ...)
-├─ dev/crossforge/spi/...        SPI
-├─ dev/crossforge/runtime/...    runtime-common と forge-1.12.2 backend
+├─ net/reiga7953/crossforge/api/...        API 全モジュール(core, registry, events, item-data, content ...)
+├─ net/reiga7953/crossforge/spi/...        SPI
+├─ net/reiga7953/crossforge/runtime/...    runtime-common と forge-1.12.2 backend
 ├─ capability-db / content-db    このターゲット分のデータ
 └─ mcmod.info
 ```

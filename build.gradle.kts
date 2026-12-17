@@ -5,7 +5,7 @@ plugins {
 val catalog = libs
 
 allprojects {
-    group = "dev.crossforge"
+    group = "net.reiga7953"
     version = providers.gradleProperty("crossforgeVersion").get()
 }
 

@@ -4,7 +4,7 @@
 >
 > - 「1.12.2 のビルド再現性」は解決した。RetroFuturaGradle 2.0.6、Forge 14.23.5.2847、MCP stable_39 の組で動く。
 > - 「複合ビルドの IDE インポート」は、Gradle の複合ビルドとしての同居まで確認した。
-> - [README.md](README.md) にも未決定事項の一覧がある。Maven のグループID（仮に `dev.crossforge`）はそちらにだけ載っている。
+> - [README.md](README.md) にも未決定事項の一覧がある。Maven のグループID（仮に `net.reiga7953`）はそちらにだけ載っている。
 
 - [ ] **MVP のレシピ素材。** バニラの銅は 1.12.2 に無い。鉄インゴットと棒を使うか、テストMODが銅インゴットを自前登録するかを決める。
 - [ ] **1.12.2 のビルド再現性。** RetroFuturaGradle の固定版、Forge のビルド番号、MCP の版の動作する組を Phase 0 で確定する。

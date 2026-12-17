@@ -7,7 +7,7 @@ apply(plugin = "java-library")
 
 val target = extra["target"] as String
 
-group = "dev.crossforge"
+group = "net.reiga7953"
 version = Properties().apply { file("../../gradle.properties").inputStream().use(::load) }.getProperty("crossforgeVersion")
 
 val sourceSets = the<SourceSetContainer>()
@@ -26,9 +26,9 @@ val bundled = bundledConfiguration("bundled")
 val tckBundled = bundledConfiguration("tckBundled").apply { isTransitive = false }
 
 dependencies {
-    "compileOnly"("dev.crossforge:crossforge-runtime-common")
-    bundled("dev.crossforge:crossforge-runtime-common")
-    tckBundled("dev.crossforge:crossforge-tck")
+    "compileOnly"("net.reiga7953:crossforge-runtime-common")
+    bundled("net.reiga7953:crossforge-runtime-common")
+    tckBundled("net.reiga7953:crossforge-tck")
 }
 
 tck.compileClasspath += main.output + main.compileClasspath + tckBundled
