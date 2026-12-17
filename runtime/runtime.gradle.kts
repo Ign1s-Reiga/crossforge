@@ -1,6 +1,8 @@
 // ターゲット別ランタイムに共通する設定。各ビルドは extra["target"] を決めてから apply する。
-// 新しいターゲットは、Minecraft を用意するプラグインの設定と、サーバーを起動する runTckFirstRun / runTckAfterRestart だけを自分で書く。
+// 新しいターゲットは、Minecraft を用意するプラグインの設定と、ゲームを起動する runTck... のタスク（runTckFirstRun、runTckAfterRestart、
+// runTckNetworkServer、runTckNetworkClient）だけを自分で書く。
 
+import java.time.Duration
 import java.util.Properties
 
 apply(plugin = "java-library")
@@ -104,20 +106,66 @@ tasks.register("tck") {
     group = "verification"
     description = "適合性テストを実行する。-Peula=true が必要"
     dependsOn("runTckAfterRestart")
-    val expected = file("../../testkit/crossforge-tck/expected")
-    val results = tckServer.map { it.dir("tck-results") }
-    doLast {
-        for (name in listOf("first-run.json", "after-restart.json")) {
-            val actual = results.get().file(name).asFile
-            if (!actual.exists()) {
-                throw GradleException("$name が出力されていません。サーバーのログを確認してください: ${tckServer.get()}/logs")
-            }
-            if (actual.readText() != expected.resolve(name).readText()) {
-                throw GradleException("$name が期待値と一致しません。\n--- 観測結果\n${actual.readText()}--- 期待値\n${expected.resolve(name).readText()}")
-            }
+    doLast { compareTckResults("first-run.json", "after-restart.json") }
+}
+
+/** 観測結果を、全ターゲット共通の期待値と 1 文字ずつ比べる。 */
+fun compareTckResults(vararg names: String) {
+    for (name in names) {
+        val actual = tckServer.get().file("tck-results/$name").asFile
+        val expected = file("../../testkit/crossforge-tck/expected/$name")
+        if (!actual.exists()) {
+            throw GradleException("$name が出力されていません。サーバーのログを確認してください: ${tckServer.get()}/logs")
         }
-        println("適合性テストに合格しました: $target")
+        if (actual.readText() != expected.readText()) {
+            throw GradleException("$name が期待値と一致しません。\n--- 観測結果\n${actual.readText()}--- 期待値\n${expected.readText()}")
+        }
     }
+    println("適合性テストに合格しました: $target")
+}
+
+// ---- 通信の適合性テスト。サーバーが動いている間に、別の Gradle で起動したクライアントを接続させる。画面が要る
+
+val tckClient = layout.buildDirectory.dir("tck/client")
+
+tasks.register<Sync>("prepareTckClient") {
+    description = "通信の適合性テスト用のクライアントのフォルダを作り直す"
+    into(tckClient)
+    into("mods") { from(exampleMod) }
+    outputs.upToDateWhen { false }
+    doLast {
+        // 音を鳴らさず、初回の案内や、窓が裏に回ったときの一時停止で止まらないようにする
+        tckClient.get().asFile.resolve("options.txt").writeText(listOf("soundCategory_master:0.0", "pauseOnLostFocus:false",
+            "onboardAccessibility:false", "skipMultiplayerWarning:true", "tutorialStep:none", "fullscreen:false").joinToString("\n", postfix = "\n"))
+    }
+}
+
+tasks.register("tckNetwork") {
+    group = "verification"
+    description = "実際のクライアントを接続して、通信の適合性テストを実行する。-Peula=true が必要。ウィンドウが開く"
+    dependsOn("runTckNetworkServer")
+    doLast { compareTckResults("network.json") }
+}
+
+tasks.matching { it.name == "runTckNetworkServer" }.configureEach {
+    this as JavaExec
+    dependsOn(prepareTck)
+    outputs.upToDateWhen { false }
+    timeout = Duration.ofMinutes(3)
+    systemProperty("crossforge.tck.network", true)
+    val command = listOf(File(System.getProperty("java.home"), "bin/java").path, "-cp", file("../../gradle/wrapper/gradle-wrapper.jar").path,
+        "org.gradle.wrapper.GradleWrapperMain", "-p", projectDir.path, "runTckNetworkClient", "--console=plain")
+    val log = layout.buildDirectory.file("tck/client.log")
+    doFirst {
+        ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.get().asFile).start()
+        println("クライアントを起動します。ログ: ${log.get()}")
+    }
+}
+tasks.matching { it.name == "runTckNetworkClient" }.configureEach {
+    this as JavaExec
+    dependsOn("prepareTckClient")
+    // サーバーが先に失敗しても、クライアントを残さない
+    timeout = Duration.ofMinutes(3)
 }
 
 // それぞれのビルドで定義するサーバーの起動タスクに、順序を付ける

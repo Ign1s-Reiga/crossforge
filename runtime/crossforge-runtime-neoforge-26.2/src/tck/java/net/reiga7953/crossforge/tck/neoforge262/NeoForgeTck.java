@@ -26,6 +26,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -35,6 +36,7 @@ import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
 import net.reiga7953.crossforge.tck.TckHost;
 import net.reiga7953.crossforge.tck.TckMod;
+import net.reiga7953.crossforge.tck.TckNetwork;
 import net.reiga7953.crossforge.tck.TckScenario;
 
 import java.io.IOException;
@@ -55,7 +57,7 @@ public final class NeoForgeTck {
     public NeoForgeTck(IEventBus modBus) {
         modBus.addListener(RegisterEvent.class, event -> event.register(Registries.ITEM, FOREIGN,
                 () -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, FOREIGN)))));
-        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.0", new TckMod());
+        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.1", new TckMod());
         NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, event -> {
             if (event.getSound() != null) {
                 sounds.add(event.getSound().value().location().toString());
@@ -66,6 +68,11 @@ public final class NeoForgeTck {
     }
 
     private void run(ServerStartedEvent event) {
+        if (TckNetwork.ENABLED) {
+            TckNetwork.serverStarted();
+            NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, logout -> event.getServer().halt(false));
+            return;
+        }
         try {
             TckScenario.run(new Host(event.getServer().overworld()), Path.of("tck-results"));
         } catch (IOException e) {

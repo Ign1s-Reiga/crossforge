@@ -38,12 +38,14 @@ val reobfTckJar = tasks.register<ReobfuscatedJar>("reobfTckJar") {
     destinationDirectory = layout.buildDirectory.dir("tck/reobf")
 }
 
-tasks.named<Sync>("prepareTck") {
-    into("mods") { from(tasks.reobfJar, reobfTckJar) }
+for (name in listOf("prepareTck", "prepareTckClient")) {
+    tasks.named<Sync>(name) {
+        into("mods") { from(tasks.reobfJar, reobfTckJar) }
+    }
 }
 
 // 利用者の環境に近づけるため、難読化されたままの Forge サーバーに配布用の JAR を読み込ませる
-for (name in listOf("runTckFirstRun", "runTckAfterRestart")) {
+for (name in listOf("runTckFirstRun", "runTckAfterRestart", "runTckNetworkServer")) {
     tasks.register(name, RunMinecraftTask::class.java, Distribution.DEDICATED_SERVER)
     tasks.named<RunMinecraftTask>(name) {
         val obfServer = tasks.runObfServer.get()
@@ -56,6 +58,20 @@ for (name in listOf("runTckFirstRun", "runTckAfterRestart")) {
         tweakClasses = listOf()
         setWorkingDir(layout.buildDirectory.dir("tck/server").get().asFile)
     }
+}
+
+tasks.register("runTckNetworkClient", RunMinecraftTask::class.java, Distribution.CLIENT)
+tasks.named<RunMinecraftTask>("runTckNetworkClient") {
+    val obfClient = tasks.runObfClient.get()
+    setup(project)
+    dependsOn(obfClient.dependsOn)
+    classpath(obfClient.classpath)
+    systemProperties(obfClient.systemProperties)
+    mainClass = obfClient.mainClass
+    tweakClasses = obfClient.tweakClasses
+    username = "TckPlayer"
+    extraArgs = listOf("--server", "127.0.0.1", "--port", "25599")
+    setWorkingDir(layout.buildDirectory.dir("tck/client").get().asFile)
 }
 
 publishing {

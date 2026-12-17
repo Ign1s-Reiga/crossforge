@@ -35,6 +35,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.oredict.OreDictionary;
 import net.reiga7953.crossforge.api.Id;
 import net.reiga7953.crossforge.api.event.Hand;
@@ -43,6 +44,7 @@ import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
 import net.reiga7953.crossforge.runtime.forge1122.Tags;
 import net.reiga7953.crossforge.tck.TckHost;
 import net.reiga7953.crossforge.tck.TckMod;
+import net.reiga7953.crossforge.tck.TckNetwork;
 import net.reiga7953.crossforge.tck.TckScenario;
 
 import java.io.IOException;
@@ -61,7 +63,7 @@ public final class ForgeTck {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.0", new TckMod());
+        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.1", new TckMod());
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -82,6 +84,13 @@ public final class ForgeTck {
         event.getRegistry().register(new Item().setRegistryName(FOREIGN));
     }
 
+    @SubscribeEvent
+    public void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (TckNetwork.ENABLED) {
+            FMLCommonHandler.instance().getMinecraftServerInstance().initiateShutdown();
+        }
+    }
+
     private static String describe(ItemStack stack) {
         return stack.getItem().getRegistryName() + " x" + stack.getCount();
     }
@@ -89,6 +98,10 @@ public final class ForgeTck {
     @Mod.EventHandler
     public void run(FMLServerStartedEvent event) throws IOException {
         MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+        if (TckNetwork.ENABLED) {
+            TckNetwork.serverStarted();
+            return;
+        }
         try {
             TckScenario.run(new Host(server.getWorld(0)), Paths.get("tck-results"));
         } finally {
