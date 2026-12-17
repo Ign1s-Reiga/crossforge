@@ -4,7 +4,7 @@
 >
 > - 配布物は `./gradlew :crossforge-cli:distZip` で作る。CLI、この版の Maven 成果物、両方のランタイム、見本の MOD、MOD 作者向けの文書、Javadoc が 1 つの ZIP に入る。公開先はまだ無い。
 > - ランタイムに入れる Capability Matrix は全ターゲット分の properties。1 ターゲット数百バイトなので分けていない。
-> - 生成する依存範囲の下限は、`crossforge.toml` の `api`。CLI が候補版の間だけは、CLI 自身の版（`1.0.0-rc.1`）にする。
+> - 生成する依存範囲の下限は、`crossforge.toml` の `api`。CLI が候補版の間だけは、CLI 自身の版（`1.0.0-rc.2`）にする。
 > - Jar-in-Jar での同梱は未対応。
 
 ランタイムは各 MOD に埋め込まず、ターゲット別の独立した前提MODとして配る。
