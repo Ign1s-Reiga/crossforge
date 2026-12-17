@@ -137,6 +137,13 @@ class ProjectGeneratorTest {
     }
 
     @Test
+    void readsResourcesWithABom() throws Exception {
+        Path lang = root.resolve("src/common/resources/crossforge/lang/ja_jp.json");
+        Files.writeString(lang, "\uFEFF" + Files.readString(lang));
+        assertEquals(List.of(), generate());
+    }
+
+    @Test
     void asksForUtf8Resources() throws Exception {
         Path lang = root.resolve("src/common/resources/crossforge/lang/ja_jp.json");
         Files.write(lang, "{ \"item.testmod.hammer\": \"\u30cf\u30f3\u30de\u30fc\" }".getBytes("Shift_JIS"));

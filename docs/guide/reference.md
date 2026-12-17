@@ -16,7 +16,7 @@ API 1.0 で書ける内容の一覧です。Java の型の詳しい説明は、�
 | `targets."forge-1.12.2"` | `forge` と `mcp` は、いまは `14.23.5.2847` と `stable_39` だけが使える |
 | `targets."neoforge-26.2"` | `neoforge` に NeoForge の版を書く |
 
-片方のターゲットだけを書けば、その JAR だけを作ります。`crossforge.toml` は UTF-8 で保存します。
+片方のターゲットだけを書けば、その JAR だけを作ります。`crossforge.toml` は UTF-8 で保存します。BOM は付いていても構いません。
 
 ## 共通コードの決まり
 

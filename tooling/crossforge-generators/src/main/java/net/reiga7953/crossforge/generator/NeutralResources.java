@@ -52,7 +52,7 @@ public final class NeutralResources {
     public record Resource(String name, Path file, String location) {
         JsonObject json() throws IOException {
             try {
-                return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                return JsonParser.parseString(ModProject.withoutBom(Files.readString(file))).getAsJsonObject();
             } catch (JsonParseException e) {
                 Matcher line = LINE.matcher(String.valueOf(e.getMessage()));
                 throw new DiagnosticException(Diagnostic.error("CF1303", "JSON として読み込めません", location + (line.find() ? ":" + line.group(1) : ""),
