@@ -26,9 +26,11 @@ public final class CapabilityDb {
     }
 
     private final Map<String, Map<String, Entry>> entries;
+    private final Map<String, String> descriptions;
 
-    private CapabilityDb(Map<String, Map<String, Entry>> entries) {
+    private CapabilityDb(Map<String, Map<String, Entry>> entries, Map<String, String> descriptions) {
         this.entries = entries;
+        this.descriptions = descriptions;
     }
 
     /** 指定した API バージョンの表を読む。表が無ければ空を返す。 */
@@ -45,6 +47,7 @@ public final class CapabilityDb {
             throw new IllegalStateException("Capability Matrix を読み込めません: " + toml.errors());
         }
         Map<String, Map<String, Entry>> entries = new TreeMap<>();
+        Map<String, String> descriptions = new TreeMap<>();
         for (Map.Entry<String, Object> row : toml.entrySet()) {
             Map<String, Entry> targets = new TreeMap<>();
             for (Map.Entry<String, Object> cell : ((TomlTable) row.getValue()).entrySet()) {
@@ -53,8 +56,9 @@ public final class CapabilityDb {
                 }
             }
             entries.put(row.getKey(), targets);
+            descriptions.put(row.getKey(), ((TomlTable) row.getValue()).getString("description", () -> ""));
         }
-        return new CapabilityDb(entries);
+        return new CapabilityDb(entries, descriptions);
     }
 
     private static CapabilityStatus status(String text) {
@@ -69,6 +73,11 @@ public final class CapabilityDb {
         return Collections.unmodifiableSet(entries.keySet());
     }
 
+    /** 文書に載せる短い説明。 */
+    public String description(String capability) {
+        return descriptions.getOrDefault(capability, "");
+    }
+
     /** 表のどこかに列があるターゲット。 */
     public Set<String> targets() {
         Set<String> targets = new TreeSet<>();
@@ -80,6 +89,11 @@ public final class CapabilityDb {
     public Entry find(String capability, String targetId) {
         return entries.getOrDefault(capability, Map.of())
                 .getOrDefault(targetId, new Entry(CapabilityStatus.UNSUPPORTED, List.of()));
+    }
+
+    /** 表に書いてある形の状態名。 */
+    public static String name(CapabilityStatus status) {
+        return status.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
     /**

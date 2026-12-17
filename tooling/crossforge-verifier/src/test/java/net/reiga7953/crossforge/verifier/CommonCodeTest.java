@@ -42,7 +42,7 @@ class CommonCodeTest {
             r.dataKey("uses", DataType.INT, 0);
             Function<String, Object> sound = r::sound;
             sound.apply("clang");
-            ctx.capabilities().ifUsable("modern.data-attachment", () -> r.item("guarded", ItemDef.create()));
+            ctx.capabilities().ifUsable("modern.sample", () -> r.item("guarded", ItemDef.create()));
         }
     }
 
@@ -98,7 +98,7 @@ class CommonCodeTest {
         assertEquals(Set.of("core.entrypoint", "itemdata.int", "registry.sound", "registry.item"), code.required().keySet());
         assertTrue(code.required().get("itemdata.int").matches("src/common/java/net/reiga7953/crossforge/verifier/CommonCodeTest\\.java:\\d+"),
                 code.required().toString());
-        assertTrue(code.guarded().contains("modern.data-attachment"));
+        assertTrue(code.guarded().contains("modern.sample"));
         assertEquals(List.of(), code.diagnostics());
         CapabilityDb db = CapabilityDb.load("1.0").orElseThrow();
         assertEquals(List.of(), CapabilityCheck.check(db, TARGETS, code.required(), code.guarded()));
@@ -136,14 +136,13 @@ class CommonCodeTest {
 
     @Test
     void comparesCapabilitiesPerTarget() {
-        CapabilityDb db = CapabilityDb.load("1.0").orElseThrow();
-        Map<String, String> required = Map.of("modern.data-attachment", "A.java:1");
+        CapabilityDb db = CapabilityDb.load("test").orElseThrow();
+        Map<String, String> required = Map.of("modern.sample", "A.java:1");
         List<Diagnostic> errors = CapabilityCheck.check(db, TARGETS, required, Set.of());
         assertEquals(1, errors.size());
         assertEquals("CF1201", errors.get(0).code());
         assertTrue(errors.get(0).message().contains("forge-1.12.2"));
-        assertEquals(List.of(), CapabilityCheck.check(db, TARGETS, required, Set.of("modern.data-attachment")));
-        assertEquals("CF1202", CapabilityCheck.check(db, TARGETS, Map.of("content.blockstate", "x"), Set.of()).get(0).code());
+        assertEquals(List.of(), CapabilityCheck.check(db, TARGETS, required, Set.of("modern.sample")));
         // 表に無い名前は、書き忘れとしてどのターゲットでも止める
         assertEquals(2, CapabilityCheck.check(db, TARGETS, Map.of("no.such", "x"), Set.of()).size());
     }

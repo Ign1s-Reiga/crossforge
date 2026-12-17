@@ -47,6 +47,6 @@ public final class CapabilityCheck {
 
     /** 表に書いてある形の状態名。 */
     public static String name(CapabilityDb db, String capability, String target) {
-        return db.find(capability, target).status().name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
+        return CapabilityDb.name(db.find(capability, target).status());
     }
 }

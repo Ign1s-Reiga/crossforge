@@ -1,0 +1,4 @@
+# 公開する表には使えない機能を載せないので、片方だけで使える場合の検査にはこの表を使う
+["modern.sample"]
+"forge-1.12.2" = { status = "unsupported" }
+"neoforge-26.2" = { status = "native" }

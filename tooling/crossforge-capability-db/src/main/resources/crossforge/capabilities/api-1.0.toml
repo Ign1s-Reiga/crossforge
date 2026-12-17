@@ -1,133 +1,119 @@
 # Capability Matrix（API 1.0）。設計書 13 章の表の機械可読版。
 # status: native / adapted / emulated / limited / unsupported / target-specific
+# API 1.0 で使える機能だけを載せる。まだ API の無い機能を載せると、ランタイムが「使える」と答えてしまう。
+# 変えたら ./gradlew :crossforge-capability-db:writeMatrix で docs/capability-matrix.md を作り直す。
 
 ["core.entrypoint"]
 since = "1.0"
+description = "MOD の初期化"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["core.side"]
 since = "1.0"
+description = "物理的な実行側の判定"
 "forge-1.12.2" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 ["registry.item"]
 since = "1.0"
+description = "アイテムの登録"
 "forge-1.12.2" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 ["registry.block.simple"]
 since = "1.0"
+description = "状態を持たない立方体のブロックの登録"
 "forge-1.12.2" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 ["registry.sound"]
 since = "1.0"
+description = "音声の登録と、バニラの音声の別名"
 "forge-1.12.2" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 ["item.durability"]
 since = "1.0"
+description = "アイテムの耐久"
 # 1.12.2 は残り 0 でもすぐには壊れないため、ランタイムが現代版に合わせる
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["item.use"]
 since = "1.0"
+description = "アイテムの右クリック"
 "forge-1.12.2" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 ["item.use.consume"]
 since = "1.0"
+description = "使用の結果 `UseResult.CONSUME`"
 "forge-1.12.2" = { status = "limited", notes = ["UseResult.CONSUME は SUCCESS と同じ扱いになり、腕を振る"] }
 "neoforge-26.2" = { status = "native" }
 
 ["block.interact"]
 since = "1.0"
+description = "ブロックの右クリック"
 "forge-1.12.2" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 ["itemdata.int"]
 since = "1.0"
+description = "ItemStack への整数の保存"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["itemdata.string"]
 since = "1.0"
+description = "ItemStack への文字列の保存"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["itemdata.bool"]
 since = "1.0"
+description = "ItemStack への真偽値の保存"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["itemdata.default-on-item"]
 since = "1.0"
+description = "保存していない値の既定値"
 "forge-1.12.2" = { status = "emulated", cost = "read-path" }
 "neoforge-26.2" = { status = "native" }
 
 ["content.lang"]
 since = "1.0"
+description = "翻訳"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["content.model.item"]
 since = "1.0"
+description = "アイテムのモデル"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["content.model.block"]
 since = "1.0"
+description = "ブロックのモデル（1 枚のテクスチャの立方体）"
 "forge-1.12.2" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
-
-["content.blockstate"]
-since = "1.0"
-"forge-1.12.2" = { status = "limited", notes = ["variant は 1 つだけ"] }
 "neoforge-26.2" = { status = "adapted" }
 
 ["content.recipe.crafting"]
 since = "1.0"
+description = "定形のクラフトレシピ"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["content.recipe.group"]
 since = "1.0"
+description = "レシピの素材に使う、素材の総称"
 "forge-1.12.2" = { status = "adapted" }
 "neoforge-26.2" = { status = "adapted" }
 
 ["sound.play"]
 since = "1.0"
+description = "音声の再生"
 "forge-1.12.2" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
-
-["networking.message"]
-since = "1.1"
-"forge-1.12.2" = { status = "unsupported" }
-"neoforge-26.2" = { status = "unsupported" }
-
-["modern.data-attachment"]
-since = "1.1"
-"forge-1.12.2" = { status = "unsupported" }
-"neoforge-26.2" = { status = "native" }
-
-["modern.datapack-registry"]
-since = "1.1"
-"forge-1.12.2" = { status = "unsupported" }
-"neoforge-26.2" = { status = "native" }
-
-["legacy.metadata"]
-since = "1.0"
-"forge-1.12.2" = { status = "native" }
-"neoforge-26.2" = { status = "unsupported" }
-
-["rendering.custom"]
-since = "1.0"
-"forge-1.12.2" = { status = "target-specific" }
-"neoforge-26.2" = { status = "target-specific" }
-
-["worldgen"]
-since = "1.0"
-"forge-1.12.2" = { status = "target-specific" }
-"neoforge-26.2" = { status = "target-specific" }
