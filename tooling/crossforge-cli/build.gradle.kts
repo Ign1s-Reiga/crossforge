@@ -21,8 +21,8 @@ tasks.jar {
 
 // 生成するビルドが参照する成果物。ランタイムは独立したビルドなので、先にそれぞれ publish しておく
 val localRepository = rootProject.layout.buildDirectory.dir("maven")
-val publishLibraries = listOf("crossforge-core", "crossforge-item-data", "crossforge-events", "crossforge-registry",
-        "crossforge-content", "crossforge-spi", "crossforge-runtime-common").map { ":$it:publish" }
+val publishLibraries = rootProject.subprojects.filter { it.projectDir.parentFile.name in listOf("api", "spi") }.map { "${it.path}:publish" } +
+        ":crossforge-runtime-common:publish"
 
 tasks.run<JavaExec> {
     dependsOn(publishLibraries)
@@ -61,7 +61,7 @@ tasks.withType<AbstractArchiveTask>().matching { it.name in listOf("distZip", "d
 
 // 配布物にはランタイムが要るので、ふだんの build では作らない。作るときは distZip を指定する
 tasks.distTar { enabled = false }
-configurations.archives { artifacts.removeIf { it.type in listOf("zip", "tar") } }
+tasks.assemble { setDependsOn(listOf(tasks.jar, "sourcesJar")) }
 
 fun Task.checkRuntimes() = doFirst {
     runtimeJars.map { it.get().asFile }.filterNot(File::exists).forEach {

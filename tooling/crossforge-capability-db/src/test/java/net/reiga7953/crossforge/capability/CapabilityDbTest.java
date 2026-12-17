@@ -14,7 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CapabilityDbTest {
-    private final CapabilityDb db = CapabilityDb.load("1.0").orElseThrow();
+    private static final String VERSION = System.getProperty("api.version");
+
+    private final CapabilityDb db = CapabilityDb.load(VERSION).orElseThrow();
 
     @Test
     void readsStatusAndNotes() {
@@ -40,7 +42,7 @@ class CapabilityDbTest {
 
     @Test
     void publishedMatrixIsUpToDate() throws IOException {
-        assertEquals(CapabilityDocument.write("1.0", db), Files.readString(Path.of(System.getProperty("matrix"))),
+        assertEquals(CapabilityDocument.write(VERSION, db), Files.readString(Path.of(System.getProperty("matrix"))),
                 "./gradlew :crossforge-capability-db:writeMatrix で作り直します");
     }
 
@@ -49,5 +51,14 @@ class CapabilityDbTest {
         assertEquals(CapabilityStatus.UNSUPPORTED, db.find("no.such", "forge-1.12.2").status());
         assertEquals(CapabilityStatus.UNSUPPORTED, db.find("item.use", "forge-1.7.10").status());
         assertTrue(CapabilityDb.load("9.9").isEmpty());
+        assertTrue(CapabilityDb.load("1.99").isEmpty());
+    }
+
+    /** 古い API を使う MOD には、あとから増えた機能を見せない。新しい版には、古い版の機能もすべてある。 */
+    @Test
+    void laterVersionsOnlyAddCapabilities() {
+        CapabilityDb first = CapabilityDb.load("1.0").orElseThrow();
+        assertFalse(first.capabilities().contains("networking.message"));
+        assertTrue(CapabilityDb.load("1.1").orElseThrow().capabilities().containsAll(first.capabilities()));
     }
 }

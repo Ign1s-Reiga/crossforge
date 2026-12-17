@@ -18,4 +18,5 @@ tasks.register<JavaExec>("writeMatrix") {
 tasks.test {
     inputs.file(matrix).optional()
     systemProperty("matrix", matrix.path)
+    systemProperty("api.version", providers.gradleProperty("crossforgeApiVersion").get())
 }

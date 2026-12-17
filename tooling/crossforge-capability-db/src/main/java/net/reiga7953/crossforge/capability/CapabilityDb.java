@@ -25,29 +25,38 @@ public final class CapabilityDb {
     public record Entry(CapabilityStatus status, List<String> notes) {
     }
 
-    private final Map<String, Map<String, Entry>> entries;
-    private final Map<String, String> descriptions;
+    private final Map<String, Map<String, Entry>> entries = new TreeMap<>();
+    private final Map<String, String> descriptions = new TreeMap<>();
+    private final Map<String, String> since = new TreeMap<>();
 
-    private CapabilityDb(Map<String, Map<String, Entry>> entries, Map<String, String> descriptions) {
-        this.entries = entries;
-        this.descriptions = descriptions;
+    private CapabilityDb() {
     }
 
-    /** 指定した API バージョンの表を読む。表が無ければ空を返す。 */
+    /** 指定した API バージョンの表を読む。各版のファイルには増えた機能だけがあるので、同じ世代の古い版から重ねる。表が無ければ空を返す。 */
     public static Optional<CapabilityDb> load(String apiVersion) {
-        try (InputStream in = CapabilityDb.class.getResourceAsStream("/crossforge/capabilities/api-" + apiVersion + ".toml")) {
-            return in == null ? Optional.empty() : Optional.of(parse(Toml.parse(in)));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        if (CapabilityDb.class.getResource(resource(apiVersion)) == null) {
+            return Optional.empty();
         }
+        int dot = apiVersion.indexOf('.');
+        CapabilityDb db = new CapabilityDb();
+        for (int minor = 0; minor <= Integer.parseInt(apiVersion.substring(dot + 1)); minor++) {
+            try (InputStream in = CapabilityDb.class.getResourceAsStream(resource(apiVersion.substring(0, dot + 1) + minor))) {
+                db.add(Toml.parse(in));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        return Optional.of(db);
     }
 
-    private static CapabilityDb parse(TomlParseResult toml) {
+    private static String resource(String apiVersion) {
+        return "/crossforge/capabilities/api-" + apiVersion + ".toml";
+    }
+
+    private void add(TomlParseResult toml) {
         if (toml.hasErrors()) {
             throw new IllegalStateException("Capability Matrix を読み込めません: " + toml.errors());
         }
-        Map<String, Map<String, Entry>> entries = new TreeMap<>();
-        Map<String, String> descriptions = new TreeMap<>();
         for (Map.Entry<String, Object> row : toml.entrySet()) {
             Map<String, Entry> targets = new TreeMap<>();
             for (Map.Entry<String, Object> cell : ((TomlTable) row.getValue()).entrySet()) {
@@ -57,8 +66,8 @@ public final class CapabilityDb {
             }
             entries.put(row.getKey(), targets);
             descriptions.put(row.getKey(), ((TomlTable) row.getValue()).getString("description", () -> ""));
+            since.put(row.getKey(), ((TomlTable) row.getValue()).getString("since", () -> ""));
         }
-        return new CapabilityDb(entries, descriptions);
     }
 
     private static CapabilityStatus status(String text) {
@@ -71,6 +80,11 @@ public final class CapabilityDb {
 
     public Set<String> capabilities() {
         return Collections.unmodifiableSet(entries.keySet());
+    }
+
+    /** 使えるようになった API の版。 */
+    public String since(String capability) {
+        return since.get(capability);
     }
 
     /** 文書に載せる短い説明。 */

@@ -64,6 +64,14 @@ class ProjectGeneratorTest {
     }
 
     @Test
+    void newerModulesNeedTheNewerApi() throws Exception {
+        String original = Files.readString(root.resolve(ModProject.FILE));
+        write(ModProject.FILE, original.replace("\"registry\"", "\"registry\", \"networking\"").replace("api = \"1.0\"", "api = \"1.1\""));
+        generate();
+        assertTrue(Files.readString(root.resolve(".crossforge/common/build.gradle.kts")).contains(":crossforge-networking:"));
+    }
+
+    @Test
     void buildScriptsUseCatalogVersionsAndSettings() throws Exception {
         generate();
         String forge = Files.readString(root.resolve(".crossforge/targets/forge-1.12.2/build.gradle.kts"));
@@ -128,6 +136,7 @@ class ProjectGeneratorTest {
         assertEquals("CF1002", errorAfterReplacing("14.23.5.2847", "14.23.5.2860"));
         assertEquals("CF1002", errorAfterReplacing("mcp =", "mapping ="));
         assertEquals("CF1002", errorAfterReplacing("\"registry\"", "\"rendering\""));
+        assertEquals("CF1002", errorAfterReplacing("\"registry\"", "\"networking\""));
         write("src/common/resources/crossforge/blockstates/hammer.json", "{}");
         assertEquals("CF1302", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
     }

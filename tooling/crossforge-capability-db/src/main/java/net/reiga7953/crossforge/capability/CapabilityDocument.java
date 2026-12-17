@@ -31,11 +31,11 @@ final class CapabilityDocument {
     static String write(String apiVersion, CapabilityDb db) {
         List<String> targets = List.copyOf(db.targets());
         StringBuilder text = new StringBuilder(HEADER.formatted(apiVersion));
-        text.append("| Capability | 機能 | ").append(String.join(" | ", targets)).append(" |\n");
-        text.append("| --- | --- |").append(" --- |".repeat(targets.size())).append('\n');
+        text.append("| Capability | 機能 | API | ").append(String.join(" | ", targets)).append(" |\n");
+        text.append("| --- | --- | --- |").append(" --- |".repeat(targets.size())).append('\n');
         StringBuilder differences = new StringBuilder();
         for (String capability : db.capabilities()) {
-            text.append("| `").append(capability).append("` | ").append(db.description(capability)).append(" | ")
+            text.append("| `").append(capability).append("` | ").append(db.description(capability)).append(" | ").append(db.since(capability)).append(" | ")
                     .append(targets.stream().map(target -> CapabilityDb.name(db.find(capability, target).status())).collect(Collectors.joining(" | ")))
                     .append(" |\n");
             for (String target : targets) {

@@ -136,7 +136,7 @@ class CommonCodeTest {
 
     @Test
     void comparesCapabilitiesPerTarget() {
-        CapabilityDb db = CapabilityDb.load("test").orElseThrow();
+        CapabilityDb db = CapabilityDb.load("0.0").orElseThrow();
         Map<String, String> required = Map.of("modern.sample", "A.java:1");
         List<Diagnostic> errors = CapabilityCheck.check(db, TARGETS, required, Set.of());
         assertEquals(1, errors.size());

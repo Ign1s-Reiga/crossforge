@@ -1,0 +1,7 @@
+# Capability Matrix のうち、API 1.1 で増えた機能。書き方は api-1.0.toml と同じ。
+
+["networking.message"]
+since = "1.1"
+description = "サーバーとクライアントの間のメッセージ"
+"forge-1.12.2" = { status = "native" }
+"neoforge-26.2" = { status = "native" }

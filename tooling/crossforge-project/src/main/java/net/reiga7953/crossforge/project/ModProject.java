@@ -39,6 +39,13 @@ public record ModProject(Path root, String id, String name, String version, Stri
         return root.resolve("src/common/java");
     }
 
+    /** crossforge.api に書いた版で、since の版から入った機能を使えるか。 */
+    public boolean hasApi(String since) {
+        String[] used = api.split("\\.");
+        String[] needed = since.split("\\.");
+        return used[0].equals(needed[0]) && Integer.parseInt(used[1]) >= Integer.parseInt(needed[1]);
+    }
+
     /** 中立形式のコンテンツ定義の置き場所。 */
     public Path neutralResources() {
         return root.resolve("src/common/resources/crossforge");

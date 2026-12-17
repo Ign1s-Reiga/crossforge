@@ -5,7 +5,7 @@ import net.reiga7953.crossforge.project.DiagnosticException;
 import net.reiga7953.crossforge.project.ModProject;
 
 import java.io.IOException;
-import java.util.Set;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -14,16 +14,23 @@ import java.util.stream.Collectors;
  */
 final class CommonBuild {
     static final String CLASSES = "build/classes/java/main";
-    private static final Set<String> MODULES = Set.of("core", "item-data", "events", "registry", "content");
+    /** API モジュールと、使えるようになった API の版。 */
+    private static final Map<String, String> MODULES = Map.of("core", "1.0", "item-data", "1.0", "events", "1.0", "registry", "1.0", "content", "1.0",
+            "networking", "1.1");
 
     private CommonBuild() {
     }
 
     static void generate(ModProject project, ToolVersions versions, String repository, GeneratedFiles files) throws IOException {
         for (String module : project.modules()) {
-            if (!MODULES.contains(module)) {
+            if (!MODULES.containsKey(module)) {
                 throw new DiagnosticException(Diagnostic.error("CF1002", "API モジュール '" + module + "' はありません",
-                        project.at("\"" + module + "\""), "使えるモジュール: " + MODULES.stream().sorted().collect(Collectors.joining(", "))));
+                        project.at("\"" + module + "\""), "使えるモジュール: " + MODULES.keySet().stream().sorted().collect(Collectors.joining(", "))));
+            }
+            String since = MODULES.get(module);
+            if (!project.hasApi(since)) {
+                throw new DiagnosticException(Diagnostic.error("CF1002", "API モジュール '" + module + "' は API " + since + " から使えます",
+                        project.at("\"" + module + "\""), "crossforge.api を \"" + since + "\" にします"));
             }
         }
         files.write("settings.gradle.kts", Templates.fill("""

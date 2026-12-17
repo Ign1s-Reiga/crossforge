@@ -3,8 +3,8 @@ dependencies {
     api(project(":crossforge-capability-db"))
     implementation(libs.asm)
 
-    // @Requires を読むため、API のクラスファイルをクラスパスに置く
-    runtimeOnly(project(":crossforge-registry"))
+    // @Requires を読むため、API のすべてのモジュールのクラスファイルをクラスパスに置く
+    rootProject.subprojects.filter { it.projectDir.parentFile.name == "api" }.forEach { runtimeOnly(project(it.path)) }
     testImplementation(project(":crossforge-registry"))
 }
 

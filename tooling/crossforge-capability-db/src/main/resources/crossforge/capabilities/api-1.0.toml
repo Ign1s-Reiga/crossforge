@@ -1,6 +1,7 @@
 # Capability Matrix（API 1.0）。設計書 13 章の表の機械可読版。
 # status: native / adapted / emulated / limited / unsupported / target-specific
 # API 1.0 で使える機能だけを載せる。まだ API の無い機能を載せると、ランタイムが「使える」と答えてしまう。
+# 1.1 以降の版で増えた機能は、その版のファイルに増えた分だけを書く。
 # 変えたら ./gradlew :crossforge-capability-db:writeMatrix で docs/guide/capability-matrix.md を作り直す。
 
 ["core.entrypoint"]
