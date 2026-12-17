@@ -12,5 +12,6 @@ public final class CrossForgeMod {
         modBus.addListener(backend::onRegister);
         modBus.addListener(backend::onBuildCreativeTab);
         modBus.addListener(backend::onAddPacks);
+        modBus.addListener(backend.network()::register);
     }
 }

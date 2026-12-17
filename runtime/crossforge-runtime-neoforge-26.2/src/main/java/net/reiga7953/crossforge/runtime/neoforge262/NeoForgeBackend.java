@@ -59,6 +59,7 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
 
     private static final Logger LOG = LoggerFactory.getLogger("CrossForge");
 
+    private final NeoForgeNetwork network = new NeoForgeNetwork();
     private final List<Pending<ItemDef, CrossItem>> items = new ArrayList<>();
     private final List<Pending<BlockDef, CrossBlock>> blocks = new ArrayList<>();
     private final List<TabEntry> tabEntries = new ArrayList<>();
@@ -140,6 +141,11 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     @Override
     public Object unwrap(CrossItemStack stack) {
         return ((NeoForgeStack) stack).stack();
+    }
+
+    @Override
+    public NeoForgeNetwork network() {
+        return network;
     }
 
     /** 最初の登録イベントは全 MOD の構築が終わったあとに来るので、ここで登録を締め切る。 */
