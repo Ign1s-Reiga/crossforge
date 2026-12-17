@@ -12,6 +12,7 @@ import dev.crossforge.project.ModProject;
 import dev.crossforge.verifier.ArtifactCheck;
 import dev.crossforge.verifier.CapabilityCheck;
 import dev.crossforge.verifier.CommonCode;
+import dev.crossforge.verifier.EntrypointCheck;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -52,10 +53,7 @@ final class ProjectBuild {
         Path logs = project.work().resolve("logs");
         GradleRunner.run(ProjectGenerator.commonBuild(project), "classes", logs.resolve("common.log"));
         Path classes = ProjectGenerator.commonClasses(project);
-        if (!Files.exists(classes.resolve(project.entrypoint().replace('.', '/') + ".class"))) {
-            throw new DiagnosticException(Diagnostic.error("CF1002", "mod.entrypoint のクラスがありません: " + project.entrypoint(),
-                    project.at(project.entrypoint()), "src/common/java にあるクラスの、パッケージを含む名前を書きます"));
-        }
+        diagnostics.addAll(EntrypointCheck.check(classes, project.entrypoint(), project.at(project.entrypoint())));
         CommonCode code = CommonCode.scan(classes, "src/common/java");
         Map<String, String> required = requiredCapabilities(code);
         diagnostics.addAll(code.diagnostics());

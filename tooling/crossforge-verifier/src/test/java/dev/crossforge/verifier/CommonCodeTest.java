@@ -53,6 +53,23 @@ class CommonCodeTest {
         }
     }
 
+    /** 親クラスを通して ModInitializer を実装した入口。 */
+    public static final class Entrypoint extends Base {
+        public Entrypoint() {
+        }
+    }
+
+    public abstract static class Base implements ModInitializer {
+        @Override
+        public void onInitialize(ModContext ctx) {
+        }
+    }
+
+    public static final class NotAnEntrypoint {
+        public NotAnEntrypoint(int argument) {
+        }
+    }
+
     static final class Reflective {
         // 「net.minecraft」に続きが無い文章は参照とみなさない
         static final String MESSAGE = "See net.minecraft for details";
@@ -104,6 +121,17 @@ class CommonCodeTest {
         assertEquals(List.of("CF1202"), warnings.stream().map(Diagnostic::code).toList());
         assertTrue(warnings.get(0).message().contains("CONSUME"), warnings.toString());
         assertEquals(List.of(), CapabilityCheck.check(db, TARGETS, code.required(), Set.of("item.use.consume")));
+    }
+
+    @Test
+    void checksTheEntrypoint() throws IOException {
+        for (Class<?> type : List.of(Entrypoint.class, Base.class, NotAnEntrypoint.class)) {
+            copy(type);
+        }
+        assertEquals(List.of(), EntrypointCheck.check(classes, Entrypoint.class.getName(), "x"));
+        assertEquals(1, EntrypointCheck.check(classes, Base.class.getName(), "x").get(0).help().size());
+        assertEquals(2, EntrypointCheck.check(classes, NotAnEntrypoint.class.getName(), "x").get(0).help().size());
+        assertTrue(EntrypointCheck.check(classes, "com.example.Missing", "x").get(0).message().contains("ありません"));
     }
 
     @Test
