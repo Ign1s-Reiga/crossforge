@@ -2,7 +2,7 @@ package dev.crossforge.runtime.forge1122;
 
 import dev.crossforge.api.event.UseResult;
 import dev.crossforge.api.registry.ItemDef;
-import dev.crossforge.runtime.SimpleItemUseContext;
+import dev.crossforge.runtime.CrossForgeRuntime;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -28,8 +28,8 @@ final class CrossForgeItem extends Item {
             return super.onItemRightClick(world, player, hand);
         }
         ItemStack stack = player.getHeldItem(hand);
-        UseResult result = def.useHandler().use(new SimpleItemUseContext(
-                new ForgePlayer(player), new ForgeStack(stack), NativeValues.hand(hand), new ForgeWorld(world)));
+        UseResult result = CrossForgeRuntime.get().useItem(def.useHandler(),
+                new ForgePlayer(player), new ForgeStack(stack), NativeValues.hand(hand), new ForgeWorld(world));
         return new ActionResult<>(nativeResult(result), stack);
     }
 

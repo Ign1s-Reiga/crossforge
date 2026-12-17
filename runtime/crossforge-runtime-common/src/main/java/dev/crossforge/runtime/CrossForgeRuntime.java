@@ -3,6 +3,11 @@ package dev.crossforge.runtime;
 import dev.crossforge.api.Handle;
 import dev.crossforge.api.Id;
 import dev.crossforge.api.ModInitializer;
+import dev.crossforge.api.event.BlockUseHandler;
+import dev.crossforge.api.event.Hand;
+import dev.crossforge.api.event.ItemUseHandler;
+import dev.crossforge.api.event.UseResult;
+import dev.crossforge.api.item.CrossItemStack;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
 import dev.crossforge.api.registry.BlockDef;
@@ -10,7 +15,10 @@ import dev.crossforge.api.registry.CrossBlock;
 import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.registry.Registrar;
+import dev.crossforge.api.world.BlockPosition;
+import dev.crossforge.api.world.CrossPlayer;
 import dev.crossforge.api.world.CrossSound;
+import dev.crossforge.api.world.CrossWorld;
 import dev.crossforge.spi.CrossForgeBackend;
 
 import java.util.ArrayList;
@@ -31,17 +39,22 @@ public final class CrossForgeRuntime {
 
     private final CrossForgeBackend backend;
     private final CapabilityTable capabilities;
+    private final RuntimeWarnings warnings;
+    private final boolean checksWrappers;
     private final Set<String> registered = new HashSet<>();
     private final Map<Id, DataKey<?>> dataKeys = new HashMap<>();
     private boolean frozen;
 
-    CrossForgeRuntime(CrossForgeBackend backend) {
+    CrossForgeRuntime(CrossForgeBackend backend, boolean strict) {
         if (backend.spiLevel() != CrossForgeBackend.SPI_LEVEL) {
             throw new CrossForgeException("CF2001", "SPI の版が一致しません（ランタイム共通部 "
-                    + CrossForgeBackend.SPI_LEVEL + "、" + backend.target() + " " + backend.spiLevel() + "）");
+                    + CrossForgeBackend.SPI_LEVEL + "、" + backend.target() + " " + backend.spiLevel() + "）",
+                    "CrossForge のランタイムを、配布されている 1 つの JAR に入れ直します");
         }
         this.backend = backend;
         this.capabilities = new CapabilityTable(backend.target());
+        this.warnings = new RuntimeWarnings(backend::warn, strict);
+        this.checksWrappers = strict || backend.isDevelopment();
     }
 
     public static synchronized CrossForgeRuntime get() {
@@ -49,9 +62,10 @@ public final class CrossForgeRuntime {
             List<CrossForgeBackend> found = new ArrayList<>();
             ServiceLoader.load(CrossForgeBackend.class, CrossForgeRuntime.class.getClassLoader()).forEach(found::add);
             if (found.size() != 1) {
-                throw new CrossForgeException("CF2003", "backend は 1 つだけ必要ですが、" + found.size() + " 個見つかりました: " + found);
+                throw new CrossForgeException("CF2003", "backend は 1 つだけ必要ですが、" + found.size() + " 個見つかりました: " + found,
+                        "mods フォルダに入れる CrossForge のランタイムを、この Minecraft 用の 1 つだけにします");
             }
-            instance = new CrossForgeRuntime(found.get(0));
+            instance = new CrossForgeRuntime(found.get(0), Boolean.getBoolean(RuntimeWarnings.STRICT_PROPERTY));
         }
         return instance;
     }
@@ -73,9 +87,29 @@ public final class CrossForgeRuntime {
     public synchronized void initialize(String modId, String apiVersion, ModInitializer mod) {
         if (!isCompatible(apiVersion, capabilities.apiVersion())) {
             throw new CrossForgeException("CF2002", "MOD '" + modId + "' は API " + apiVersion
-                    + " 向けですが、このランタイムが実装するのは API " + capabilities.apiVersion() + " です");
+                    + " 向けですが、このランタイムが実装するのは API " + capabilities.apiVersion() + " です",
+                    "API " + apiVersion + " を実装した CrossForge のランタイムに入れ替えます");
         }
         mod.onInitialize(new RuntimeModContext(this, modId, new ModRegistrar(modId)));
+    }
+
+    /** アイテムの使用を MOD に渡す。渡した窓口は、このメソッドが戻るまで有効。 */
+    public UseResult useItem(ItemUseHandler handler, CrossPlayer player, CrossItemStack stack, Hand hand, CrossWorld world) {
+        try (EventScope scope = newScope()) {
+            return handler.use(new SimpleItemUseContext(scope, player, stack, hand, world));
+        }
+    }
+
+    /** ブロックの使用を MOD に渡す。渡した窓口は、このメソッドが戻るまで有効。 */
+    public UseResult useBlock(BlockUseHandler handler, CrossPlayer player, CrossItemStack stack, Hand hand, CrossWorld world,
+                              BlockPosition position) {
+        try (EventScope scope = newScope()) {
+            return handler.use(new SimpleBlockUseContext(scope, player, stack, hand, world, position));
+        }
+    }
+
+    private EventScope newScope() {
+        return new EventScope(checksWrappers ? warnings : null);
     }
 
     /** 世代が同じで、ランタイム側のマイナー版が同じか新しければ動く（設計書 12 章）。 */
@@ -143,10 +177,12 @@ public final class CrossForgeRuntime {
         private Id claim(String kind, String path) {
             Id id = Id.of(modId, path);
             if (frozen) {
-                throw new CrossForgeException("CF2101", "登録は onInitialize の中で行います。すでに締め切られています: " + id);
+                throw new CrossForgeException("CF2101", "登録が締め切られたあとに登録しようとしました: " + id,
+                        "登録はすべて ModInitializer.onInitialize の中で行います");
             }
             if (!registered.add(kind + " " + id)) {
-                throw new CrossForgeException("CF2102", "同じ ID が 2 回登録されました: " + id);
+                throw new CrossForgeException("CF2102", "同じ ID が 2 回登録されました: " + id,
+                        "片方の名前を変えます。ブロックは同じ名前のアイテムも登録します");
             }
             return id;
         }

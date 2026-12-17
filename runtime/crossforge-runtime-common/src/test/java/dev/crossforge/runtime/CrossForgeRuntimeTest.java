@@ -6,6 +6,9 @@ import dev.crossforge.api.Id;
 import dev.crossforge.api.ModContext;
 import dev.crossforge.api.Side;
 import dev.crossforge.api.Target;
+import dev.crossforge.api.event.Hand;
+import dev.crossforge.api.event.ItemUseHandler;
+import dev.crossforge.api.event.UseResult;
 import dev.crossforge.api.item.DataKey;
 import dev.crossforge.api.item.DataType;
 import dev.crossforge.api.registry.BlockDef;
@@ -15,6 +18,9 @@ import dev.crossforge.api.registry.CrossItem;
 import dev.crossforge.api.registry.ItemDef;
 import dev.crossforge.api.registry.Registrar;
 import dev.crossforge.api.world.CrossSound;
+import dev.crossforge.api.world.CrossWorld;
+import dev.crossforge.api.world.Position;
+import dev.crossforge.api.world.SoundCategory;
 import dev.crossforge.spi.CrossForgeBackend;
 import dev.crossforge.spi.RegistryBackend;
 import dev.crossforge.spi.StackBackend;
@@ -28,13 +34,14 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CrossForgeRuntimeTest {
     private final FakeBackend backend = new FakeBackend(CrossForgeBackend.SPI_LEVEL);
-    private final CrossForgeRuntime runtime = new CrossForgeRuntime(backend);
+    private final CrossForgeRuntime runtime = new CrossForgeRuntime(backend, false);
 
     @Test
     void registersUnderTheModNamespace() {
@@ -83,11 +90,50 @@ class CrossForgeRuntimeTest {
     @Test
     void checksVersions() {
         assertEquals("CF2001", assertThrows(CrossForgeException.class,
-                () -> new CrossForgeRuntime(new FakeBackend(CrossForgeBackend.SPI_LEVEL + 1))).code());
+                () -> new CrossForgeRuntime(new FakeBackend(CrossForgeBackend.SPI_LEVEL + 1), false)).code());
         assertEquals("CF2002", assertThrows(CrossForgeException.class,
                 () -> runtime.initialize("examplemod", "2.0", ctx -> { })).code());
         assertTrue(CrossForgeRuntime.isCompatible("1.0", "1.2"));
         assertFalse(CrossForgeRuntime.isCompatible("1.10", "1.2"));
+    }
+
+    @Test
+    void reportsWrappersUsedAfterTheEvent() {
+        AtomicReference<CrossWorld> kept = new AtomicReference<>();
+        CrossWorld world = new FakeWorld();
+        ItemUseHandler keep = use -> {
+            kept.set(use.world());
+            assertTrue(use.isClientWorld());
+            return UseResult.PASS;
+        };
+
+        runtime.useItem(keep, null, null, Hand.MAIN_HAND, world);
+        assertSame(world, kept.get(), "開発中でなければ、包まずに渡す");
+
+        backend.development = true;
+        new CrossForgeRuntime(backend, false).useItem(keep, null, null, Hand.MAIN_HAND, world);
+        for (int i = 0; i < 3; i++) {
+            assertTrue(kept.get().isClient(), "警告しても、呼び出しは通す");
+        }
+        assertEquals(1, backend.warnings.size(), backend.warnings.toString());
+        assertTrue(backend.warnings.get(0).startsWith("[CF2203] CrossWorld"), backend.warnings.toString());
+        assertTrue(backend.warnings.get(0).contains("CrossForgeRuntimeTest.java:"), backend.warnings.toString());
+
+        new CrossForgeRuntime(backend, true).useItem(keep, null, null, Hand.MAIN_HAND, world);
+        assertEquals("CF2203", assertThrows(CrossForgeException.class, () -> kept.get().isClient()).code());
+    }
+
+    /** backend は自分で作った窓口しか受け取れないので、MOD が引数に渡した窓口は元に戻す。例外もそのまま伝える。 */
+    @Test
+    void scopedWrappersAreTransparentToTheBackend() {
+        CrossWorld world = new FakeWorld();
+        new CrossForgeRuntime(backend, true).useItem(use -> {
+            assertNotSame(world, use.world());
+            assertEquals(use.world(), use.world());
+            assertEquals(world.hashCode(), use.world().hashCode());
+            assertThrows(UnsupportedOperationException.class, () -> use.world().playSound(null, null, null, 1, 1));
+            return UseResult.PASS;
+        }, null, null, Hand.MAIN_HAND, world);
     }
 
     @Test
@@ -99,8 +145,22 @@ class CrossForgeRuntimeTest {
         assertThrows(IllegalStateException.class, () -> handle.bind("again"));
     }
 
+    private static final class FakeWorld implements CrossWorld {
+        @Override
+        public boolean isClient() {
+            return true;
+        }
+
+        @Override
+        public void playSound(Position pos, Handle<CrossSound> sound, SoundCategory category, float volume, float pitch) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
     private static final class FakeBackend implements CrossForgeBackend, RegistryBackend {
         final List<String> calls = new ArrayList<>();
+        final List<String> warnings = new ArrayList<>();
+        boolean development;
         private final int spiLevel;
 
         FakeBackend(int spiLevel) {
@@ -120,6 +180,16 @@ class CrossForgeRuntimeTest {
         @Override
         public Side physicalSide() {
             return Side.DEDICATED_SERVER;
+        }
+
+        @Override
+        public boolean isDevelopment() {
+            return development;
+        }
+
+        @Override
+        public void warn(String message) {
+            warnings.add(message);
         }
 
         @Override

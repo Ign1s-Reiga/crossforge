@@ -27,6 +27,9 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,6 +42,8 @@ import java.util.Optional;
  * 登録名は MOD の preInit の間に付ける。あとで付けると、Forge が別の MOD の名前空間だと警告する。
  */
 public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, StackBackend {
+    private static final Logger LOG = LogManager.getLogger("CrossForge");
+
     private final Map<CrossForgeItem, DeferredHandle<CrossItem>> items = new LinkedHashMap<>();
     private final Map<CrossForgeBlock, DeferredHandle<CrossBlock>> blocks = new LinkedHashMap<>();
     private final List<ItemBlock> blockItems = new ArrayList<>();
@@ -57,6 +62,16 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     @Override
     public Side physicalSide() {
         return FMLCommonHandler.instance().getSide().isClient() ? Side.CLIENT : Side.DEDICATED_SERVER;
+    }
+
+    @Override
+    public boolean isDevelopment() {
+        return FMLLaunchHandler.isDeobfuscatedEnvironment();
+    }
+
+    @Override
+    public void warn(String message) {
+        LOG.warn(message);
     }
 
     @Override

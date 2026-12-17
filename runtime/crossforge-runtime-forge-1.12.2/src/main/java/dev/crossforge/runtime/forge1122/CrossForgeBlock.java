@@ -4,7 +4,7 @@ import dev.crossforge.api.event.UseResult;
 import dev.crossforge.api.registry.BlockDef;
 import dev.crossforge.api.registry.BlockMaterial;
 import dev.crossforge.api.world.BlockPosition;
-import dev.crossforge.runtime.SimpleBlockUseContext;
+import dev.crossforge.runtime.CrossForgeRuntime;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -37,9 +37,9 @@ final class CrossForgeBlock extends Block {
         if (def.useHandler() == null) {
             return super.onBlockActivated(world, pos, state, player, hand, facing, hitX, hitY, hitZ);
         }
-        UseResult result = def.useHandler().use(new SimpleBlockUseContext(
+        UseResult result = CrossForgeRuntime.get().useBlock(def.useHandler(),
                 new ForgePlayer(player), new ForgeStack(player.getHeldItem(hand)), NativeValues.hand(hand), new ForgeWorld(world),
-                BlockPosition.of(pos.getX(), pos.getY(), pos.getZ())));
+                BlockPosition.of(pos.getX(), pos.getY(), pos.getZ()));
         return result == UseResult.SUCCESS || result == UseResult.CONSUME;
     }
 

@@ -2,7 +2,7 @@ package dev.crossforge.runtime.neoforge262;
 
 import dev.crossforge.api.registry.BlockDef;
 import dev.crossforge.api.world.BlockPosition;
-import dev.crossforge.runtime.SimpleBlockUseContext;
+import dev.crossforge.runtime.CrossForgeRuntime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -48,8 +48,8 @@ final class CrossForgeBlock extends Block {
         if (def.useHandler() == null) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
-        return NativeValues.result(def.useHandler().use(new SimpleBlockUseContext(
+        return NativeValues.result(CrossForgeRuntime.get().useBlock(def.useHandler(),
                 new NeoForgePlayer(player), new NeoForgeStack(stack), NativeValues.hand(hand), new NeoForgeWorld(level),
-                BlockPosition.of(pos.getX(), pos.getY(), pos.getZ()))));
+                BlockPosition.of(pos.getX(), pos.getY(), pos.getZ())));
     }
 }

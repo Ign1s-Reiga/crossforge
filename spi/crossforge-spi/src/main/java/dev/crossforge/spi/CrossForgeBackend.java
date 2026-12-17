@@ -20,6 +20,12 @@ public interface CrossForgeBackend {
 
     Side physicalSide();
 
+    /** 開発環境で動いているか。true なら、誤用を見つけるための検査が増える。 */
+    boolean isDevelopment();
+
+    /** 警告をログに出す。重複を省くのは crossforge-runtime-common の役目。 */
+    void warn(String message);
+
     RegistryBackend registry();
 
     StackBackend stacks();

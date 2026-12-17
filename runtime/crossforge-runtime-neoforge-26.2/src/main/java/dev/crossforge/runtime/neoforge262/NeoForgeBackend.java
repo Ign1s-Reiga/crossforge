@@ -39,6 +39,8 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +57,8 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     /** 登録が終わったアイテムと、それを並べるクリエイティブタブ。ブロックのアイテムも含む。 */
     private record TabEntry(CreativeTab tab, Item item) {
     }
+
+    private static final Logger LOG = LoggerFactory.getLogger("CrossForge");
 
     private final List<Pending<ItemDef, CrossItem>> items = new ArrayList<>();
     private final List<Pending<BlockDef, CrossBlock>> blocks = new ArrayList<>();
@@ -75,6 +79,16 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     @Override
     public Side physicalSide() {
         return FMLEnvironment.getDist().isClient() ? Side.CLIENT : Side.DEDICATED_SERVER;
+    }
+
+    @Override
+    public boolean isDevelopment() {
+        return !FMLEnvironment.isProduction();
+    }
+
+    @Override
+    public void warn(String message) {
+        LOG.warn(message);
     }
 
     @Override
