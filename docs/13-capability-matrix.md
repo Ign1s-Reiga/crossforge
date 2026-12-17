@@ -3,10 +3,10 @@
 > **実装の状況**
 >
 > - 表の機械可読版は `tooling/crossforge-capability-db/src/main/resources/crossforge/capabilities/api-1.0.toml` の1ファイル。`item.toml` などへの分割はしていない。
-> - 設計書の表に `itemdata.bool` と `content.model.block` を足し、1.12.2 の `item.durability` を native から adapted に変えた（理由は [8章](08-backend-spi.md)）。
+> - 設計書の表に `itemdata.bool`、`content.model.block`、`item.use.consume` を足し、1.12.2 の `item.durability` を native から adapted に変えた（理由は [8章](08-backend-spi.md)）。
 > - `content.blockstate` は、中立形式に複数の variant を書けるようになるまで使わない。状態の無いブロックの blockstate は、ブロックモデルから自動で作る。
 > - `@Requires` の照合は実装済み。共通コードが同じメソッドの中で `Capabilities` に問い合わせていれば、fallback があるとみなして通す。
-> - `notes` の内容を使う側（例: `UseResult.CONSUME`）の警告は未実装。
+> - `limited` の差の内容は `notes` に日本語で書き、CF1202 がそのまま表示する。機能の一部だけに差がある場合は、`item.use.consume` のように Capability を分ける。
 
 機能ごとの対応状態を6段階で持ち、同じデータをビルド時検査、実行時問い合わせ、ドキュメント生成の3か所で使う。
 
@@ -29,7 +29,8 @@
 | `registry.block.simple` | native | native | 状態を持たない立方体のみ |
 | `registry.sound` | native | native |  |
 | `item.durability` | adapted | adapted | 1.12.2 は残り 0 で壊れるように合わせる。現代版では最大耐久も Data Component |
-| `item.use` | native | native | `UseResult.CONSUME` は 1.12.2 で limited |
+| `item.use` | native | native |  |
+| `item.use.consume` | limited | native | `UseResult.CONSUME`。1.12.2 は `SUCCESS` と同じになり、腕を振る |
 | `block.interact` | native | native |  |
 | `itemdata.int` / `itemdata.string` / `itemdata.bool` | adapted(NBT) | adapted(Data Component) |  |
 | `itemdata.default-on-item` | emulated | native | アイテム既定値。1.12.2 は読み出し時に補う |
@@ -53,7 +54,7 @@
 # crossforge-capability-db/api-1.0/item.toml
 ["item.use"]
 since = "1.0"
-"forge-1.12.2"  = { status = "native", notes = ["use-result-consume: limited"] }
+"forge-1.12.2"  = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 ["itemdata.default-on-item"]

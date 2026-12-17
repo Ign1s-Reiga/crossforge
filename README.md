@@ -11,7 +11,7 @@ MOD 作者は CrossForge の API だけで共通コードを書きます。共�
 
 ## 現在の状態
 
-アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。公開はまだしていません。
+アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。レシピと音声では、両方のバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
 
 | 部分 | 状態 |
 | --- | --- |
@@ -80,6 +80,10 @@ Gradle は JDK 25 で動かします。コンパイルに使う JDK（8、17、2
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tck -Peula=true
 ```
+
+## 診断
+
+問題は `CF1301` のような番号と、場所、対処を添えて表示します。番号の一覧は [docs/15-diagnostics.md](docs/15-diagnostics.md) にあります。開発用のゲームを `-Dcrossforge.strict=true` で起動すると、API の誤用の警告が例外になります。
 
 ## 設計
 

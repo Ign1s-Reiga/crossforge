@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2 の一部）が両ターゲットで動く。状態を持つブロック、ターゲット固有実装、`xref` は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
+CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2）が両ターゲットで動く。状態を持つブロック、ターゲット固有実装、`xref` は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
 
 ## コマンド
 
@@ -54,7 +54,8 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 - **依存とプラグインの版:** `gradle/libs.versions.toml` だけを変える。ランタイムのビルドも、生成される MOD のビルドもここを参照する。例外は `settings.gradle.kts` に直接書いた foojay の版。
 - **モジュールの追加:** `settings.gradle.kts` に `module("<フォルダ>", "<名前>")` を足す。Java の版はフォルダで決まる（`tooling/` は 17、それ以外は 8）。
 - **API の機能追加:** メンバーに `@Requires` を付け、`tooling/crossforge-capability-db` の `api-1.0.toml` に全ターゲットの行を足す。
-- **中立リソースでの `cf:` ID の使用:** `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` に全ターゲットの対応を足す。
+- **`cf:` ID の追加:** `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` に全ターゲットの対応を足す。ID は 26.2 の ID やタグの名前空間を `cf:` に替えたもの。実物との照合は `tck` がする。
+- **診断の追加:** 番号、原因、場所（分かれば行まで）、手段の 4 点を必ず書き、[15 章](docs/15-diagnostics.md) の番号を更新する。
 - **生成物の変更:** `tooling/crossforge-generators/src/test/resources/golden` の期待値も直す。
 - **挙動の変更:** `testkit/crossforge-tck` の手順と `expected/` を直し、全ターゲットで `tck` を通す。
 - **ターゲットの追加:** [docs/adding-a-target.md](docs/adding-a-target.md) の手順に従う。

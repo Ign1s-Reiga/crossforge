@@ -8,11 +8,11 @@
 | --- | --- | --- |
 | 1 | `gradle/libs.versions.toml` | `java-<短い名前>` に JDK の版を足す。短い名前はターゲット名から記号を除いたもの（`forge-1.7.10` なら `forge1710`） |
 | 2 | `tooling/crossforge-capability-db` の `api-1.0.toml` | 全行に新しいターゲットの列を足す。書き忘れた行は `unsupported` になる |
-| 3 | `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` | 各行に新しいターゲットでの表現を足す。存在しない要素は列を書かない |
+| 3 | `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` | 全行に新しいターゲットでの表現を足す。存在しない要素は `{ unsupported = true }` と書く。`ContentDbTest` のターゲットの一覧にも加える |
 | 4 | `tooling/crossforge-generators` の `TargetProfile.ALL` | 生成規則の組み合わせを 1 件足す。既存の規則で表せない部分だけ `Generator` か `PlatformBuild.Toolchain` を新しく書く |
 | 5 | `tooling/crossforge-generators/src/test/resources/golden` | 期待値を足し、`ProjectGeneratorTest` の対象に加える |
 | 6 | `runtime/crossforge-runtime-<ターゲット>` | 独立した Gradle ビルドを作り、`CrossForgeBackend` を実装する。共通の設定は `../runtime.gradle.kts` を apply すれば済む |
-| 7 | 同じフォルダの `src/tck` | `TckHost` を実装する。手順と期待値は共有なので書かない |
+| 7 | 同じフォルダの `src/tck` | `TckHost` を実装する。手順と期待値は共有なので書かない。2 回目の起動には `-Dcrossforge.strict=true` を付ける |
 
 `./gradlew -p runtime/crossforge-runtime-<ターゲット> tck -Peula=true` が通れば、既存のターゲットと観測結果が一致しています。
 
