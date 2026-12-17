@@ -26,6 +26,11 @@ public interface CrossForgeBackend {
     /** 警告をログに出す。重複を省くのは crossforge-runtime-common の役目。 */
     void warn(String message);
 
+    /** 起動を止めるエラーを、ローダーのエラー画面に内容が出る例外に替える。そのままで表示されるローダーなら何もしなくてよい。 */
+    default RuntimeException startupFailure(RuntimeException problem) {
+        return problem;
+    }
+
     RegistryBackend registry();
 
     StackBackend stacks();

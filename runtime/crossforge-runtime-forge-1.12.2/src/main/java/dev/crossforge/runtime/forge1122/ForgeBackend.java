@@ -74,6 +74,12 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
         LOG.warn(message);
     }
 
+    /** この版のローダーは、専用の例外でなければエラー画面ではなくクラッシュレポートになる。 */
+    @Override
+    public RuntimeException startupFailure(RuntimeException problem) {
+        return physicalSide() == Side.CLIENT ? StartupErrorScreen.create(problem) : problem;
+    }
+
     @Override
     public RegistryBackend registry() {
         return this;

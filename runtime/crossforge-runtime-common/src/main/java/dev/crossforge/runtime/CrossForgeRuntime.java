@@ -85,12 +85,16 @@ public final class CrossForgeRuntime {
      * @param apiVersion MOD がビルドされた API のバージョン（crossforge.toml の api）
      */
     public synchronized void initialize(String modId, String apiVersion, ModInitializer mod) {
-        if (!isCompatible(apiVersion, capabilities.apiVersion())) {
-            throw new CrossForgeException("CF2002", "MOD '" + modId + "' は API " + apiVersion
-                    + " 向けですが、このランタイムが実装するのは API " + capabilities.apiVersion() + " です",
-                    "API " + apiVersion + " を実装した CrossForge のランタイムに入れ替えます");
+        try {
+            if (!isCompatible(apiVersion, capabilities.apiVersion())) {
+                throw new CrossForgeException("CF2002", "MOD '" + modId + "' は API " + apiVersion
+                        + " 向けですが、このランタイムが実装するのは API " + capabilities.apiVersion() + " です",
+                        "API " + apiVersion + " を実装した CrossForge のランタイムに入れ替えます");
+            }
+            mod.onInitialize(new RuntimeModContext(this, modId, new ModRegistrar(modId)));
+        } catch (CrossForgeException e) {
+            throw backend.startupFailure(e);
         }
-        mod.onInitialize(new RuntimeModContext(this, modId, new ModRegistrar(modId)));
     }
 
     /** アイテムの使用を MOD に渡す。渡した窓口は、このメソッドが戻るまで有効。 */
