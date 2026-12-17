@@ -2,7 +2,7 @@
 
 > **実装の状況**
 >
-> - `crossforge-networking`、`crossforge-modern`、`crossforge-legacy`、`crossforge-xref` はまだ無い。
+> - `crossforge-legacy` はまだ無い。`crossforge-modern` にあるのは、プレイヤーの Data Attachment だけ。
 > - `crossforge.toml` の読み込みと診断は、生成器と検査器の両方が使うため `tooling/crossforge-project` に分けた。
 > - テストMODは `testkit/crossforge-testmod` ではなく `examples/example-mod` にある。
 > - `crossforge-content` は空のまま。中立形式は JSON ファイルだけで書けるので、Java の型はまだ要らない。

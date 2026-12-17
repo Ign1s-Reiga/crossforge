@@ -5,6 +5,7 @@
 > - 「1.12.2 のビルド再現性」は解決した。RetroFuturaGradle 2.0.6、Forge 14.23.5.2847、MCP stable_39 の組で動く。
 > - 「複合ビルドの IDE インポート」は、Gradle の複合ビルドとしての同居まで確認した。
 > - レシピ素材、カスタム音声、クリエイティブタブ、26.3 以降への追随時期、ライセンスは、Phase 3 を始めるときに決めた。
+> - xref 連鎖の到達率は測った。数字は [9 章](09-mapping-pipeline.md) にある。Calamus を代わりに使う案は調べていない。
 > - CLI は JVM で動かし、ZIP で配る。配布の中身は [12 章](12-runtime-distribution.md)。
 > - 決定の内容と、いま残っている未決定事項は [README.md](README.md) にある。
 

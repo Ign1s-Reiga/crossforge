@@ -13,15 +13,16 @@ MOD を作る人は [docs/guide/README.md](docs/guide/README.md) から読んで
 
 ## 現在の状態
 
-アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。API 1.0 の候補版（`1.0.0-rc.1`）で、外部の MOD 作者に試してもらう準備ができています。レシピと音声では、両方のバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
+アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。API 1.0 の候補版（`1.0.0-rc.1`）は、外部の MOD 作者に試してもらう準備ができています。いまのソースは、通信と現代版だけの機能を加えた API 1.1 の開発版（`1.1.0-alpha.1`）です。レシピと音声では、両方のバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
 
 | 部分 | 状態 |
 | --- | --- |
-| API（core、item-data、events、registry） | アイテムと、状態を持たない立方体のブロックは実装済み。1.0 として記録した形から変わると、テストが失敗する |
+| API 1.0（core、item-data、events、registry） | アイテムと、状態を持たない立方体のブロックは実装済み。1.0 として記録した形から変わると、テストが失敗する |
+| API 1.1（networking、modern） | 通信と、プレイヤーに保存するデータ（26.2 だけ）を実装済み。まだ固定していない |
 | ランタイム（forge-1.12.2、neoforge-26.2） | 実装済み。両方とも適合性テストに合格 |
-| CLI | `build`、`sync`、`ide` は実装済み。`xref` は未実装 |
+| CLI | `build`、`sync`、`ide`、`xref` は実装済み |
 | 生成器、検査器 | 実装済み。ターゲット固有のソースには未対応 |
-| 適合性テスト（TCK） | dedicated server で自動実行。CI とクライアントのテストは未整備 |
+| 適合性テスト（TCK） | dedicated server と、通信には実際のクライアントを使って自動実行。CI は未整備 |
 
 ## フォルダ構成
 
@@ -32,7 +33,9 @@ crossforge/
 │  ├─ crossforge-item-data
 │  ├─ crossforge-events
 │  ├─ crossforge-registry
-│  └─ crossforge-content
+│  ├─ crossforge-content
+│  ├─ crossforge-networking   API 1.1
+│  └─ crossforge-modern       API 1.1。現代版だけの機能
 ├─ spi/
 │  └─ crossforge-spi    backend が実装する契約
 ├─ runtime/
@@ -46,7 +49,8 @@ crossforge/
 │  ├─ crossforge-generators
 │  ├─ crossforge-verifier
 │  ├─ crossforge-capability-db
-│  └─ crossforge-content-db
+│  ├─ crossforge-content-db
+│  └─ crossforge-xref        1.12.2 の名前から 26.2 の候補を引く
 ├─ testkit/
 │  └─ crossforge-tck
 ├─ examples/
@@ -87,6 +91,10 @@ MOD 作者に渡す配布物は、上の手順のあとで作ります。`toolin
 ```bash
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tck -Peula=true
+
+# 通信。ゲームのクライアントが開き、このPCのサーバーに接続して自動で終わる
+./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tckNetwork -Peula=true
+./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tckNetwork -Peula=true
 ```
 
 ## 診断

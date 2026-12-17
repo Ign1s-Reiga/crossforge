@@ -38,4 +38,6 @@ flowchart TD
 
 ```text
 crossforge-core ← crossforge-item-data ← crossforge-events ← crossforge-registry ← crossforge-spi ← crossforge-runtime-common
+crossforge-core ← crossforge-networking ← crossforge-runtime-common
+crossforge-item-data ← crossforge-modern ← crossforge-spi
 ```

@@ -2,10 +2,12 @@
 
 > **実装の状況**
 >
-> - いまの版は `1.0.0-rc.1`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.0（`crossforgeApiVersion`）。外部の試用で破壊的な変更が要らないと分かったら 1.0.0 にする。
+> - いまの版は `1.1.0-alpha.1`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.1（`crossforgeApiVersion`）。API 1.1 はまだ固定していない。
+> - API 1.0 の候補版 `1.0.0-rc.1` は、コミット `d583984` の内容。外部の試用で破壊的な変更が要らないと分かったら、ここから 1.0.0 を出す。
+> - 1.0.0-rc.1 で作った MOD は、作り直さずに 1.1.0-alpha.1 のランタイムで動くことを確かめた（2026-12-17）。
 > - 約束した API は `api/api-1.0.txt` に記録してある。メンバーを消したり変えたりすると `ApiSurfaceTest` が失敗する。候補版の間だけは、理由を [README.md](README.md) に書いたうえで書き換えてよい。
-> - 1.0.0 のあとで API を足すときは、`crossforgeApiVersion` を上げ、`api/api-1.1.txt` と `api-1.1.toml` を新しく作る。1.0 のファイルは変えない。
-> - MOD が実装してよいインターフェースは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler` だけ。ほかのインターフェースへのメソッドの追加は、互換性を壊さない変更として扱う。
+> - API を足すときは、`crossforgeApiVersion` を上げ、`api/api-<版>.txt` と、増えた分だけの `api-<版>.toml` を新しく作る。固定した版のファイルは変えない。モジュールを足すときは、使える版を生成器の `CommonBuild.MODULES` にも書く。
+> - MOD が実装してよいインターフェースは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler`、`MessageHandler`、`MessageCodec` だけ。ほかのインターフェースへのメソッドの追加は、互換性を壊さない変更として扱う。
 > - ターゲットを足す具体的な手順は [adding-a-target.md](adding-a-target.md)。
 
 互換性の約束は「API 世代 × ターゲット」の組に対して行い、Minecraft のバージョン番号と API のバージョン番号を結び付けない。

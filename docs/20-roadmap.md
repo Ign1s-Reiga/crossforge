@@ -5,7 +5,8 @@
 > - Phase 0 のゲートは通過した。Phase 1 は実装が終わり、CI での TCK の安定が残っている。
 > - Phase 2 は実装が終わり、ゲートも満たしている。ブロックを含む TCK が両ターゲットで一致する。状態を持つブロックは範囲に含めていない。
 > - Phase 3 は、外部の試用を始められるところまで進んだ。候補版 `1.0.0-rc.1` の API を記録し、互換性の検査、Capability Matrix、MOD 作者向けの文書、配布物をそろえた。残りは、外部の MOD 作者による試用と、その結果を受けた 1.0.0 の確定。
-> - Phase 0 のうち、IntelliJ IDEA への読み込みと xref 連鎖の到達率は未確認。チェックリストは [README.md](README.md) にある。
+> - Phase 4 は、Phase 3 の試用を待たずに始めた。networking、modern の最初の機能（プレイヤーの Data Attachment）、xref を実装し、実際のクライアントを使った networking の TCK が両ターゲットで一致している。`modern.datapack-registry` は未実装。
+> - Phase 0 のうち、IntelliJ IDEA への読み込みは未確認。チェックリストは [README.md](README.md) にある。
 
 各段階には次へ進む条件(ゲート)を置き、満たせなければその段階で止めて判断し直す。
 

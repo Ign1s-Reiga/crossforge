@@ -2,7 +2,8 @@
 
 > **実装の状況**
 >
-> - `CrossForgeBackend` が持つのは `target`、`spiLevel`、`physicalSide`、`isDevelopment`、`warn`、`startupFailure`、`registry`、`stacks`。下のコード例のうち `capabilities`、`worlds`、`side`、`diagnostics`、`service`、`freeze` は無い。
+> - `CrossForgeBackend` が持つのは `target`、`spiLevel`、`physicalSide`、`isDevelopment`、`warn`、`startupFailure`、`registry`、`stacks`、`network`、`attachments`。下のコード例のうち `capabilities`、`worlds`、`side`、`diagnostics`、`service`、`freeze` は無い。
+> - SPI の版は 2。API 1.1 の `NetworkBackend` と `AttachmentBackend` を足した。`AttachmentBackend` を提供しないターゲットは、`attachments` を空のままにする。
 > - Capability の問い合わせと凍結は、ターゲットに依存しないので `crossforge-runtime-common` に移した。
 > - 1.12.2 の `CrossItemStack.damage` は、残り 0 になった時点で壊す処理を足している。`ItemStack#damageItem` だけだと、現代版より 1 回多く使えてしまう。
 > - 26.2 のブロックのドロップと採掘道具はデータパックで決まる。ランタイムが `BlockDef` からルートテーブルと `mineable` タグを組み立て、メモリ上のデータパックとして渡す。優先順位は MOD やデータパックより低いので、上書きできる。

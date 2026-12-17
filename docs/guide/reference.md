@@ -1,6 +1,6 @@
 # リファレンス
 
-API 1.0 で書ける内容の一覧です。Java の型の詳しい説明は、配布物の `docs/api/index.html`（Javadoc）にあります。
+API 1.1 までで書ける内容の一覧です。1.1 から使えるものには、そう書いてあります。Java の型の詳しい説明は、配布物の `docs/api/index.html`（Javadoc）にあります。
 
 ## crossforge.toml
 
@@ -11,8 +11,8 @@ API 1.0 で書ける内容の一覧です。Java の型の詳しい説明は、�
 | `mod.version` | MOD の版 |
 | `mod.entrypoint` | `ModInitializer` を実装したクラス。パッケージを含めて書く |
 | `mod.license` | MOD のライセンス |
-| `crossforge.api` | 使う API の版。いまは `"1.0"` |
-| `crossforge.modules` | 使う API モジュール。`core`、`item-data`、`events`、`registry` |
+| `crossforge.api` | 使う API の版。`"1.0"` か `"1.1"` |
+| `crossforge.modules` | 使う API モジュール。`core`、`item-data`、`events`、`registry`。API 1.1 では `networking` と `modern` も使える |
 | `targets."forge-1.12.2"` | `forge` と `mcp` は、いまは `14.23.5.2847` と `stable_39` だけが使える |
 | `targets."neoforge-26.2"` | `neoforge` に NeoForge の版を書く |
 
@@ -24,7 +24,7 @@ API 1.0 で書ける内容の一覧です。Java の型の詳しい説明は、�
 - Minecraft、Forge、NeoForge のクラスは使えません。リフレクションで名前を書いても、ビルドで止まります（CF1101）。
 - `use.stack()`、`use.player()`、`use.world()` で得たものは、そのイベントの中だけで使えます。フィールドに残さず、必要な値だけを取り出してください。
 - `onUse` の処理は、クライアント側とサーバー側の両方で呼ばれます。状態を変えるのは `use.isClientWorld()` が false のときだけにします。
-- API のインターフェースのうち、MOD が実装してよいのは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler` だけです。ほかは、あとの版でメソッドが増えることがあります。
+- API のインターフェースのうち、MOD が実装してよいのは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler`、`MessageHandler`、`MessageCodec` だけです。ほかは、あとの版でメソッドが増えることがあります。
 
 ## 登録
 
@@ -77,6 +77,51 @@ use.stack().set(uses, use.stack().get(uses) + 1);
 ```
 
 型は `INT`、`STRING`、`BOOL` です。文字列は UTF-8 で 32767 バイトまで保存できます。
+
+## 通信（API 1.1）
+
+サーバーとクライアントの間で、型の付いたメッセージを送れます。`crossforge.api` を `"1.1"` にし、`modules` に `networking` を足します。
+
+```java
+Networking net = ctx.module(Networking.class);
+MessageCodec<Integer> number = MessageCodec.of((n, out) -> out.writeInt(n), MessageReader::readInt);
+
+MessageToClient<Integer> charge = net.toClient("charge", number, (n, use) -> {
+    // クライアント側で呼ばれる。表示に使う値を覚えておく、など
+    lastCharge = n;
+});
+MessageToServer<Integer> release = net.toServer("release", number, (n, use) -> {
+    // サーバー側で呼ばれる。n はプレイヤーが自由に書き換えられるので、必ず検証する
+    if (n < 0 || n > 100) return;
+    charge.send(use.player(), 100 - n);
+});
+```
+
+- クライアントからは `release.send(5)`、サーバーからは `charge.send(player, 5)` か `charge.sendToAll(5)` で送ります。送れない側で呼ぶと CF2302 の例外になります。
+- 処理はゲームのメインスレッドで、届いた順に呼ばれます。
+- 読み書きできる型は、真偽値、`int`、`long`、`float`、`double`、文字列、バイト列です。`MessageCodec` では、書いた順に同じ型で読みます。
+- 1 つのメッセージは 30000 バイトまでです。超えると、送る側で例外になります。
+- 読めないメッセージは捨てられ、ログに CF2301 の警告が出ます。多くは、サーバーとクライアントで MOD の版が違うときに起きます。
+- 配列などの長さを相手から受け取るときは、その長さで領域を確保する前に上限を確かめてください。
+
+## 現代版だけの機能（API 1.1）
+
+`modern` モジュールの機能は、1.12.2 では使えません。両方のターゲットに向けた MOD では、使えることを確かめてから入口を取得します。確かめずに使うと、ビルドが CF1201 で止まります。
+
+いま使えるのは、プレイヤーに保存するデータ（Data Attachment）です。
+
+```java
+if (ctx.capabilities().isUsable("modern.data-attachment")) {
+    mana = ctx.module(Attachments.class).player("mana",
+            AttachmentDef.create(DataType.INT, 20).keepOnDeath());
+}
+// イベントの中で。1.12.2 では mana が null のまま
+if (mana != null && !use.isClientWorld()) {
+    mana.set(use.player(), mana.get(use.player()) - 1);
+}
+```
+
+`keepOnDeath()` を付けると、死んで復活しても値が残ります。値はサーバー側にだけあります。クライアントで使う場合は、`networking` で送ります。
 
 ## リソース
 
@@ -153,13 +198,16 @@ use.stack().set(uses, use.stack().get(uses) + 1);
 | `crossforge build` | 検査し、両方の JAR を `build/crossforge/` に作る。`report.json` に、使った機能と警告も書く |
 | `crossforge sync` | `crossforge.toml` とリソースから、`.crossforge/` を作り直す |
 | `crossforge ide` | IntelliJ IDEA 用のファイルを作る |
+| `crossforge xref <名前>` | 1.12.2 のクラスやメソッドが、26.2 ではどれに当たるかの候補を表示する |
+
+`xref` は、Minecraft 本体のコードを読み比べる人のための検索です。MOD のビルドには要りません。対応表のデータは同梱していないので、初めて使うときに `crossforge xref --download` で配布元から取得します（約 55 MB）。候補には必ず根拠と信頼度が付きます。名前が対応していても、意味が同じとは限りません。
 
 ## 配布するとき
 
 MOD の JAR は CrossForge を含みません。配布ページで、同じターゲットの CrossForge のランタイムを前提MOD に指定してください。入っていなければ、ゲームの起動時にローダーが不足を知らせます。
 
-## API 1.0 でできないこと
+## いまの API でできないこと
 
-向きなどの状態を持つブロック、ブロックエンティティ、インベントリ、GUI、エンティティ、独自の描画、ワールド生成、通信、設定ファイル、右クリック以外のイベント、不定形レシピとかまどのレシピ、自作の音声ファイル、ターゲットごとの固有コードです。
+向きなどの状態を持つブロック、ブロックエンティティ、インベントリ、GUI、エンティティ、独自の描画、ワールド生成、設定ファイル、右クリック以外のイベント、不定形レシピとかまどのレシピ、自作の音声ファイル、ターゲットごとの固有コードです。
 
 作りたいものがここに当たる場合は、[trial.md](trial.md) の方法で教えてください。次の版で何を優先するかの材料になります。

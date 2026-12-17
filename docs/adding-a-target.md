@@ -11,10 +11,10 @@
 | 3 | `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` | 全行に新しいターゲットでの表現を足す。存在しない要素は `{ unsupported = true }` と書く。`ContentDbTest` のターゲットの一覧にも加える |
 | 4 | `tooling/crossforge-generators` の `TargetProfile.ALL` | 生成規則の組み合わせを 1 件足す。既存の規則で表せない部分だけ `Generator` か `PlatformBuild.Toolchain` を新しく書く |
 | 5 | `tooling/crossforge-generators/src/test/resources/golden` | 期待値を足し、`ProjectGeneratorTest` の対象に加える |
-| 6 | `runtime/crossforge-runtime-<ターゲット>` | 独立した Gradle ビルドを作り、`CrossForgeBackend` を実装する。共通の設定は `../runtime.gradle.kts` を apply すれば済む |
-| 7 | 同じフォルダの `src/tck` | `TckHost` を実装する。手順と期待値は共有なので書かない。2 回目の起動には `-Dcrossforge.strict=true` を付ける |
+| 6 | `runtime/crossforge-runtime-<ターゲット>` | 独立した Gradle ビルドを作り、`CrossForgeBackend` を実装する。`crossforge-modern` を提供しないターゲットは、`attachments` を実装しなくてよい。共通の設定は `../runtime.gradle.kts` を apply すれば済む |
+| 7 | 同じフォルダの `src/tck` | `TckHost` を実装する。手順と期待値は共有なので書かない。2 回目の起動には `-Dcrossforge.strict=true` を付ける。通信のために `runTckNetworkServer` と `runTckNetworkClient` も定義する |
 
-`./gradlew -p runtime/crossforge-runtime-<ターゲット> tck -Peula=true` が通れば、既存のターゲットと観測結果が一致しています。
+`./gradlew -p runtime/crossforge-runtime-<ターゲット> tck -Peula=true` と `tckNetwork` が通れば、既存のターゲットと観測結果が一致しています。
 
 ## 使い回せるもの
 

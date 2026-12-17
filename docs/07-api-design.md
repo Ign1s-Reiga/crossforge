@@ -158,6 +158,32 @@ public enum UseResult { SUCCESS, CONSUME, PASS, FAIL }
 
 `UseResult` は現代版の4値に合わせる。1.12.2 の backend は `CONSUME` を `SUCCESS` に写し、腕振りの差は `limited` として Capability Matrix に記録する。
 
+## 通信（API 1.1）
+
+設計書に無かった内容を、実装に合わせて書き足した節。
+
+```java
+public interface Networking {                                  // ctx.module(Networking.class)
+    <T> MessageToServer<T> toServer(String path, MessageCodec<T> codec, MessageHandler<T> handler);
+    <T> MessageToClient<T> toClient(String path, MessageCodec<T> codec, MessageHandler<T> handler);
+}
+public interface MessageToServer<T> { void send(T message); }
+public interface MessageToClient<T> { void send(CrossPlayer player, T message); void sendToAll(T message); }
+public interface MessageHandler<T> { void handle(T message, MessageContext ctx); }
+```
+
+- **向きを型で分ける。** 送れない側で送るコードの多くを、コンパイルの時点で防ぐ。残りは CF2302 で知らせる。
+- **変換は共通部が行う。** 読み書きの形式、30000 バイトの上限、ID による振り分けは `crossforge-runtime-common` にあり、両ターゲットで同じバイト列が流れる。backend はバイト列を 1 本の通信路で運ぶだけ。
+- **上限は小さい方に合わせる。** どちらの版も、クライアントから送れるのは 32767 バイトまで。サーバーから送る分はもっと大きくできるが、向きによる違いを無くした。
+- **届いた内容は信用しない。** 長さは残りの量と比べてから読み、読めないもの、登録していないもの、向きの違うもの、読み残しのあるものは捨てる（CF2301）。警告はプレイヤーごとに 1 回だけ。
+- **処理中の例外はプラットフォームに任せる。** どちらの版もログに残して続行し、サーバーは止まらない。
+
+## 現代版だけの機能（API 1.1）
+
+`crossforge-modern` は、提供しないターゲットではモジュール自体を取得できない（CF2004）。共通コードは Capability を確かめてから取得し、確かめずに使うとビルドが止まる（CF1201）。
+
+最初の機能は、プレイヤーの Data Attachment。NeoForge の `getData` は既定値を書き込むので、読むだけでは保存されない `getExistingData` を使う。クライアントへの同期は行わない。
+
 ## MVP の共通コード全体
 
 ```java

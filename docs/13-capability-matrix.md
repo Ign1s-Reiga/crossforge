@@ -3,7 +3,8 @@
 > **実装の状況**
 >
 > - 公開用の一覧は [guide/capability-matrix.md](guide/capability-matrix.md)。表から `./gradlew :crossforge-capability-db:writeMatrix` で作り、ずれはテストが見つける。
-> - 表には API 1.0 で使える機能だけを載せる。下の表の `content.blockstate`、`networking.message`、`modern.*`、`legacy.metadata`、`rendering.custom`、`worldgen` は、API ができるまで載せない。
+> - 表には、その API の版で使える機能だけを載せる。版ごとにファイルを分け、`api-1.1.toml` には 1.1 で増えた分だけを書く。
+> - 下の表の `content.blockstate`、`modern.datapack-registry`、`legacy.metadata`、`rendering.custom`、`worldgen` は、API ができるまで載せない。
 > - 表の機械可読版は `tooling/crossforge-capability-db/src/main/resources/crossforge/capabilities/api-1.0.toml` の1ファイル。`item.toml` などへの分割はしていない。
 > - 設計書の表に `itemdata.bool`、`content.model.block`、`item.use.consume` を足し、1.12.2 の `item.durability` を native から adapted に変えた（理由は [8章](08-backend-spi.md)）。
 > - 状態の無いブロックの blockstate は、ブロックモデルから自動で作る。
@@ -43,8 +44,8 @@
 | `content.recipe.crafting` | adapted | adapted | 中立IDを展開 |
 | `content.recipe.group` | adapted(鉱石辞書) | adapted(タグ) | 表に無い総称はエラー |
 | `sound.play` | native | native |  |
-| `networking.message` | unsupported | unsupported | API 1.1 で追加予定 |
-| `modern.data-attachment` | unsupported | native | `crossforge-modern` |
+| `networking.message` | native | native | API 1.1 から |
+| `modern.data-attachment` | unsupported | native | `crossforge-modern`。API 1.1 から。プレイヤーのみ |
 | `modern.datapack-registry` | unsupported | native | `crossforge-modern` |
 | `legacy.metadata` | native | unsupported | `crossforge-legacy` |
 | `rendering.custom` | target-specific | target-specific | 共通APIなし |

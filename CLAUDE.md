@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2）が両ターゲットで動く。API 1.0 は候補版 `1.0.0-rc.1` で、外部の試用を待っている（Phase 3）。状態を持つブロック、ターゲット固有実装、`xref` は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
+CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2）が両ターゲットで動く。API 1.0 は候補版 `1.0.0-rc.1`（コミット `d583984`）で、外部の試用を待っている（Phase 3）。いまのソースは API 1.1 の開発版で、通信（networking）と現代版だけの機能（modern）を足している（Phase 4）。状態を持つブロックとターゲット固有実装は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
 
 ## コマンド
 
@@ -19,6 +19,10 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tck -Peula=true
 
+# 通信の適合性テスト。ゲームのクライアントのウィンドウが開く
+./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tckNetwork -Peula=true
+./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tckNetwork -Peula=true
+
 # MOD 作者に渡す配布物。両ランタイムの publish が済んでいること
 ./gradlew :crossforge-cli:distZip
 ```
@@ -35,11 +39,11 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 | `spi/` | ランタイムが実装する契約 | 8 |
 | `runtime/crossforge-runtime-common` | 全ランタイムの共通実装 | 8 |
 | `runtime/crossforge-runtime-{forge-1.12.2,neoforge-26.2}` | ターゲット別の前提MOD。独立した Gradle ビルド。共通設定は `runtime/runtime.gradle.kts` | 8 / 25 |
-| `tooling/` | 設定の読み込み（project）、生成器、検査器、CLI、Capability Matrix、コンテンツID対応表 | 17 |
+| `tooling/` | 設定の読み込み（project）、生成器、検査器、CLI、Capability Matrix、コンテンツID対応表、xref | 17 |
 | `testkit/crossforge-tck` | 全ターゲット共通の適合性テストの手順と期待値 | 8 |
 | `examples/example-mod` | テストMOD（copper_hammer と copper_bell）。CLI でビルドする | 8 |
 
-ランタイムの依存は一方向: `core ← item-data ← events ← registry ← spi ← runtime-common ← ターゲット別ランタイム`
+ランタイムの依存は一方向: `core ← item-data ← events ← registry ← spi ← runtime-common ← ターゲット別ランタイム`。`networking` は core、`modern` は item-data の上に置く。
 
 ## 守ること
 
@@ -49,6 +53,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 - **約束した API を変えない。** `api/api-1.0.txt` に記録した型とメンバーは、消したり変えたりしない。`ApiSurfaceTest` が検査する。手順は [17 章](docs/17-compatibility-policy.md)。
 - **公開 API の型は interface、final な値クラス、enum だけ。** 登録は `Handle<T>` を返す。機能差は例外ではなく Capability か `Optional` で表す。
 - **片方のターゲットにしか無い概念を core に入れない。** 新機能は新しいモジュールにする（[17 章](docs/17-compatibility-policy.md)）。
+- **相手から届いた内容を信用しない。** 通信の検査は `crossforge-runtime-common` の `MessageTable` と `MessageBuffer` に置き、backend はバイト列を運ぶだけにする。
 - **ラッパーを保持しない。** `CrossItemStack`、`CrossPlayer`、`CrossWorld` はイベント 1 回の範囲でだけ有効。
 - **coremod、ASM 変換、Mixin を標準経路で使わない。** ランタイムは Forge / NeoForge の公開 API だけを使う。
 - **生成先の外に触れない。** 生成物の読み書きは `GeneratedFiles` を通す。`crossforge.toml` の値は `ModProject` で形を検証してから埋め込む。
@@ -57,7 +62,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 
 - **依存とプラグインの版:** `gradle/libs.versions.toml` だけを変える。ランタイムのビルドも、生成される MOD のビルドもここを参照する。例外は `settings.gradle.kts` に直接書いた foojay の版。
 - **モジュールの追加:** `settings.gradle.kts` に `module("<フォルダ>", "<名前>")` を足す。Java の版はフォルダで決まる（`tooling/` は 17、それ以外は 8）。
-- **API の機能追加:** メンバーに `@Requires` を付け、`tooling/crossforge-capability-db` の `api-1.0.toml` に全ターゲットの行を足して、`./gradlew :crossforge-capability-db:writeMatrix` で公開用の表を作り直す。`api/` の記録と [docs/guide/reference.md](docs/guide/reference.md) も直す。
+- **API の機能追加:** メンバーに `@Requires` を付け、`tooling/crossforge-capability-db` の `api-<版>.toml` に全ターゲットの行を足して、`./gradlew :crossforge-capability-db:writeMatrix` で公開用の表を作り直す。`api/` の記録と [docs/guide/reference.md](docs/guide/reference.md) も直す。
 - **`cf:` ID の追加:** `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` に全ターゲットの対応を足す。ID は 26.2 の ID やタグの名前空間を `cf:` に替えたもの。実物との照合は `tck` がする。
 - **診断の追加:** 番号、原因、場所（分かれば行まで）、手段の 4 点を必ず書き、[15 章](docs/15-diagnostics.md) の番号を更新する。
 - **生成物の変更:** `tooling/crossforge-generators/src/test/resources/golden` の期待値も直す。
