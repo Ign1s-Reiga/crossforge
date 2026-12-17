@@ -35,7 +35,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * 登録内容をためておき、{@link RegistryEvent.Register} で登録する。
@@ -88,11 +87,6 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     @Override
     public StackBackend stacks() {
         return this;
-    }
-
-    @Override
-    public <S> Optional<S> service(String modId, Class<S> type) {
-        return Optional.empty();
     }
 
     @Override

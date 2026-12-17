@@ -1,6 +1,7 @@
 package net.reiga7953.crossforge.tck;
 
 import net.reiga7953.crossforge.api.Id;
+import net.reiga7953.crossforge.api.event.Hand;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.registry.BlockMaterial;
@@ -88,6 +89,8 @@ public final class TckScenario {
         TckMod.fill(host.held());
         host.store(1);
 
+        hands(host, seen);
+        edges(host, seen);
         bell(host, seen);
         materials(host, seen);
         seen.put("content.unusable", unusableContent(host));
@@ -96,6 +99,48 @@ public final class TckScenario {
         host.holdNew(BELL);
         host.rightClickColumn(0);
         return seen;
+    }
+
+    private static void hands(TckHost host, Map<String, Object> seen) {
+        host.useHand(Hand.OFF_HAND);
+        host.holdNew(TckMod.PROBE);
+        host.rightClick();
+        seen.put("offHand.hand", TckMod.lastHand.name());
+        host.holdNew(HAMMER);
+        host.rightClick();
+        seen.put("offHand.hammer.uses", uses(host.held()));
+        seen.put("offHand.hammer.damage", host.held().damage());
+        host.holdNothing();
+        host.useHand(Hand.MAIN_HAND);
+    }
+
+    /** 耐久の増減の端と、空のスタック。 */
+    private static void edges(TckHost host, Map<String, Object> seen) {
+        host.holdNew(TckMod.FRAGILE);
+        seen.put("damage.repaired", damage(host, 10, -4));
+        seen.put("damage.repairedTooMuch", damage(host, -100));
+        seen.put("damage.tooMuch", damage(host, 1000));
+        host.holdNew(TckMod.PROBE);
+        seen.put("damage.withoutDurability", damage(host, 1));
+
+        host.holdNothing();
+        TckMod.fill(host.held());
+        TckMod.clear(host.held());
+        TckMod.fill(host.held());
+        seen.put("empty", host.held().itemId() + " x" + host.held().count() + " " + TckMod.describe(host.held()));
+    }
+
+    /** 手のアイテムの耐久を順に変える。 @return 最後の変更で壊れたか、残った個数、減った耐久 */
+    private static String damage(TckHost host, int... amounts) {
+        boolean[] broken = {false};
+        TckMod.onUse = use -> {
+            for (int amount : amounts) {
+                broken[0] = use.stack().damage(amount, use.player());
+            }
+        };
+        host.rightClick();
+        TckMod.onUse = use -> { };
+        return broken[0] + " x" + host.held().count() + " " + host.held().damage();
     }
 
     private static void bell(TckHost host, Map<String, Object> seen) {
@@ -111,6 +156,18 @@ public final class TckScenario {
         seen.put("bell.hammered.uses", uses(host.held()));
         seen.put("bell.hammered.damage", host.held().damage());
         seen.put("bell.hammered.sounds", modSounds(host));
+
+        // ほかの MOD のアイテムは、CrossForge では登録できない形の ID を持つことがある
+        host.holdForeign();
+        host.rightClickColumn(1);
+        seen.put("bell.foreignItem", host.held().itemId().toString());
+
+        host.holdNew(HAMMER);
+        host.sneak(true);
+        host.rightClickColumn(1);
+        host.sneak(false);
+        seen.put("bell.sneaking.uses", uses(host.held()));
+        seen.put("bell.ignored.sounds", modSounds(host));
 
         // PASS を返したら、手に持っているブロックの設置に進む
         host.holdNew(BELL);

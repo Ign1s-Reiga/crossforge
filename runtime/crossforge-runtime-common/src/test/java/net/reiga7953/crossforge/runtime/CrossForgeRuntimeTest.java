@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -85,6 +84,35 @@ class CrossForgeRuntimeTest {
                     () -> r.block("hammer", BlockDef.create(BlockMaterial.METAL))).code());
         });
         assertEquals(Arrays.asList("block examplemod:bell", "item examplemod:hammer"), backend.calls);
+    }
+
+    /** どの時点の内容を使うかが backend によって違うと、使い回した定義の結果がターゲットで変わる。 */
+    @Test
+    void laterChangesDoNotAffectRegisteredDefinitions() {
+        runtime.initialize("examplemod", "1.0", ctx -> {
+            Registrar r = ctx.module(Registrar.class);
+            ItemDef tool = ItemDef.create().durability(1);
+            r.item("first", tool);
+            r.item("second", tool.durability(2));
+        });
+        assertEquals(1, backend.items.get(0).durability());
+        assertEquals(2, backend.items.get(1).durability());
+    }
+
+    @Test
+    void rejectsNamesAndValuesThatOneTargetCannotHandle() {
+        runtime.initialize("examplemod", "1.0", ctx -> {
+            Registrar r = ctx.module(Registrar.class);
+            for (String name : new String[] {null, "", "Upper", "a-b", "a.b", "a//b", "/a", "../a"}) {
+                assertEquals("CF2103", assertThrows(CrossForgeException.class, () -> r.sound(name)).code(), name);
+            }
+            DataKey<String> text = r.dataKey("text", DataType.STRING, "");
+            char[] longest = new char[32767];
+            Arrays.fill(longest, 'a');
+            SimpleDataKey.check(text, new String(longest));
+            longest[0] = 'あ';
+            assertThrows(IllegalArgumentException.class, () -> SimpleDataKey.check(text, new String(longest)));
+        });
     }
 
     @Test
@@ -160,6 +188,7 @@ class CrossForgeRuntimeTest {
     private static final class FakeBackend implements CrossForgeBackend, RegistryBackend {
         final List<String> calls = new ArrayList<>();
         final List<String> warnings = new ArrayList<>();
+        final List<ItemDef> items = new ArrayList<>();
         boolean development;
         private final int spiLevel;
 
@@ -203,13 +232,9 @@ class CrossForgeRuntimeTest {
         }
 
         @Override
-        public <S> Optional<S> service(String modId, Class<S> type) {
-            return Optional.empty();
-        }
-
-        @Override
         public Handle<CrossItem> registerItem(Id id, ItemDef def) {
             calls.add("item " + id);
+            items.add(def);
             return new DeferredHandle<>(id);
         }
 

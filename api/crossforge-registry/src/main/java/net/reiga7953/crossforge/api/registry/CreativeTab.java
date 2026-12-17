@@ -1,8 +1,7 @@
 package net.reiga7953.crossforge.api.registry;
 
 /**
- * クリエイティブタブの中立な区分。backend が各ターゲットの実タブへ写す。
- * 対応表は未確定（設計書 22 章）。
+ * クリエイティブタブの中立な区分。近い実タブへ写すので、並ぶタブの名前はターゲットによって違う。
  */
 public enum CreativeTab {
     BUILDING_BLOCKS,

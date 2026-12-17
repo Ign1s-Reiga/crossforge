@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -26,7 +28,9 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.reiga7953.crossforge.api.Id;
+import net.reiga7953.crossforge.api.event.Hand;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
 import net.reiga7953.crossforge.tck.TckHost;
@@ -43,10 +47,14 @@ import java.util.stream.Stream;
 /** 適合性テストの NeoForge 側。サーバーが起動したら手順を実行し、保存して止める。 */
 @Mod(TckMod.MOD_ID)
 public final class NeoForgeTck {
+    private static final Identifier FOREIGN = Identifier.fromNamespaceAndPath(TckMod.MOD_ID, "odd-name.v2");
+
     private final List<String> sounds = new ArrayList<>();
     private final List<String> drops = new ArrayList<>();
 
-    public NeoForgeTck() {
+    public NeoForgeTck(IEventBus modBus) {
+        modBus.addListener(RegisterEvent.class, event -> event.register(Registries.ITEM, FOREIGN,
+                () -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, FOREIGN)))));
         CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.0", new TckMod());
         NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, event -> {
             if (event.getSound() != null) {
@@ -77,6 +85,7 @@ public final class NeoForgeTck {
 
         private final ServerLevel level;
         private final FakePlayer player;
+        private InteractionHand hand = InteractionHand.MAIN_HAND;
 
         Host(ServerLevel level) {
             this.level = level;
@@ -89,22 +98,42 @@ public final class NeoForgeTck {
         }
 
         @Override
+        public void useHand(Hand used) {
+            hand = used == Hand.MAIN_HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        }
+
+        @Override
+        public void sneak(boolean sneaking) {
+            player.setShiftKeyDown(sneaking);
+        }
+
+        @Override
         public void holdNew(Id item) {
             hold(new ItemStack(item(item.toString())));
         }
 
+        @Override
+        public void holdForeign() {
+            hold(new ItemStack(item(FOREIGN.toString())));
+        }
+
+        @Override
+        public void holdNothing() {
+            hold(ItemStack.EMPTY);
+        }
+
         private void hold(ItemStack stack) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            player.setItemInHand(hand, stack);
         }
 
         @Override
         public CrossItemStack held() {
-            return CrossForgeRuntime.get().backend().stacks().wrap(player.getMainHandItem());
+            return CrossForgeRuntime.get().backend().stacks().wrap(player.getItemInHand(hand));
         }
 
         @Override
         public void rightClick() {
-            player.gameMode.useItem(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND);
+            player.gameMode.useItem(player, level, player.getItemInHand(hand), hand);
         }
 
         @Override
@@ -139,7 +168,7 @@ public final class NeoForgeTck {
         public void rightClickColumn(int height) {
             BlockPos pos = COLUMN.above(height);
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
-            player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            player.gameMode.useItemOn(player, level, player.getItemInHand(hand), hand, hit);
         }
 
         @Override

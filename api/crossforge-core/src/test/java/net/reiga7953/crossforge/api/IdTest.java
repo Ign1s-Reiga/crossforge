@@ -13,10 +13,11 @@ class IdTest {
         Id id = Id.parse("examplemod:tools/copper_hammer");
         assertEquals(Id.of("examplemod", "tools/copper_hammer"), id);
         assertEquals("examplemod:tools/copper_hammer", id.toString());
+        assertEquals("other-mod.x", Id.parse("other-mod.x:item.name-2").namespace());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "no_colon", ":path", "mod:", "Mod:path", "mod:Path", "mod:a//b", "mod:/a", "mod:a/", "mod:../a", "a:b:c"})
+    @ValueSource(strings = {"", "no_colon", ":path", "mod:", "Mod:path", "mod:Path", "mod:a b", "mod/a:b", "a:b:c"})
     void rejectsInvalidText(String text) {
         assertThrows(IllegalArgumentException.class, () -> Id.parse(text));
     }

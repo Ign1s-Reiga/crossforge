@@ -8,6 +8,7 @@ import net.reiga7953.crossforge.api.Requires;
 public final class DataType<T> {
     @Requires("itemdata.int")
     public static final DataType<Integer> INT = new DataType<>("int", Integer.class);
+    /** UTF-8 で 32767 バイトまで。それより長い値は、両ターゲットで安全に保存と同期ができない。 */
     @Requires("itemdata.string")
     public static final DataType<String> STRING = new DataType<>("string", String.class);
     @Requires("itemdata.bool")

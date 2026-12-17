@@ -1,7 +1,5 @@
 package net.reiga7953.crossforge.api;
 
-import java.util.Optional;
-
 /**
  * 初期化時に MOD へ渡される文脈。
  */
@@ -23,7 +21,4 @@ public interface ModContext {
      * @throws IllegalStateException このターゲットのランタイムがそのモジュールを提供していない場合
      */
     <M> M module(Class<M> moduleApi);
-
-    /** ターゲット固有実装の取得（設計書 14 章）。実装が無いターゲットでは空になる。 */
-    <S> Optional<S> service(Class<S> type);
 }

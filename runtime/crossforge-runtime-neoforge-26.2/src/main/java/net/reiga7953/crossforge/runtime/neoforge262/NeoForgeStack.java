@@ -11,8 +11,7 @@ import net.reiga7953.crossforge.api.Id;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.world.CrossPlayer;
-
-import java.util.Objects;
+import net.reiga7953.crossforge.runtime.SimpleDataKey;
 
 record NeoForgeStack(ItemStack stack) implements CrossItemStack {
     @Override
@@ -38,12 +37,18 @@ record NeoForgeStack(ItemStack stack) implements CrossItemStack {
 
     @Override
     public <T> void set(DataKey<T> key, T value) {
-        stack.set(component(key), Objects.requireNonNull(value, "value"));
+        SimpleDataKey.check(key, value);
+        // 空のスタックはゲーム全体で共有されている 1 つの実体なので、書き換えてはいけない
+        if (!stack.isEmpty()) {
+            stack.set(component(key), value);
+        }
     }
 
     @Override
     public void remove(DataKey<?> key) {
-        stack.remove(component(key));
+        if (!stack.isEmpty()) {
+            stack.remove(component(key));
+        }
     }
 
     @Override

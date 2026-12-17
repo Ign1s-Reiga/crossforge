@@ -3,6 +3,8 @@ package net.reiga7953.crossforge.tck;
 import net.reiga7953.crossforge.api.Id;
 import net.reiga7953.crossforge.api.ModContext;
 import net.reiga7953.crossforge.api.ModInitializer;
+import net.reiga7953.crossforge.api.event.Hand;
+import net.reiga7953.crossforge.api.event.ItemUseContext;
 import net.reiga7953.crossforge.api.event.UseResult;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
@@ -14,17 +16,22 @@ import net.reiga7953.crossforge.api.registry.Registrar;
 import net.reiga7953.crossforge.runtime.CrossForgeException;
 
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /** examplemod が使わない型を確かめるための、適合性テスト自身の MOD。 */
 public final class TckMod implements ModInitializer {
     public static final String MOD_ID = "crossforge_tck";
     static final Id PROBE = Id.of(MOD_ID, "probe");
+    static final Id FRAGILE = Id.of(MOD_ID, "fragile");
 
     private static DataKey<Integer> number;
     private static DataKey<String> text;
     private static DataKey<Boolean> flag;
     /** 規則に反して保持した窓口。 */
     private static CrossItemStack retained;
+    static Hand lastHand;
+    /** probe と fragile を使ったときに実行する、手順ごとに差し替える処理。 */
+    static Consumer<ItemUseContext> onUse = use -> { };
 
     @Override
     public void onInitialize(ModContext ctx) {
@@ -32,10 +39,14 @@ public final class TckMod implements ModInitializer {
         number = r.dataKey("number", DataType.INT, 0);
         text = r.dataKey("text", DataType.STRING, "none");
         flag = r.dataKey("flag", DataType.BOOL, false);
-        r.item("probe", ItemDef.create().onUse(use -> {
+        ItemDef probe = ItemDef.create().onUse(use -> {
             retained = use.stack();
+            lastHand = use.hand();
+            onUse.accept(use);
             return UseResult.SUCCESS;
-        }));
+        });
+        r.item("probe", probe);
+        r.item("fragile", probe.durability(128));
         for (BlockMaterial material : BlockMaterial.values()) {
             r.block(blockPath(material), BlockDef.create(material).strength(2.0f, 3.0f));
         }

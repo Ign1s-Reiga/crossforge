@@ -16,11 +16,15 @@ final class NativeValues {
         return new ResourceLocation(id.namespace(), id.path());
     }
 
+    /** この版は ID の文字を制限していないので、現代版で使えない文字を替える。 */
+    static Id id(ResourceLocation location) {
+        return Id.of(location.getNamespace().replaceAll("[^a-z0-9_.-]", "_"), location.getPath().replaceAll("[^a-z0-9_./-]", "_"));
+    }
+
     static Hand hand(EnumHand hand) {
         return hand == EnumHand.MAIN_HAND ? Hand.MAIN_HAND : Hand.OFF_HAND;
     }
 
-    // shortcut: クリエイティブタブの対応表は仮のもの。設計書 22 章の未解決事項が決まったら見直す
     static CreativeTabs tab(CreativeTab tab) {
         switch (tab) {
             case BUILDING_BLOCKS:

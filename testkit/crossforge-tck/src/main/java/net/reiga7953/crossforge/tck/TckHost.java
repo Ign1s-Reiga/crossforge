@@ -1,6 +1,7 @@
 package net.reiga7953.crossforge.tck;
 
 import net.reiga7953.crossforge.api.Id;
+import net.reiga7953.crossforge.api.event.Hand;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 
 import java.util.List;
@@ -10,13 +11,23 @@ public interface TckHost {
     /** {@link #craft} の材料に、利き手のスタックそのものを使うことを表す。 */
     String HELD = "held";
 
-    /** 新品を 1 個、利き手に持つ。登録されていなければ例外を投げる。 */
+    /** これ以降の、持つ操作と右クリックに使う手。最初は利き手。 */
+    void useHand(Hand hand);
+
+    void sneak(boolean sneaking);
+
+    /** 新品を 1 個持つ。登録されていなければ例外を投げる。 */
     void holdNew(Id item);
 
-    /** 利き手に持っているスタック。 */
+    /** CrossForge を通さずに登録された、{@link TckMod#MOD_ID}:odd-name.v2 という ID のアイテムを持つ。 */
+    void holdForeign();
+
+    void holdNothing();
+
+    /** 手に持っているスタック。 */
     CrossItemStack held();
 
-    /** 利き手のアイテムを、実際のプレイヤーと同じ経路で右クリックする。 */
+    /** 手のアイテムを、実際のプレイヤーと同じ経路で右クリックする。 */
     void rightClick();
 
     /** 前回の呼び出しから後に、サーバーが送り出した音声の ID。 */
@@ -31,7 +42,7 @@ public interface TckHost {
     String craft(String... grid);
 
     /**
-     * ブロックの試験に使う柱の、指定した段の上面を、利き手のアイテムで右クリックする。0 段目は最初からある石。
+     * ブロックの試験に使う柱の、指定した段の上面を、手のアイテムで右クリックする。0 段目は最初からある石。
      * 実際のプレイヤーと同じ経路を通るので、ブロックを持っていれば 1 つ上の段に置かれる。
      */
     void rightClickColumn(int level);

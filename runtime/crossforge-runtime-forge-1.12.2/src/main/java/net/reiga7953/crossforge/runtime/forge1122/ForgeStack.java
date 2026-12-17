@@ -3,15 +3,13 @@ package net.reiga7953.crossforge.runtime.forge1122;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.Constants;
 import net.reiga7953.crossforge.api.Id;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.api.item.DataKey;
 import net.reiga7953.crossforge.api.item.DataType;
 import net.reiga7953.crossforge.api.world.CrossPlayer;
-
-import java.util.Objects;
+import net.reiga7953.crossforge.runtime.SimpleDataKey;
 
 /** データは NBT の crossforge 複合タグに、キーの ID を名前にして保存する（設計書 7 章）。 */
 final class ForgeStack implements CrossItemStack {
@@ -29,8 +27,7 @@ final class ForgeStack implements CrossItemStack {
 
     @Override
     public Id itemId() {
-        ResourceLocation id = stack.getItem().getRegistryName();
-        return Id.of(id.getNamespace(), id.getPath());
+        return NativeValues.id(stack.getItem().getRegistryName());
     }
 
     @Override
@@ -64,7 +61,7 @@ final class ForgeStack implements CrossItemStack {
 
     @Override
     public <T> void set(DataKey<T> key, T value) {
-        Objects.requireNonNull(value, "value");
+        SimpleDataKey.check(key, value);
         if (stack.isEmpty()) {
             return;
         }

@@ -45,7 +45,6 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /** 登録内容をためておき、{@link RegisterEvent} でまとめて登録する。 */
@@ -99,11 +98,6 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     @Override
     public StackBackend stacks() {
         return this;
-    }
-
-    @Override
-    public <S> Optional<S> service(String modId, Class<S> type) {
-        return Optional.empty();
     }
 
     @Override
@@ -201,7 +195,6 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
         return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
     }
 
-    // shortcut: クリエイティブタブの対応表は仮のもの。設計書 22 章の未解決事項が決まったら見直す
     private static ResourceKey<CreativeModeTab> tab(CreativeTab tab) {
         return switch (tab) {
             case BUILDING_BLOCKS -> CreativeModeTabs.BUILDING_BLOCKS;

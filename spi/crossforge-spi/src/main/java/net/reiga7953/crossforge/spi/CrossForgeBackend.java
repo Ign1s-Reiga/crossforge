@@ -3,8 +3,6 @@ package net.reiga7953.crossforge.spi;
 import net.reiga7953.crossforge.api.Side;
 import net.reiga7953.crossforge.api.Target;
 
-import java.util.Optional;
-
 /**
  * ターゲットごとのランタイムが実装する契約。ServiceLoader で 1 つだけ見つかる前提とする。
  * ターゲットに依存しない処理（Capability の問い合わせ、凍結、重複の検査）は crossforge-runtime-common が持つ。
@@ -34,7 +32,4 @@ public interface CrossForgeBackend {
     RegistryBackend registry();
 
     StackBackend stacks();
-
-    /** ターゲット固有サービスの解決（設計書 14 章）。 */
-    <S> Optional<S> service(String modId, Class<S> type);
 }

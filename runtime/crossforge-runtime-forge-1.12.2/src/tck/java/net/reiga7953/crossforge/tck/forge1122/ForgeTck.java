@@ -27,6 +27,7 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.event.entity.PlaySoundAtEntityEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -36,6 +37,7 @@ import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.oredict.OreDictionary;
 import net.reiga7953.crossforge.api.Id;
+import net.reiga7953.crossforge.api.event.Hand;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
 import net.reiga7953.crossforge.runtime.forge1122.Tags;
@@ -52,6 +54,8 @@ import java.util.UUID;
 /** 適合性テストの Forge 1.12.2 側。サーバーが起動したら手順を実行し、保存して止める。 */
 @Mod(modid = TckMod.MOD_ID, version = Tags.VERSION, dependencies = "required-after:crossforge;required-after:examplemod")
 public final class ForgeTck {
+    private static final ResourceLocation FOREIGN = new ResourceLocation(TckMod.MOD_ID, "odd-name.v2");
+
     private final List<String> sounds = new ArrayList<>();
     private final List<String> drops = new ArrayList<>();
 
@@ -73,6 +77,11 @@ public final class ForgeTck {
         event.getDrops().forEach(stack -> drops.add(describe(stack)));
     }
 
+    @SubscribeEvent
+    public void onRegisterItems(RegistryEvent.Register<Item> event) {
+        event.getRegistry().register(new Item().setRegistryName(FOREIGN));
+    }
+
     private static String describe(ItemStack stack) {
         return stack.getItem().getRegistryName() + " x" + stack.getCount();
     }
@@ -92,6 +101,7 @@ public final class ForgeTck {
         private final BlockPos column = new BlockPos(4, 100, 0);
         private final WorldServer world;
         private final FakePlayer player;
+        private EnumHand hand = EnumHand.MAIN_HAND;
 
         Host(WorldServer world) {
             this.world = world;
@@ -110,22 +120,42 @@ public final class ForgeTck {
         }
 
         @Override
+        public void useHand(Hand used) {
+            hand = used == Hand.MAIN_HAND ? EnumHand.MAIN_HAND : EnumHand.OFF_HAND;
+        }
+
+        @Override
+        public void sneak(boolean sneaking) {
+            player.setSneaking(sneaking);
+        }
+
+        @Override
         public void holdNew(Id item) {
             hold(new ItemStack(item(item.toString())));
         }
 
+        @Override
+        public void holdForeign() {
+            hold(new ItemStack(Item.REGISTRY.getObject(FOREIGN)));
+        }
+
+        @Override
+        public void holdNothing() {
+            hold(ItemStack.EMPTY);
+        }
+
         private void hold(ItemStack stack) {
-            player.setHeldItem(EnumHand.MAIN_HAND, stack);
+            player.setHeldItem(hand, stack);
         }
 
         @Override
         public CrossItemStack held() {
-            return CrossForgeRuntime.get().backend().stacks().wrap(player.getHeldItemMainhand());
+            return CrossForgeRuntime.get().backend().stacks().wrap(player.getHeldItem(hand));
         }
 
         @Override
         public void rightClick() {
-            player.interactionManager.processRightClick(player, world, player.getHeldItemMainhand(), EnumHand.MAIN_HAND);
+            player.interactionManager.processRightClick(player, world, player.getHeldItem(hand), hand);
         }
 
         @Override
@@ -174,7 +204,7 @@ public final class ForgeTck {
 
         @Override
         public void rightClickColumn(int height) {
-            player.interactionManager.processRightClickBlock(player, world, player.getHeldItemMainhand(), EnumHand.MAIN_HAND,
+            player.interactionManager.processRightClickBlock(player, world, player.getHeldItem(hand), hand,
                     column.up(height), EnumFacing.UP, 0.5f, 1.0f, 0.5f);
         }
 

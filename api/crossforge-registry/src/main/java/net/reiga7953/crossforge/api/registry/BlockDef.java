@@ -7,7 +7,7 @@ import java.util.Objects;
 
 /**
  * 状態を持たない立方体のブロックの定義。値を積んでから Registrar に渡す。
- * 壊すと自分自身を 1 個落とす。
+ * 壊すと自分自身を 1 個落とす。登録したあとで変えても、登録済みのブロックには影響しない。
  */
 public final class BlockDef {
     private final BlockMaterial material;
@@ -24,6 +24,16 @@ public final class BlockDef {
         return new BlockDef(material);
     }
 
+    /** 同じ内容の、別の定義。共通の設定から複数のブロックを作るときに使う。 */
+    public BlockDef copy() {
+        BlockDef copy = new BlockDef(material);
+        copy.hardness = hardness;
+        copy.resistance = resistance;
+        copy.creativeTab = creativeTab;
+        copy.useHandler = useHandler;
+        return copy;
+    }
+
     /**
      * 硬さと爆発耐性。指定しなければ石と同じ 1.5 と 6.0。
      * どちらも現代版の数値で指定する。1.12.2 の setResistance とは単位が違い、ランタイムが換算する。
@@ -37,11 +47,13 @@ public final class BlockDef {
         return this;
     }
 
+    /** 並べるクリエイティブタブ。指定しなければ BUILDING_BLOCKS。 */
     public BlockDef creativeTab(CreativeTab tab) {
         this.creativeTab = Objects.requireNonNull(tab, "tab");
         return this;
     }
 
+    /** 右クリックされたときの挙動。 */
     @Requires("block.interact")
     public BlockDef onUse(BlockUseHandler handler) {
         this.useHandler = Objects.requireNonNull(handler, "handler");

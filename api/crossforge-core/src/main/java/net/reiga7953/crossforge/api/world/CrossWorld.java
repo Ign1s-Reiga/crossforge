@@ -10,7 +10,7 @@ public interface CrossWorld {
     /** 論理クライアント側のワールドかどうか。 */
     boolean isClient();
 
-    /** サーバー側で呼ぶと、周囲の全プレイヤーに再生される。 */
+    /** 周囲の全プレイヤーに再生する。サーバー側で呼ぶ。クライアント側で呼んでも何も鳴らない。 */
     @Requires("sound.play")
     void playSound(Position pos, Handle<CrossSound> sound, SoundCategory category, float volume, float pitch);
 }

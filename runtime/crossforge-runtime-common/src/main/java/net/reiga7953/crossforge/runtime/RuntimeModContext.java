@@ -8,7 +8,6 @@ import net.reiga7953.crossforge.api.registry.Registrar;
 
 import java.util.Collections;
 import java.util.Map;
-import java.util.Optional;
 
 /** MOD ごとに作る文脈。機能モジュールを足すときは、入口を modules に加える。 */
 final class RuntimeModContext implements ModContext {
@@ -49,10 +48,5 @@ final class RuntimeModContext implements ModContext {
             throw new IllegalStateException(target() + " のランタイムは " + moduleApi.getName() + " を提供していません");
         }
         return moduleApi.cast(module);
-    }
-
-    @Override
-    public <S> Optional<S> service(Class<S> type) {
-        return runtime.backend().service(modId, type);
     }
 }

@@ -6,7 +6,7 @@ import net.reiga7953.crossforge.api.event.ItemUseHandler;
 import java.util.Objects;
 
 /**
- * アイテムの定義。値を積んでから Registrar に渡す。
+ * アイテムの定義。値を積んでから Registrar に渡す。登録したあとで変えても、登録済みのアイテムには影響しない。
  */
 public final class ItemDef {
     private int maxStackSize = 64;
@@ -21,6 +21,17 @@ public final class ItemDef {
         return new ItemDef();
     }
 
+    /** 同じ内容の、別の定義。共通の設定から複数のアイテムを作るときに使う。 */
+    public ItemDef copy() {
+        ItemDef copy = new ItemDef();
+        copy.maxStackSize = maxStackSize;
+        copy.durability = durability;
+        copy.creativeTab = creativeTab;
+        copy.useHandler = useHandler;
+        return copy;
+    }
+
+    /** 1 つの枠に重ねられる数。1 から 64。指定しなければ 64。 */
     public ItemDef maxStackSize(int n) {
         if (n < 1 || n > 64) {
             throw new IllegalArgumentException("スタック数は 1 から 64 の範囲で指定します: " + n);
@@ -43,11 +54,13 @@ public final class ItemDef {
         return this;
     }
 
+    /** 並べるクリエイティブタブ。指定しなければ MISC。 */
     public ItemDef creativeTab(CreativeTab tab) {
         this.creativeTab = Objects.requireNonNull(tab, "tab");
         return this;
     }
 
+    /** 右クリックで使ったときの挙動。 */
     @Requires("item.use")
     public ItemDef onUse(ItemUseHandler handler) {
         this.useHandler = Objects.requireNonNull(handler, "handler");

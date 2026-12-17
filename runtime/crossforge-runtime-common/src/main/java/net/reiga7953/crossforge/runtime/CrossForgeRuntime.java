@@ -29,12 +29,16 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * ターゲットに依存しないランタイムの中心。生成された @Mod クラスが {@link #initialize} を呼び、
  * ターゲット別のランタイムがレジストリの確定時に {@link #freeze} を呼ぶ。
  */
 public final class CrossForgeRuntime {
+    /** 登録できる名前。どのターゲットでも、ファイル名や翻訳キーの一部として使える形に限る。 */
+    private static final Pattern NAME = Pattern.compile("[a-z0-9_]+(/[a-z0-9_]+)*");
+
     private static CrossForgeRuntime instance;
 
     private final CrossForgeBackend backend;
@@ -145,7 +149,7 @@ public final class CrossForgeRuntime {
         public Handle<CrossItem> item(String path, ItemDef def) {
             Objects.requireNonNull(def, "def");
             synchronized (CrossForgeRuntime.this) {
-                return backend.registry().registerItem(claim("item", path), def);
+                return backend.registry().registerItem(claim("item", path), def.copy());
             }
         }
 
@@ -155,7 +159,7 @@ public final class CrossForgeRuntime {
             synchronized (CrossForgeRuntime.this) {
                 // 置くためのアイテムも同じ ID で登録されるので、アイテム側の重複もここで調べる
                 claim("item", path);
-                return backend.registry().registerBlock(claim("block", path), def);
+                return backend.registry().registerBlock(claim("block", path), def.copy());
             }
         }
 
@@ -179,6 +183,10 @@ public final class CrossForgeRuntime {
         }
 
         private Id claim(String kind, String path) {
+            if (path == null || !NAME.matcher(path).matches()) {
+                throw new CrossForgeException("CF2103", "登録できない名前です: " + path,
+                        "小文字、数字、アンダースコアと、区切りの / だけを使います。例: tools/copper_hammer");
+            }
             Id id = Id.of(modId, path);
             if (frozen) {
                 throw new CrossForgeException("CF2101", "登録が締め切られたあとに登録しようとしました: " + id,
