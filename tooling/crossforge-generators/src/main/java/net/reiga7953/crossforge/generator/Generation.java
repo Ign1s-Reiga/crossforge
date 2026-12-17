@@ -29,13 +29,15 @@ record Generation(ModProject project, String target, Map<String, String> setting
         return versions.get("java." + target.replaceAll("[-.]", ""));
     }
 
-    /**
-     * 前提MODとして受け付けるランタイムの範囲。上限は次の API 世代。
-     * shortcut: 下限は CLI 自身の版。API 1.0 を正式に出したら、crossforge.toml の api に置き換える
-     */
+    /** 前提MODとして受け付けるランタイムの範囲。 */
     String runtimeRange() {
-        int generation = Integer.parseInt(project.api().substring(0, project.api().indexOf('.')));
-        return "[" + versions.get("crossforge") + "," + (generation + 1) + ".0)";
+        return runtimeRange(versions.get("crossforge"), project.api());
+    }
+
+    /** 使う API を実装したランタイムから、次の API 世代の手前まで。正式版でない CLI で作った MOD は、その版より前を受け付けない。 */
+    static String runtimeRange(String crossforge, String api) {
+        int generation = Integer.parseInt(api.substring(0, api.indexOf('.')));
+        return "[" + (crossforge.contains("-") ? crossforge : api) + "," + (generation + 1) + ".0)";
     }
 
     String assets(String path) {

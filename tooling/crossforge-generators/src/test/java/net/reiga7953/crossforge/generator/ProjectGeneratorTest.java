@@ -50,10 +50,17 @@ class ProjectGeneratorTest {
         for (String texture : target.startsWith("forge") ? List.of("items/hammer", "blocks/bell") : List.of("item/hammer", "block/bell")) {
             Files.delete(generated.resolve("resources/assets/testmod/textures/" + texture + ".png"));
         }
-        String version = new ToolVersions().get("crossforge");
+        String range = Generation.runtimeRange(new ToolVersions().get("crossforge"), "1.0");
         Map<String, String> actual = read(generated);
-        actual.replaceAll((path, text) -> text.replace("[" + version + ",", "[<crossforge>,"));
+        actual.replaceAll((path, text) -> text.replace(range, "[<crossforge>,2.0)"));
         assertEquals(read(fixture("/golden/" + target)), actual);
+    }
+
+    @Test
+    void acceptsRuntimesOfTheSameApiGeneration() {
+        assertEquals("[1.0,2.0)", Generation.runtimeRange("1.0.3", "1.0"));
+        assertEquals("[1.1,2.0)", Generation.runtimeRange("1.2.0", "1.1"));
+        assertEquals("[1.0.0-rc.1,2.0)", Generation.runtimeRange("1.0.0-rc.1", "1.0"));
     }
 
     @Test
