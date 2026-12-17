@@ -51,7 +51,7 @@ final class ProjectBuild {
         List<Diagnostic> diagnostics = new ArrayList<>(sync());
 
         Path logs = project.work().resolve("logs");
-        GradleRunner.run(ProjectGenerator.commonBuild(project), "classes", logs.resolve("common.log"));
+        GradleRunner.run(project, ProjectGenerator.commonBuild(project), "classes", logs.resolve("common.log"), project.at("[crossforge]"));
         Path classes = ProjectGenerator.commonClasses(project);
         diagnostics.addAll(EntrypointCheck.check(classes, project.entrypoint(), project.at(project.entrypoint())));
         CommonCode code = CommonCode.scan(classes, "src/common/java");
@@ -68,7 +68,7 @@ final class ProjectBuild {
             Files.deleteIfExists(artifact);
             Path build = project.targetBuild(target);
             try {
-                GradleRunner.run(build, "build", logs.resolve(target + ".log"));
+                GradleRunner.run(project, build, "build", logs.resolve(target + ".log"), project.at("\"" + target + "\""));
             } catch (DiagnosticException e) {
                 diagnostics.addAll(e.diagnostics());
                 continue;

@@ -2,20 +2,34 @@ package dev.crossforge.cli;
 
 import dev.crossforge.project.Diagnostic;
 import dev.crossforge.project.DiagnosticException;
+import dev.crossforge.project.ModProject;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** 生成したビルドを、それぞれが持つ wrapper で起動する。 */
 final class GradleRunner {
+    private static final Pattern COMPILE_ERROR = Pattern.compile("(?m)^\\s*(.+\\.java):(\\d+): (?:error|エラー): (.+?)\\s*$");
+    /** 「What went wrong」の欄で、原因を順にたどっている行。 */
+    private static final Pattern CAUSE = Pattern.compile("(?m)^ *> (.+?)\\s*$");
+
     private GradleRunner() {
     }
 
-    /** 出力は標準出力とログの両方に流す。失敗したら CF1501 で、ログの場所を添えて止める。 */
-    static void run(Path build, String task, Path log) throws IOException, InterruptedException {
+    /**
+     * 出力は標準出力とログの両方に流す。失敗したら CF1501 で止める。
+     *
+     * @param location 失敗したときに示す、crossforge.toml の中の場所
+     */
+    static void run(ModProject project, Path build, String task, Path log, String location) throws IOException, InterruptedException {
         Process process = new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-cp", build.resolve("gradle/wrapper/gradle-wrapper.jar").toString(),
@@ -35,8 +49,36 @@ final class GradleRunner {
         }
         int exitCode = process.waitFor();
         if (exitCode != 0) {
-            throw new DiagnosticException(Diagnostic.error("CF1501",
-                    build.getFileName() + " の Gradle ビルドが失敗しました（終了コード " + exitCode + "）", log.toString(), "ログの「What went wrong」に原因があります"));
+            // Gradle の出力は OS の文字コードになる。化けた文字があっても、診断は止めない
+            String output = new String(Files.readAllBytes(log), Charset.forName(System.getProperty("native.encoding")));
+            throw new DiagnosticException(explain(project, build.getFileName() + " の Gradle ビルドが失敗しました（終了コード " + exitCode + "）",
+                    output, log, location));
         }
+    }
+
+    /** 失敗したビルドの出力から、MOD の作者が書いたファイルの場所を示す診断を作る。 */
+    static List<Diagnostic> explain(ModProject project, String summary, String output, Path log, String location) {
+        List<Diagnostic> diagnostics = new ArrayList<>();
+        Matcher error = COMPILE_ERROR.matcher(output);
+        while (error.find()) {
+            Path file = Path.of(error.group(1)).normalize();
+            // 生成したコードの内容を決めているのは crossforge.toml
+            diagnostics.add(file.startsWith(project.work())
+                    ? Diagnostic.error("CF1501", "生成したコードをコンパイルできません: " + error.group(3), location, "生成したコード: " + file + ":" + error.group(2))
+                    : Diagnostic.error("CF1501", "コンパイルできません: " + error.group(3),
+                            (file.startsWith(project.root()) ? project.root().relativize(file) : file).toString().replace('\\', '/') + ":" + error.group(2),
+                            "共通コードは Java 8 と CrossForge の API だけで書きます。使う API モジュールは crossforge.toml の modules に並べます"));
+        }
+        if (!diagnostics.isEmpty()) {
+            diagnostics.add(Diagnostic.error("CF1501", summary, log.toString(), "上のコンパイルエラーを直します"));
+        } else {
+            int reason = Math.max(0, output.indexOf("* What went wrong:"));
+            int end = output.indexOf("* Try:", reason);
+            diagnostics.add(Diagnostic.error("CF1501", summary, location, "元のログ: " + log,
+                    CAUSE.matcher(output.substring(reason, end < 0 ? output.length() : end)).results()
+                            .map(cause -> "原因: " + cause.group(1)).distinct().toArray(String[]::new)));
+        }
+        // Gradle は同じコンパイルエラーを、出た場所と最後のまとめの 2 回表示する
+        return diagnostics.stream().distinct().toList();
     }
 }

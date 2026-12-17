@@ -1,0 +1,53 @@
+package dev.crossforge.cli;
+
+import dev.crossforge.project.Diagnostic;
+import dev.crossforge.project.ModProject;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GradleRunnerTest {
+    private static final Path ROOT = Path.of("mod").toAbsolutePath();
+    private static final ModProject PROJECT = new ModProject(ROOT, "examplemod", "Example", "1.0", "com.example.ExampleMod", "MIT",
+            "1.0", List.of("core"), Map.of());
+
+    private static List<Diagnostic> explain(String output) {
+        return GradleRunner.explain(PROJECT, "失敗", output, Path.of("build.log"), "crossforge.toml:5");
+    }
+
+    @Test
+    void pointsAtTheSourceOfCompileErrors() {
+        String error = ROOT.resolve("src/common/java/com/example/ExampleMod.java") + ":40: エラー: シンボルを見つけられません\r\n";
+        List<Diagnostic> diagnostics = explain("> Task :compileJava FAILED\r\n" + error + "* What went wrong:\r\n  " + error);
+        assertEquals(List.of("src/common/java/com/example/ExampleMod.java:40", "build.log"), diagnostics.stream().map(Diagnostic::location).toList());
+        assertTrue(diagnostics.get(0).message().endsWith("シンボルを見つけられません"), diagnostics.toString());
+    }
+
+    @Test
+    void pointsAtTheConfigurationForGeneratedCode() {
+        Path generated = ROOT.resolve(".crossforge/targets/neoforge-26.2/generated/java/com/example/cfgen/ExampleModNeoForge262.java");
+        assertEquals("crossforge.toml:5", explain(generated + ":9: error: cannot find symbol\n").get(0).location());
+    }
+
+    @Test
+    void showsTheCausesOfOtherFailures() {
+        List<Diagnostic> diagnostics = explain("""
+                > Task :compileJava FAILED
+                * What went wrong:
+                Execution failed for task ':compileJava'.
+                > Could not resolve all dependencies.
+                   > Could not find net.neoforged:neoforge:1.
+                   > Could not find net.neoforged:neoforge:1.
+                * Try:
+                > Run with --scan
+                """);
+        assertEquals(1, diagnostics.size());
+        assertEquals(List.of("元のログ: build.log", "原因: Could not resolve all dependencies.", "原因: Could not find net.neoforged:neoforge:1."),
+                diagnostics.get(0).help());
+    }
+}
