@@ -125,6 +125,11 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
                     dependsOn(modJar)
                 }
 
+                // ./gradlew runClient -Dcrossforge.strict=true を、起動するゲームに伝える
+                tasks.withType<JavaExec>().matching { it.name.startsWith("run") }.configureEach {
+                    systemProperty("crossforge.strict", System.getProperty("crossforge.strict", "false"))
+                }
+
                 tasks.withType<JavaCompile>().configureEach {
                     options.encoding = "UTF-8"
                 }
