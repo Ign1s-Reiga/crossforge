@@ -80,6 +80,8 @@ val prepareTck = tasks.register<Sync>("prepareTck") {
     description = "適合性テスト用のサーバーのフォルダを作り直す"
     into(tckServer)
     into("mods") { from(exampleMod) }
+    // 前回のワールドが残っていると、1 回目の起動が再起動後の確認になってしまう
+    outputs.upToDateWhen { false }
     val eula = providers.gradleProperty("eula")
     doFirst {
         if (eula.orNull != "true") {
