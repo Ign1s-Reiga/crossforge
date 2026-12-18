@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** Gradle を起動する前に終わる部分だけを調べる。ビルド全体は TCK の手順で確かめる。 */
 class ProjectBuildTest {
@@ -83,6 +84,21 @@ class ProjectBuildTest {
         assertEquals("CF1006", code());
         assertEquals("keep", Files.readString(outside.resolve("classes/keep.txt")));
         assertFalse(Files.exists(root.resolve(".crossforge/logs/common.log")));
+    }
+
+    /** 読めないフォルダは、リンクかどうかを確かめられないので止める。権限で読めなくできる POSIX でだけ調べる。 */
+    @Test
+    void stopsAtAFolderItCannotRead() throws Exception {
+        assumeTrue(java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix")
+                && !"root".equals(System.getProperty("user.name")));
+        writeProject("1.0");
+        Path hidden = Files.createDirectories(root.resolve(".crossforge/common/build/hidden"));
+        Files.setPosixFilePermissions(hidden, java.util.Set.of());
+        try {
+            assertEquals("CF1006", code());
+        } finally {
+            Files.setPosixFilePermissions(hidden, java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+        }
     }
 
     private String code() {

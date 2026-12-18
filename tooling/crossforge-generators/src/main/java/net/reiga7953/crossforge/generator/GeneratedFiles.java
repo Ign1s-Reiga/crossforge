@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -84,18 +85,45 @@ public final class GeneratedFiles {
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                rejectLinks(dir);
+                try {
+                    rejectLinks(dir);
+                } catch (NoSuchFileException e) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
                 return FileVisitResult.CONTINUE;
             }
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                if (attrs.isSymbolicLink() || attrs.isOther()) {
-                    rejectLinks(file);
+                try {
+                    if (attrs.isSymbolicLink() || attrs.isOther()) {
+                        rejectLinks(file);
+                    }
+                } catch (NoSuchFileException e) {
+                    // 調べている間に消えたもの。Gradle のデーモンが片付けていることがある
                 }
                 return FileVisitResult.CONTINUE;
             }
+
+            @Override
+            public FileVisitResult visitFileFailed(Path file, IOException e) {
+                return unreadable(file, e);
+            }
+
+            @Override
+            public FileVisitResult postVisitDirectory(Path dir, IOException e) {
+                return e == null ? FileVisitResult.CONTINUE : unreadable(dir, e);
+            }
         });
+    }
+
+    /** 消えたものは飛ばし、読めないものは診断にする。 */
+    private static FileVisitResult unreadable(Path path, IOException e) {
+        if (e instanceof NoSuchFileException) {
+            return FileVisitResult.CONTINUE;
+        }
+        throw new DiagnosticException(Diagnostic.error("CF1006", "リンクかどうかを確かめられないため、処理を止めました: " + e, path.toString(),
+                "このファイルを読める状態にするか、消してから、もう一度実行します"));
     }
 
     /** 受け取った MOD のフォルダにリンクが仕込まれていても、その先のファイルには触れない。 */
