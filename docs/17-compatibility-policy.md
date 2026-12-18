@@ -2,7 +2,7 @@
 
 > **実装の状況**
 >
-> - いまの版は `1.0.0`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.0（`crossforgeApiVersion`）。外部の試用は待たずに、候補版を 3 回レビューして直したあとで出した（2026-12-18）。
+> - いまの版は `1.0.1`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.0（`crossforgeApiVersion`）。1.0.0 は、外部の試用は待たずに、候補版を 3 回レビューして直したあとで出した（2026-12-18）。1.0.1 は、1.0.0 のコードレビューで見つけた不具合を直したもので、API は変えていない。
 > - 約束した API は `api/api-1.0.txt` に記録してある。メンバーを消したり変えたりすると `ApiSurfaceTest` が失敗する。1.0.0 を出したので、1.x の間は書き換えない。
 > - 1.0.0 のあとで API を足すときは、`crossforgeApiVersion` を上げ、`api/api-1.1.txt` と `api-1.1.toml` を新しく作る。1.0 のファイルは変えない。
 > - MOD が実装してよいインターフェースは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler` だけ。ほかのインターフェースへのメソッドの追加は、互換性を壊さない変更として扱う。
