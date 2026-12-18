@@ -36,6 +36,7 @@ import java.util.Properties;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -47,6 +48,8 @@ public final class CrossForgeRuntime {
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]+(/[a-z0-9_]+)*");
     /** 生成器が MOD の JAR に書く、2 個以上を作るレシピの結果の一覧。古い CLI で作った MOD には無い。 */
     static final String RECIPE_RESULTS = "META-INF/crossforge/%s/recipe-results.properties";
+    /** {@link #RECIPE_RESULTS} の値。作るアイテムと個数を空白で区切る。 */
+    private static final Pattern RECIPE_RESULT = Pattern.compile("(\\S+)\\s+([0-9]{1,9})(\\s.*)?");
 
     private static CrossForgeRuntime instance;
 
@@ -128,9 +131,13 @@ public final class CrossForgeRuntime {
             throw new UncheckedIOException(e);
         }
         for (String recipe : new TreeSet<>(results.stringPropertyNames())) {
-            String[] result = results.getProperty(recipe).split(" ");
-            Id item = Id.of(modId, result[0]);
-            int count = Integer.parseInt(result[1]);
+            // 読めない行は飛ばす。後の版の CLI が項目を足しても、起動は止めない
+            Matcher result = RECIPE_RESULT.matcher(results.getProperty(recipe).trim());
+            if (!result.matches() || !NAME.matcher(result.group(1)).matches()) {
+                continue;
+            }
+            Id item = Id.of(modId, result.group(1));
+            int count = Integer.parseInt(result.group(2));
             Integer limit = stackLimits.get(item);
             if (limit != null && count > limit) {
                 throw new CrossForgeException("CF2104", "レシピ '" + recipe + "' は " + item + " を " + count
