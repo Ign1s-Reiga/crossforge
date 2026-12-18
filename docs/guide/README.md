@@ -3,7 +3,7 @@
 CrossForge は、1 つの共通ソースから Forge 1.12.2 用と NeoForge 26.2 用の MOD を別々に生成します。この文書では、最初の MOD を作って両方のゲームに入れるところまでを説明します。
 
 - 書ける内容の一覧: [reference.md](reference.md)
-- 試用をお願いしたい点と報告のしかた: [trial.md](trial.md)
+- 感想と不具合の報告のしかた: [trial.md](trial.md)
 
 ## 必要なもの
 
