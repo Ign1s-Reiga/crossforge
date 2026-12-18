@@ -105,6 +105,8 @@ public final class TckScenario {
                 checked.add(recipe);
             }
         }
+        // MOD のアイテムは初期化の中で、バニラのアイテムはあとで調べるので、順に意味は無い
+        checked.sort(null);
         seen.put("recipes.checked", checked);
 
         // 再起動後の確認のために残しておく

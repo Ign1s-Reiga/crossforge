@@ -71,7 +71,10 @@ class CrossForgeRuntimeTest {
 
     @Test
     void asksTheGameAboutVanillaResults() {
-        assertEquals("CF2104", assertThrows(CrossForgeException.class, () -> runtime.initialize("vanillatest", "1.0", ctx -> { })).code());
+        // バニラのアイテムの上限は、ランタイムが checkRecipeResults を呼ぶまで調べない
+        runtime.initialize("vanillatest", "1.0", ctx -> { });
+        assertEquals("CF2104", assertThrows(CrossForgeException.class, runtime::checkRecipeResults).code());
+        runtime.checkRecipeResults();
     }
 
     @Test
@@ -81,7 +84,8 @@ class CrossForgeRuntimeTest {
             r.item("hammer", ItemDef.create().maxStackSize(2));
             r.item("nugget", ItemDef.create());
         });
-        // 読めない行（broken、missing_count、not_a_number）は飛ばし、後ろに項目が増えた行は読む
+        runtime.checkRecipeResults();
+        // 読めない行（broken、missing_count、not_a_number）は飛ばし、後ろに項目が増えた行は読む。MOD のアイテムは初期化の中で調べる
         assertEquals(Arrays.asList("stacktest:future stacktest:nugget 9/64", "stacktest:hammers stacktest:hammer 2/2",
                 "stacktest:nuggets stacktest:nugget 9/64"), runtime.checkedRecipes());
     }
