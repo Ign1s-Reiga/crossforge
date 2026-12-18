@@ -225,6 +225,19 @@ class ProjectGeneratorTest {
         assertEquals("keep", Files.readString(root.resolve("outside/precious.txt")));
     }
 
+    @Test
+    void replacesHardLinksInsteadOfWritingThroughThem() throws Exception {
+        generate();
+        Path recipe = root.resolve(".crossforge/targets/neoforge-26.2/generated/resources/data/testmod/recipe/hammer.json");
+        String expected = Files.readString(recipe);
+        write("outside/precious.txt", "keep");
+        Files.delete(recipe);
+        Files.createLink(recipe, root.resolve("outside/precious.txt"));
+        generate();
+        assertEquals("keep", Files.readString(root.resolve("outside/precious.txt")));
+        assertEquals(expected, Files.readString(recipe));
+    }
+
     /** Windows では、管理者権限なしで作れるジャンクションを使う。 */
     private static void link(Path link, Path target) throws Exception {
         if (System.getProperty("os.name").startsWith("Windows")) {

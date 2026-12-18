@@ -11,6 +11,7 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -40,7 +41,9 @@ final class GradleRunner {
                 .start();
         process.getOutputStream().close();
         Files.createDirectories(log.getParent());
-        try (InputStream in = process.getInputStream(); OutputStream file = Files.newOutputStream(log)) {
+        // 前回のログに上書きしない。ハードリンクだった場合に、共有している中身を書き換えない
+        Files.deleteIfExists(log);
+        try (InputStream in = process.getInputStream(); OutputStream file = Files.newOutputStream(log, StandardOpenOption.CREATE_NEW)) {
             byte[] buffer = new byte[8192];
             for (int read; (read = in.read(buffer)) >= 0; ) {
                 System.out.write(buffer, 0, read);

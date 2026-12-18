@@ -11,6 +11,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -39,7 +40,14 @@ public final class GeneratedFiles {
         written.add(file);
         if (!Files.exists(file) || !Arrays.equals(Files.readAllBytes(file), content)) {
             Files.createDirectories(file.getParent());
-            Files.write(file, content);
+            // 上書きせずに置き換える。ハードリンクだった場合に、共有している中身を書き換えない
+            Path temporary = Files.createTempFile(file.getParent(), ".crossforge", ".tmp");
+            try {
+                Files.write(temporary, content);
+                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporary);
+            }
         }
     }
 
@@ -76,6 +84,8 @@ public final class GeneratedFiles {
     /**
      * 生成先の中に、リンクが 1 つも無いことを確かめる。Gradle のように、生成先の中へ自由に書き込むツールを起動する前に呼ぶ。
      * ディレクトリは実際のパスで比べ、ジャンクションの先へは入らない。
+     * shortcut: ハードリンクは調べない。Windows の標準 API ではリンク数を読めず、Gradle のプラグインが自分でハードリンクを作らないかも
+     * 確かめていないため。問題になれば、Gradle を起動する前に出力のフォルダを消す
      */
     public void rejectLinksInside() throws IOException {
         rejectLinks(root);
