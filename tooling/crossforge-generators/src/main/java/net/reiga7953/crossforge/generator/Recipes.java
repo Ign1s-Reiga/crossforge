@@ -128,9 +128,8 @@ enum Recipes implements Generator {
                         recipe.at("count"), "例: \"count\": 4。省略すると 1"));
                 continue;
             }
-            // shortcut: バニラのアイテムの上限は対応表に無いので調べない。バニラの道具を 2 個以上作るレシピが問題になったら、対応表に上限を足す
-            if (count > 1 && resultId.startsWith(gen.project().id() + ":")) {
-                stacks.append(recipe.name()).append('=').append(resultId.substring(resultId.indexOf(':') + 1)).append(' ').append(count).append('\n');
+            if (count > 1) {
+                stacks.append(recipe.name()).append('=').append(resultItem.get().item()).append(' ').append(count).append('\n');
             }
             JsonObject generatedResult = result(resultItem.get());
             generatedResult.addProperty("count", count);
@@ -142,7 +141,7 @@ enum Recipes implements Generator {
             generated.add("result", generatedResult);
             gen.files().write(path(gen, recipe.name()), Json.text(generated));
         }
-        // アイテムの上限はコードで決まるので、ランタイムが登録のあとで照らす（CF2104）
+        // MOD のアイテムの上限はコードで決まるので、ランタイムが登録のあとで照らす（CF2104）。ID はこのターゲットでのもの
         if (stacks.length() > 0) {
             gen.files().write("generated/resources/META-INF/crossforge/" + gen.project().id() + "/recipe-results.properties",
                     "# レシピの名前=作るアイテム 個数\n" + stacks);

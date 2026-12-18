@@ -118,7 +118,7 @@ public final class CrossForgeRuntime {
 
     /**
      * 1 つの枠に重ねられる数を超えて作るレシピを拒む。26.2 は何も作らず、1.12.2 は重ねて作るので、どちらでも起動を止めて揃える。
-     * アイテムの上限はコードで決まり、生成器には分からないため、登録が済んだここで調べる。
+     * MOD のアイテムの上限はコードで決まり、生成器には分からないため、登録が済んだここで調べる。バニラのアイテムはゲームに尋ねる。
      */
     private void checkRecipeResults(String modId, ModInitializer mod) {
         Properties results = new Properties();
@@ -133,13 +133,20 @@ public final class CrossForgeRuntime {
         for (String recipe : new TreeSet<>(results.stringPropertyNames())) {
             // 読めない行は飛ばす。後の版の CLI が項目を足しても、起動は止めない
             Matcher result = RECIPE_RESULT.matcher(results.getProperty(recipe).trim());
-            if (!result.matches() || !NAME.matcher(result.group(1)).matches()) {
+            if (!result.matches()) {
                 continue;
             }
-            Id item = Id.of(modId, result.group(1));
+            Id item;
+            try {
+                // rc.3 までの CLI は、MOD のアイテムを名前空間なしで書いた
+                item = result.group(1).indexOf(':') < 0 ? Id.of(modId, result.group(1)) : Id.parse(result.group(1));
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
             int count = Integer.parseInt(result.group(2));
-            Integer limit = stackLimits.get(item);
-            if (limit != null && count > limit) {
+            // MOD のアイテムは、まだゲームに登録していないので、登録した定義から求める
+            int limit = item.namespace().equals(modId) ? stackLimits.getOrDefault(item, 0) : backend.stacks().maxStackSize(item);
+            if (limit > 0 && count > limit) {
                 throw new CrossForgeException("CF2104", "レシピ '" + recipe + "' は " + item + " を " + count
                         + " 個作りますが、1 つの枠に重ねられるのは " + limit + " 個までです",
                         "src/common/resources/crossforge/recipes/" + recipe + ".json の count を " + limit + " 以下にします。耐久を持つアイテムは 1 です");

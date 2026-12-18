@@ -10,7 +10,7 @@ import net.reiga7953.crossforge.api.Target;
  */
 public interface CrossForgeBackend {
     /** この SPI の版。ランタイムが返す {@link #spiLevel()} と一致しなければ起動を止める（CF2001）。 */
-    int SPI_LEVEL = 1;
+    int SPI_LEVEL = 2;
 
     Target target();
 

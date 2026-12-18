@@ -1,5 +1,6 @@
 package net.reiga7953.crossforge.spi;
 
+import net.reiga7953.crossforge.api.Id;
 import net.reiga7953.crossforge.api.item.CrossItemStack;
 
 /**
@@ -10,4 +11,12 @@ public interface StackBackend {
     CrossItemStack wrap(Object nativeStack);
 
     Object unwrap(CrossItemStack stack);
+
+    /**
+     * ゲームに登録済みのアイテムを、1 つの枠に重ねられる数。レシピの結果を起動時に調べるのに使う（CF2104）。
+     *
+     * @param item このターゲットでのアイテムの ID
+     * @return 登録されていなければ 0
+     */
+    int maxStackSize(Id item);
 }

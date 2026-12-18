@@ -70,6 +70,11 @@ class CrossForgeRuntimeTest {
     }
 
     @Test
+    void asksTheGameAboutVanillaResults() {
+        assertEquals("CF2104", assertThrows(CrossForgeException.class, () -> runtime.initialize("vanillatest", "1.0", ctx -> { })).code());
+    }
+
+    @Test
     void acceptsRecipesWithinTheStackLimit() {
         runtime.initialize("stacktest", "1.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
@@ -249,7 +254,22 @@ class CrossForgeRuntimeTest {
 
         @Override
         public StackBackend stacks() {
-            throw new UnsupportedOperationException();
+            return new StackBackend() {
+                @Override
+                public net.reiga7953.crossforge.api.item.CrossItemStack wrap(Object nativeStack) {
+                    throw new UnsupportedOperationException();
+                }
+
+                @Override
+                public Object unwrap(net.reiga7953.crossforge.api.item.CrossItemStack stack) {
+                    throw new UnsupportedOperationException();
+                }
+
+                @Override
+                public int maxStackSize(Id item) {
+                    return item.toString().equals("minecraft:ender_pearl") ? 16 : item.toString().equals("minecraft:stick") ? 64 : 0;
+                }
+            };
         }
 
         @Override

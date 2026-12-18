@@ -3,6 +3,7 @@
 > **実装の状況**
 >
 > - `CrossForgeBackend` が持つのは `target`、`spiLevel`、`physicalSide`、`isDevelopment`、`warn`、`startupFailure`、`registry`、`stacks`。下のコード例のうち `capabilities`、`worlds`、`side`、`diagnostics`、`service`、`freeze` は無い。
+> - `StackBackend` には、ゲームに登録済みのアイテムの上限を返す `maxStackSize(Id)` もある。レシピの結果を起動時に調べるため（CF2104）に、1.0.0 で足した。このとき `SPI_LEVEL` を 2 にした。
 > - Capability の問い合わせと凍結は、ターゲットに依存しないので `crossforge-runtime-common` に移した。
 > - 1.12.2 の `CrossItemStack.damage` は、残り 0 になった時点で壊す処理を足している。`ItemStack#damageItem` だけだと、現代版より 1 回多く使えてしまう。
 > - 26.2 のブロックのドロップと採掘道具はデータパックで決まる。ランタイムが `BlockDef` からルートテーブルと `mineable` タグを組み立て、メモリ上のデータパックとして渡す。優先順位は MOD やデータパックより低いので、上書きできる。
@@ -15,7 +16,7 @@ SPI は「API の各 interface の実体を作る工場」と「プラットフ�
 package net.reiga7953.crossforge.spi;
 
 public interface CrossForgeBackend {
-    int SPI_LEVEL = 1;
+    int SPI_LEVEL = 2;
 
     Target target();
     int spiLevel();                       // ランタイムが実装した SPI の版
@@ -45,6 +46,8 @@ public interface StackBackend {
     /** プラットフォームの ItemStack を包む。引数は Object で受け、backend 内で型を確定する。 */
     CrossItemStack wrap(Object nativeStack);
     Object unwrap(CrossItemStack stack);
+    /** ゲームに登録済みのアイテムを 1 つの枠に重ねられる数。無ければ 0。 */
+    int maxStackSize(Id item);
 }
 ```
 
