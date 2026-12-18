@@ -73,12 +73,24 @@ class CrossForgeRuntimeTest {
     }
 
     @Test
+    void asksTheGameAboutVanillaResults() {
+        // バニラのアイテムの上限は、ランタイムが checkRecipeResults を呼ぶまで調べない
+        runtime.initialize("vanillatest", "1.0", ctx -> { });
+        assertEquals("CF2104", assertThrows(CrossForgeException.class, runtime::checkRecipeResults).code());
+        runtime.checkRecipeResults();
+    }
+
+    @Test
     void acceptsRecipesWithinTheStackLimit() {
         runtime.initialize("stacktest", "1.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
             r.item("hammer", ItemDef.create().maxStackSize(2));
             r.item("nugget", ItemDef.create());
         });
+        runtime.checkRecipeResults();
+        // 読めない行（broken、missing_count、not_a_number）は飛ばし、後ろに項目が増えた行は読む。MOD のアイテムは初期化の中で調べる
+        assertEquals(Arrays.asList("stacktest:future stacktest:nugget 9/64", "stacktest:hammers stacktest:hammer 2/2",
+                "stacktest:nuggets stacktest:nugget 9/64"), runtime.checkedRecipes());
     }
 
     @Test
@@ -263,7 +275,22 @@ class CrossForgeRuntimeTest {
 
         @Override
         public StackBackend stacks() {
-            throw new UnsupportedOperationException();
+            return new StackBackend() {
+                @Override
+                public net.reiga7953.crossforge.api.item.CrossItemStack wrap(Object nativeStack) {
+                    throw new UnsupportedOperationException();
+                }
+
+                @Override
+                public Object unwrap(net.reiga7953.crossforge.api.item.CrossItemStack stack) {
+                    throw new UnsupportedOperationException();
+                }
+
+                @Override
+                public int maxStackSize(Id item) {
+                    return item.toString().equals("minecraft:ender_pearl") ? 16 : item.toString().equals("minecraft:stick") ? 64 : 0;
+                }
+            };
         }
 
         @Override

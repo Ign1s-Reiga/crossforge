@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -141,6 +142,13 @@ public final class ForgeBackend implements CrossForgeBackend, RegistryBackend, S
     @Override
     public NetworkBackend network() {
         return network;
+    }
+
+    /** 種類をメタデータ値で分けるアイテムも、上限は種類によらない。 */
+    @Override
+    public int maxStackSize(Id item) {
+        Item found = Item.REGISTRY.getObject(new ResourceLocation(item.namespace(), item.path()));
+        return found == null ? 0 : new ItemStack(found).getMaxStackSize();
     }
 
     /** 登録したすべてのアイテム。ブロックのアイテムも含む。 */

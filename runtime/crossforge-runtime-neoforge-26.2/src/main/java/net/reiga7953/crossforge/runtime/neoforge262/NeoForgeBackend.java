@@ -168,6 +168,11 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
         return attachment;
     }
 
+    @Override
+    public int maxStackSize(Id item) {
+        return BuiltInRegistries.ITEM.getOptional(NativeValues.identifier(item)).map(Item::getDefaultMaxStackSize).orElse(0);
+    }
+
     /** 最初の登録イベントは全 MOD の構築が終わったあとに来るので、ここで登録を締め切る。 */
     void onRegister(RegisterEvent event) {
         CrossForgeRuntime.get().freeze();

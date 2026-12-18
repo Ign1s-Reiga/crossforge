@@ -44,6 +44,7 @@ import java.util.Properties;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -55,6 +56,8 @@ public final class CrossForgeRuntime {
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]+(/[a-z0-9_]+)*");
     /** 生成器が MOD の JAR に書く、2 個以上を作るレシピの結果の一覧。古い CLI で作った MOD には無い。 */
     static final String RECIPE_RESULTS = "META-INF/crossforge/%s/recipe-results.properties";
+    /** {@link #RECIPE_RESULTS} の値。作るアイテムと個数を空白で区切る。 */
+    private static final Pattern RECIPE_RESULT = Pattern.compile("(\\S+)\\s+([0-9]{1,9})(\\s.*)?");
 
     private static CrossForgeRuntime instance;
 
@@ -67,6 +70,9 @@ public final class CrossForgeRuntime {
     private final Map<Id, DataKey<?>> dataKeys = new HashMap<>();
     /** 登録したアイテムの、1 つの枠に重ねられる数。 */
     private final Map<Id, Integer> stackLimits = new HashMap<>();
+    private final List<String> checkedRecipes = new ArrayList<>();
+    /** {@link #checkRecipeResults()} を待っている、バニラのアイテムを作るレシピ。 */
+    private final List<RecipeResult> vanillaResults = new ArrayList<>();
     private boolean frozen;
 
     CrossForgeRuntime(CrossForgeBackend backend, boolean strict) {
@@ -125,7 +131,23 @@ public final class CrossForgeRuntime {
                 modules.put(Attachments.class, registrar);
             }
             mod.onInitialize(new RuntimeModContext(this, modId, modules));
-            checkRecipeResults(modId, mod);
+            readRecipeResults(modId, mod);
+        } catch (CrossForgeException e) {
+            throw backend.startupFailure(e);
+        }
+    }
+
+    /**
+     * バニラのアイテムを作るレシピの結果を調べる。バニラのアイテムの上限は、26.2 ではサーバーがデータパックを読み込むまで決まらないので、
+     * ターゲット別のランタイムが、上限を読めるようになった時点で呼ぶ。何度呼んでもよい。
+     */
+    public synchronized void checkRecipeResults() {
+        List<RecipeResult> results = new ArrayList<>(vanillaResults);
+        vanillaResults.clear();
+        try {
+            for (RecipeResult result : results) {
+                result.check(backend.stacks().maxStackSize(result.item));
+            }
         } catch (CrossForgeException e) {
             throw backend.startupFailure(e);
         }
@@ -133,9 +155,10 @@ public final class CrossForgeRuntime {
 
     /**
      * 1 つの枠に重ねられる数を超えて作るレシピを拒む。26.2 は何も作らず、1.12.2 は重ねて作るので、どちらでも起動を止めて揃える。
-     * アイテムの上限はコードで決まり、生成器には分からないため、登録が済んだここで調べる。
+     * MOD のアイテムは、上限がコードで決まり生成器には分からないので、登録が済んだここで調べる。バニラのアイテムは
+     * {@link #checkRecipeResults()} まで待つ。
      */
-    private void checkRecipeResults(String modId, ModInitializer mod) {
+    private void readRecipeResults(String modId, ModInitializer mod) {
         Properties results = new Properties();
         try (InputStream in = mod.getClass().getClassLoader().getResourceAsStream(String.format(RECIPE_RESULTS, modId))) {
             if (in == null) {
@@ -146,11 +169,45 @@ public final class CrossForgeRuntime {
             throw new UncheckedIOException(e);
         }
         for (String recipe : new TreeSet<>(results.stringPropertyNames())) {
-            String[] result = results.getProperty(recipe).split(" ");
-            Id item = Id.of(modId, result[0]);
-            int count = Integer.parseInt(result[1]);
-            Integer limit = stackLimits.get(item);
-            if (limit != null && count > limit) {
+            // 読めない行は飛ばす。後の版の CLI が項目を足しても、起動は止めない
+            Matcher line = RECIPE_RESULT.matcher(results.getProperty(recipe).trim());
+            if (!line.matches()) {
+                continue;
+            }
+            Id item;
+            try {
+                // rc.3 までの CLI は、MOD のアイテムを名前空間なしで書いた
+                item = line.group(1).indexOf(':') < 0 ? Id.of(modId, line.group(1)) : Id.parse(line.group(1));
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            RecipeResult result = new RecipeResult(modId, recipe, item, Integer.parseInt(line.group(2)));
+            if (item.namespace().equals(modId)) {
+                result.check(stackLimits.getOrDefault(item, 0));
+            } else {
+                vanillaResults.add(result);
+            }
+        }
+    }
+
+    /** レシピが作るアイテムと個数。 */
+    private final class RecipeResult {
+        final String modId;
+        final String recipe;
+        final Id item;
+        final int count;
+
+        RecipeResult(String modId, String recipe, Id item, int count) {
+            this.modId = modId;
+            this.recipe = recipe;
+            this.item = item;
+            this.count = count;
+        }
+
+        /** @param limit 上限。分からなければ 0 */
+        void check(int limit) {
+            checkedRecipes.add(modId + ":" + recipe + " " + item + " " + count + "/" + limit);
+            if (limit > 0 && count > limit) {
                 throw new CrossForgeException("CF2104", "レシピ '" + recipe + "' は " + item + " を " + count
                         + " 個作りますが、1 つの枠に重ねられるのは " + limit + " 個までです",
                         "src/common/resources/crossforge/recipes/" + recipe + ".json の count を " + limit + " 以下にします。耐久を持つアイテムは 1 です");
@@ -197,6 +254,11 @@ public final class CrossForgeRuntime {
     /** これ以降の登録を拒否する。プラットフォームが登録を始める直前に呼ぶ。何度呼んでもよい。 */
     public synchronized void freeze() {
         frozen = true;
+    }
+
+    /** 起動時に結果の個数を調べたレシピ。"MOD ID:レシピ アイテム 個数/上限" の形。適合性テストと診断のために公開する。 */
+    public synchronized List<String> checkedRecipes() {
+        return new ArrayList<>(checkedRecipes);
     }
 
     /** 登録済みのデータキー。無ければ null。適合性テストと診断のために公開する。 */

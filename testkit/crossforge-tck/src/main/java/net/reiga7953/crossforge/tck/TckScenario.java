@@ -101,6 +101,16 @@ public final class TckScenario {
         bell(host, seen);
         materials(host, seen);
         seen.put("content.unusable", unusableContent(host));
+        // TCK の MOD の recipe-results.properties。上限の内にある行と、読めない行がある
+        List<String> checked = new ArrayList<>();
+        for (String recipe : CrossForgeRuntime.get().checkedRecipes()) {
+            if (recipe.startsWith(TckMod.MOD_ID + ":")) {
+                checked.add(recipe);
+            }
+        }
+        // MOD のアイテムは初期化の中で、バニラのアイテムはあとで調べるので、順に意味は無い
+        checked.sort(null);
+        seen.put("recipes.checked", checked);
 
         // 再起動後の確認のために残しておく
         host.holdNew(BELL);
