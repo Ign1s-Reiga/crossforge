@@ -122,17 +122,17 @@ public final class CrossForgeRuntime {
     /**
      * バニラのアイテムを作るレシピの結果を調べる。バニラのアイテムの上限は、26.2 ではサーバーがデータパックを読み込むまで決まらないので、
      * ターゲット別のランタイムが、上限を読めるようになった時点で呼ぶ。何度呼んでもよい。
+     * 失敗したレシピは残すので、シングルプレイで別のワールドを開いても、また止める。
      */
     public synchronized void checkRecipeResults() {
-        List<RecipeResult> results = new ArrayList<>(vanillaResults);
-        vanillaResults.clear();
         try {
-            for (RecipeResult result : results) {
+            for (RecipeResult result : vanillaResults) {
                 result.check(backend.stacks().maxStackSize(result.item));
             }
         } catch (CrossForgeException e) {
             throw backend.startupFailure(e);
         }
+        vanillaResults.clear();
     }
 
     /**
