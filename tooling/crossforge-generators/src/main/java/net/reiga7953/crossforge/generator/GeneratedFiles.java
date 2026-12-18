@@ -120,6 +120,9 @@ public final class GeneratedFiles {
     /** 消えたものは飛ばし、読めないものは診断にする。 */
     private static FileVisitResult unreadable(Path path, IOException e) {
         if (e instanceof NoSuchFileException) {
+            if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+                throw linked(path);
+            }
             return FileVisitResult.CONTINUE;
         }
         throw new DiagnosticException(Diagnostic.error("CF1006", "リンクかどうかを確かめられないため、処理を止めました: " + e, path.toString(),
@@ -133,10 +136,24 @@ public final class GeneratedFiles {
             existing = existing.getParent();
         }
         // isSymbolicLink は Windows のジャンクションを見分けられないため、実際のパスで比べる
-        if (!existing.toRealPath().equals(project.toRealPath().resolve(project.relativize(existing)).normalize())) {
-            throw new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、処理を止めました", existing.toString(),
-                    "リンクの先を書き換えないための確認です。リンクを削除してから、もう一度実行します"));
+        Path real;
+        try {
+            real = existing.toRealPath();
+        } catch (NoSuchFileException e) {
+            // 先が無いリンクは、リンクそのものが残っている。本当に消えたものだけを、呼び出し側が飛ばせるように返す
+            if (!Files.exists(existing, LinkOption.NOFOLLOW_LINKS)) {
+                throw e;
+            }
+            throw linked(existing);
         }
+        if (!real.equals(project.toRealPath().resolve(project.relativize(existing)).normalize())) {
+            throw linked(existing);
+        }
+    }
+
+    private static DiagnosticException linked(Path path) {
+        return new DiagnosticException(Diagnostic.error("CF1006", "生成先がリンクになっているため、処理を止めました", path.toString(),
+                "リンクの先を書き換えないための確認です。リンクを削除してから、もう一度実行します"));
     }
 
     /** 前回の生成で作られ、今回は作られなかったファイルを消す。対象は generated/ の中だけ。 */

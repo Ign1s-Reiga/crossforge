@@ -86,6 +86,18 @@ class ProjectBuildTest {
         assertFalse(Files.exists(root.resolve(".crossforge/logs/common.log")));
     }
 
+    /** 先が消えたリンクも、リンクそのものは残っているので止める。 */
+    @Test
+    void stopsAtALinkWhoseTargetIsGone() throws Exception {
+        writeProject("1.0");
+        Path gone = Files.createDirectories(temp.resolve("gone"));
+        Files.createDirectories(root.resolve(".crossforge/common"));
+        link(root.resolve(".crossforge/common/build"), gone);
+        Files.delete(gone);
+        assertEquals("CF1006", code());
+        assertFalse(Files.exists(gone));
+    }
+
     /** 読めないフォルダは、リンクかどうかを確かめられないので止める。権限で読めなくできる POSIX でだけ調べる。 */
     @Test
     void stopsAtAFolderItCannotRead() throws Exception {
