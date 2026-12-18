@@ -61,6 +61,7 @@ public final class CrossForgeRuntime {
     private final Map<Id, DataKey<?>> dataKeys = new HashMap<>();
     /** 登録したアイテムの、1 つの枠に重ねられる数。 */
     private final Map<Id, Integer> stackLimits = new HashMap<>();
+    private final List<String> checkedRecipes = new ArrayList<>();
     private boolean frozen;
 
     CrossForgeRuntime(CrossForgeBackend backend, boolean strict) {
@@ -146,6 +147,7 @@ public final class CrossForgeRuntime {
             int count = Integer.parseInt(result.group(2));
             // MOD のアイテムは、まだゲームに登録していないので、登録した定義から求める
             int limit = item.namespace().equals(modId) ? stackLimits.getOrDefault(item, 0) : backend.stacks().maxStackSize(item);
+            checkedRecipes.add(modId + ":" + recipe + " " + item + " " + count + "/" + limit);
             if (limit > 0 && count > limit) {
                 throw new CrossForgeException("CF2104", "レシピ '" + recipe + "' は " + item + " を " + count
                         + " 個作りますが、1 つの枠に重ねられるのは " + limit + " 個までです",
@@ -183,6 +185,11 @@ public final class CrossForgeRuntime {
     /** これ以降の登録を拒否する。プラットフォームが登録を始める直前に呼ぶ。何度呼んでもよい。 */
     public synchronized void freeze() {
         frozen = true;
+    }
+
+    /** 起動時に結果の個数を調べたレシピ。"MOD ID:レシピ アイテム 個数/上限" の形。適合性テストと診断のために公開する。 */
+    public synchronized List<String> checkedRecipes() {
+        return new ArrayList<>(checkedRecipes);
     }
 
     /** 登録済みのデータキー。無ければ null。適合性テストと診断のために公開する。 */

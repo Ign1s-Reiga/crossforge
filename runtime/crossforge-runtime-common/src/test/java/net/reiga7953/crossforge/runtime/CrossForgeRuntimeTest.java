@@ -81,6 +81,9 @@ class CrossForgeRuntimeTest {
             r.item("hammer", ItemDef.create().maxStackSize(2));
             r.item("nugget", ItemDef.create());
         });
+        // 読めない行（broken、missing_count、not_a_number）は飛ばし、後ろに項目が増えた行は読む
+        assertEquals(Arrays.asList("stacktest:future stacktest:nugget 9/64", "stacktest:hammers stacktest:hammer 2/2",
+                "stacktest:nuggets stacktest:nugget 9/64"), runtime.checkedRecipes());
     }
 
     @Test
