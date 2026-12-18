@@ -77,7 +77,8 @@ class CrossForgeRuntimeTest {
         // バニラのアイテムの上限は、ランタイムが checkRecipeResults を呼ぶまで調べない
         runtime.initialize("vanillatest", "1.0", ctx -> { });
         assertEquals("CF2104", assertThrows(CrossForgeException.class, runtime::checkRecipeResults).code());
-        runtime.checkRecipeResults();
+        // シングルプレイで別のワールドを開いたときも、また止める
+        assertEquals("CF2104", assertThrows(CrossForgeException.class, runtime::checkRecipeResults).code());
     }
 
     @Test
