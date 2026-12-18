@@ -4,7 +4,10 @@ import net.reiga7953.crossforge.project.Diagnostic;
 import net.reiga7953.crossforge.project.DiagnosticException;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.FileSystemException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -12,15 +15,21 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 /** 生成先フォルダ。フォルダの外への書き込みを拒否し、内容が変わらないファイルには触れない。 */
 public final class GeneratedFiles {
+    /** 使用中のファイルの置き換えを試す回数と間隔。合わせて 2 秒ほど待つ。 */
+    private static final int REPLACE_ATTEMPTS = 20;
+    private static final long REPLACE_INTERVAL_MILLIS = 100;
+
     private final Path project;
     private final Path root;
     private final Set<Path> written = new HashSet<>();
@@ -40,14 +49,49 @@ public final class GeneratedFiles {
         written.add(file);
         if (!Files.exists(file) || !Arrays.equals(Files.readAllBytes(file), content)) {
             Files.createDirectories(file.getParent());
-            // 上書きせずに置き換える。ハードリンクだった場合に、共有している中身を書き換えない
-            Path temporary = Files.createTempFile(file.getParent(), ".crossforge", ".tmp");
-            try {
-                Files.write(temporary, content);
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
-            } finally {
-                Files.deleteIfExists(temporary);
+            replace(file, content);
+        }
+    }
+
+    /**
+     * 上書きせずに置き換える。ハードリンクだった場合に、共有している中身を書き換えない。
+     * Windows では、ほかのプログラム（ウイルス対策の検査など）が開いている間は置き換えられないので、少し待ってやり直す。
+     */
+    private static void replace(Path file, byte[] content) throws IOException {
+        // createTempFile は権限を 600 にするので、ふつうのファイルと同じく umask に従って作る
+        Path temporary = file.resolveSibling("." + file.getFileName() + "." + UUID.randomUUID() + ".tmp");
+        try {
+            Files.write(temporary, content, StandardOpenOption.CREATE_NEW);
+            if (Files.exists(file) && file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+                Files.setPosixFilePermissions(temporary, Files.getPosixFilePermissions(file));
             }
+            for (int attempt = 1; ; attempt++) {
+                try {
+                    Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+                    return;
+                } catch (FileSystemException e) {
+                    // 使用中は AccessDeniedException か、種類の無い FileSystemException になる
+                    if (!(e instanceof AccessDeniedException) && e.getClass() != FileSystemException.class) {
+                        throw e;
+                    }
+                    if (attempt == REPLACE_ATTEMPTS) {
+                        throw new DiagnosticException(Diagnostic.error("CF1007", "ほかのプログラムが使っているため、生成物を置き換えられません",
+                                file.toString(), "このファイルを開いているエディターやツールを閉じてから、もう一度実行します", "元のエラー: " + e.getMessage()));
+                    }
+                    pause();
+                }
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private static void pause() throws InterruptedIOException {
+        try {
+            Thread.sleep(REPLACE_INTERVAL_MILLIS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new InterruptedIOException("生成物の置き換えを待つ間に中断されました");
         }
     }
 

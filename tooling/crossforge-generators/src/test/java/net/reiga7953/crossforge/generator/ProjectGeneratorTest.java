@@ -22,9 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class ProjectGeneratorTest {
     private static final String RECIPE = "src/common/resources/crossforge/recipes/hammer.json";
+    private static final String GENERATED_RECIPE = ".crossforge/targets/neoforge-26.2/generated/resources/data/testmod/recipe/hammer.json";
 
     @TempDir
     Path root;
@@ -236,6 +238,46 @@ class ProjectGeneratorTest {
         generate();
         assertEquals("keep", Files.readString(root.resolve("outside/precious.txt")));
         assertEquals(expected, Files.readString(recipe));
+    }
+
+    /** Windows の FileInputStream は、削除の共有を許さずに開く。エディターやウイルス対策の検査と同じく、置き換えを妨げる。 */
+    @Test
+    void waitsForAFileThatAnotherProgramHolds() throws Exception {
+        assumeTrue(System.getProperty("os.name").startsWith("Windows"));
+        generate();
+        Path recipe = root.resolve(GENERATED_RECIPE);
+        write(RECIPE, Files.readString(root.resolve(RECIPE)).replace("\"count\": 2", "\"count\": 3"));
+        try (java.io.FileInputStream held = new java.io.FileInputStream(recipe.toFile())) {
+            assertEquals("CF1007", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
+        }
+        java.io.FileInputStream held = new java.io.FileInputStream(recipe.toFile());
+        Thread release = new Thread(() -> {
+            try {
+                Thread.sleep(300);
+                held.close();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        release.start();
+        // 少し待つあいだに閉じられれば、置き換えられる
+        generate();
+        release.join();
+        assertTrue(Files.readString(recipe).contains("\"count\": 3"));
+    }
+
+    @Test
+    void keepsPermissionsWhenReplacingFiles() throws Exception {
+        assumeTrue(java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix"));
+        generate();
+        Path recipe = root.resolve(GENERATED_RECIPE);
+        Path plain = Files.write(root.resolve("plain.txt"), new byte[0]);
+        assertEquals(Files.getPosixFilePermissions(plain), Files.getPosixFilePermissions(recipe));
+        java.util.Set<java.nio.file.attribute.PosixFilePermission> chosen = java.nio.file.attribute.PosixFilePermissions.fromString("rwxr-x---");
+        Files.setPosixFilePermissions(recipe, chosen);
+        write(RECIPE, Files.readString(root.resolve(RECIPE)).replace("\"count\": 2", "\"count\": 3"));
+        generate();
+        assertEquals(chosen, Files.getPosixFilePermissions(recipe));
     }
 
     /** Windows では、管理者権限なしで作れるジャンクションを使う。 */
