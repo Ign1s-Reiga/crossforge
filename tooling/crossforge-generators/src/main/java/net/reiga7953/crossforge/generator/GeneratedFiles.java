@@ -128,8 +128,9 @@ public final class GeneratedFiles {
     /**
      * 生成先の中に、リンクが 1 つも無いことを確かめる。Gradle のように、生成先の中へ自由に書き込むツールを起動する前に呼ぶ。
      * ディレクトリは実際のパスで比べ、ジャンクションの先へは入らない。
-     * shortcut: ハードリンクは調べない。Windows の標準 API ではリンク数を読めず、Gradle のプラグインが自分でハードリンクを作らないかも
-     * 確かめていないため。問題になれば、Gradle を起動する前に出力のフォルダを消す
+     * shortcut: ハードリンクは調べない。ZIP と Git はハードリンクを運べず、tar も既定ではフォルダの外を指すハードリンクを作らないので、
+     * 受け取った MOD に仕込むのは難しい。Windows の標準 API ではリンク数を読めない。仕込める経路が見つかったら、POSIX では
+     * unix:nlink を調べ、Windows では Gradle を起動する前に出力のフォルダを消す
      */
     public void rejectLinksInside() throws IOException {
         rejectLinks(root);
