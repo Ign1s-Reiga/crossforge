@@ -64,7 +64,6 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     }
 
     private static final Logger LOG = LoggerFactory.getLogger("CrossForge");
-    private static final Target TARGET = Target.of("neoforge", "1.21.1");
 
     private final NeoForgeNetwork network = new NeoForgeNetwork();
     private final List<Pending<ItemDef, CrossItem>> items = new ArrayList<>();
@@ -76,7 +75,7 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
 
     @Override
     public Target target() {
-        return TARGET;
+        return Target.NEOFORGE_1_21_1;
     }
 
     @Override
