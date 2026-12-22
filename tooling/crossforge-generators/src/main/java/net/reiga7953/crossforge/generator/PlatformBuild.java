@@ -109,8 +109,8 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
 
                 dependencies {
                     compileOnly(commonClasses)
-                    compileOnly("net.reiga7953:crossforge-runtime-common:{{crossforge}}")
-                    runtimeOnly("net.reiga7953:crossforge-runtime-{{target}}:{{crossforge}}{{classifier}}")
+                    compileOnly("net.reiga7953:crossforge2-runtime-common:{{crossforge}}")
+                    runtimeOnly("net.reiga7953:crossforge2-runtime-{{target}}:{{crossforge}}{{classifier}}")
                 }
 
                 // 配布する JAR。{{productionJar}} が共通コードまで書き換えても、ここで元のクラスファイルに戻す

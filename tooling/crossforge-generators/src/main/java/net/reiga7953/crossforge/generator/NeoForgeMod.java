@@ -11,7 +11,7 @@ record NeoForgeMod() implements Generator {
                 // crossforge が生成したファイル。手で編集しない
                 package {{package}};
 
-                import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
+                import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
                 import net.neoforged.fml.common.Mod;
 
                 @Mod("{{id}}")
@@ -39,7 +39,7 @@ record NeoForgeMod() implements Generator {
                 displayName = "{{name}}"
 
                 [[dependencies.{{id}}]]
-                modId = "crossforge"
+                modId = "crossforge2"
                 type = "required"
                 versionRange = "{{range}}"
                 ordering = "AFTER"

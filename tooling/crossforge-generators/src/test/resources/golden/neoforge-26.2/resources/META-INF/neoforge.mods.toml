@@ -9,7 +9,7 @@ version = "1.2.3"
 displayName = "Test Mod"
 
 [[dependencies.testmod]]
-modId = "crossforge"
+modId = "crossforge2"
 type = "required"
 versionRange = "[<crossforge>,3.0)"
 ordering = "AFTER"

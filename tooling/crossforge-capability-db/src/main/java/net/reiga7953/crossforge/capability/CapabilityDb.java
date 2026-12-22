@@ -1,6 +1,6 @@
 package net.reiga7953.crossforge.capability;
 
-import net.reiga7953.crossforge.api.CapabilityStatus;
+import net.reiga7953.crossforge2.api.CapabilityStatus;
 import org.tomlj.Toml;
 import org.tomlj.TomlArray;
 import org.tomlj.TomlParseResult;

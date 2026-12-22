@@ -14,7 +14,7 @@ import java.util.List;
 
 /** 生成する @Mod クラスが mod.entrypoint を new して渡せるかを調べる。ここで見つければ、生成コードのコンパイルエラーにならずに済む。 */
 public final class EntrypointCheck {
-    private static final String INITIALIZER = "net/reiga7953/crossforge/api/ModInitializer";
+    private static final String INITIALIZER = "net/reiga7953/crossforge2/api/ModInitializer";
 
     private EntrypointCheck() {
     }
@@ -46,7 +46,7 @@ public final class EntrypointCheck {
             problems.add("引数の無い public なコンストラクタを用意します");
         }
         if (!isInitializer(classes, reader)) {
-            problems.add("net.reiga7953.crossforge.api.ModInitializer を implements します");
+            problems.add("net.reiga7953.crossforge2.api.ModInitializer を implements します");
         }
         return problems.isEmpty() ? List.of() : List.of(Diagnostic.error("CF1002", "mod.entrypoint の " + entrypoint + " は MOD の入口として使えません",
                 location, problems.get(0), problems.subList(1, problems.size()).toArray(String[]::new)));

@@ -1,4 +1,4 @@
 dependencies {
-    api(project(":crossforge-core"))
+    api(project(":crossforge2-core"))
     implementation(libs.tomlj)
 }

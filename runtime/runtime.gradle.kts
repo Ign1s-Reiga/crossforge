@@ -28,9 +28,9 @@ val bundled = bundledConfiguration("bundled")
 val tckBundled = bundledConfiguration("tckBundled").apply { isTransitive = false }
 
 dependencies {
-    "compileOnly"("net.reiga7953:crossforge-runtime-common")
-    bundled("net.reiga7953:crossforge-runtime-common")
-    tckBundled("net.reiga7953:crossforge-tck")
+    "compileOnly"("net.reiga7953:crossforge2-runtime-common")
+    bundled("net.reiga7953:crossforge2-runtime-common")
+    tckBundled("net.reiga7953:crossforge2-tck")
 }
 
 tck.compileClasspath += main.output + main.compileClasspath + tckBundled
@@ -59,7 +59,7 @@ tasks.named<Jar>("jar") {
 }
 
 tasks.register<Jar>("tckJar") {
-    archiveBaseName = "crossforge-tck-$target"
+    archiveBaseName = "crossforge2-tck-$target"
     destinationDirectory = layout.buildDirectory.dir("tck")
     from(tck.output)
     from(tckBundled.elements.map { files -> files.map { zipTree(it) } }) { exclude("META-INF/MANIFEST.MF", "META-INF/LICENSE") }
@@ -74,7 +74,7 @@ extensions.configure<PublishingExtension> {
     }
 }
 
-// ---- 適合性テスト。dedicated server を 2 回起動し、観測結果を testkit/crossforge-tck/expected と比べる
+// ---- 適合性テスト。dedicated server を 2 回起動し、観測結果を testkit/crossforge2-tck/expected と比べる
 
 val tckServer = layout.buildDirectory.dir("tck/server")
 val exampleMod = file("../../examples/example-mod/build/crossforge/examplemod-1.0-$target.jar")
@@ -115,7 +115,7 @@ tasks.register("tck") {
 fun compareTckResults(vararg names: String) {
     for (name in names) {
         val actual = tckServer.get().file("tck-results/$name").asFile
-        val expected = file("../../testkit/crossforge-tck/expected/$name")
+        val expected = file("../../testkit/crossforge2-tck/expected/$name")
         if (!actual.exists()) {
             throw GradleException("$name が出力されていません。サーバーのログを確認してください: ${tckServer.get()}/logs")
         }

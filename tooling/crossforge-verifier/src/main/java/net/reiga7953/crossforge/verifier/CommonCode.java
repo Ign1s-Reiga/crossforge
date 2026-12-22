@@ -32,7 +32,7 @@ import java.util.stream.Stream;
  * @param diagnostics  プラットフォームへの参照（CF1101）
  */
 public record CommonCode(Map<String, String> required, Set<String> guarded, List<Diagnostic> diagnostics) {
-    private static final String CAPABILITIES = "net/reiga7953/crossforge/api/Capabilities";
+    private static final String CAPABILITIES = "net/reiga7953/crossforge2/api/Capabilities";
     private static final int CONSTANT_UTF8 = 1;
 
     // 型の参照はコンパイルの時点で失敗するので、ここで見つかるのは主に文字列によるリフレクション

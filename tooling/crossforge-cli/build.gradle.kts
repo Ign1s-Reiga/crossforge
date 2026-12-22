@@ -23,7 +23,7 @@ tasks.jar {
 // 生成するビルドが参照する成果物。ランタイムは独立したビルドなので、先にそれぞれ publish しておく
 val localRepository = rootProject.layout.buildDirectory.dir("maven")
 val publishLibraries = rootProject.subprojects.filter { it.projectDir.parentFile.name in listOf("api", "spi") }.map { "${it.path}:publish" } +
-        ":crossforge-runtime-common:publish"
+        ":crossforge2-runtime-common:publish"
 
 tasks.run<JavaExec> {
     dependsOn(publishLibraries)
@@ -33,7 +33,7 @@ tasks.run<JavaExec> {
 
 // ランタイムは独立したビルドなので、先に publish していないと配布物に入れられない
 val runtimeJars = listOf("neoforge-1.21.1", "neoforge-26.2").map { target ->
-    localRepository.map { it.file("net/reiga7953/crossforge-runtime-$target/${project.version}/crossforge-runtime-$target-${project.version}.jar") }
+    localRepository.map { it.file("net/reiga7953/crossforge2-runtime-$target/${project.version}/crossforge2-runtime-$target-${project.version}.jar") }
 }
 
 distributions.main {
@@ -68,6 +68,6 @@ tasks.assemble { setDependsOn(listOf(tasks.jar, "sourcesJar")) }
 
 fun Task.checkRuntimes() = doFirst {
     runtimeJars.map { it.get().asFile }.filterNot(File::exists).forEach {
-        throw GradleException("$it がありません。先に ./gradlew -p runtime/crossforge-runtime-<ターゲット> publish を実行してください")
+        throw GradleException("$it がありません。先に ./gradlew -p runtime/crossforge2-runtime-<ターゲット> publish を実行してください")
     }
 }

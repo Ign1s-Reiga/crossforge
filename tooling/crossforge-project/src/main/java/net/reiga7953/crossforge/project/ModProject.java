@@ -29,7 +29,7 @@ public record ModProject(Path root, String id, String name, String version, Stri
 
     private static final Pattern MOD_ID = Pattern.compile("[a-z][a-z0-9_]{1,63}");
     /** Minecraft、ローダー、CrossForge が使う ID。MOD の ID にすると、登録やリソースがぶつかる。 */
-    private static final Set<String> RESERVED_IDS = Set.of("cf", "crossforge", "minecraft", "mcp", "fml", "forge", "neoforge");
+    private static final Set<String> RESERVED_IDS = Set.of("cf", "crossforge", "crossforge2", "minecraft", "mcp", "fml", "forge", "neoforge");
     private static final Pattern VERSION = Pattern.compile("[0-9A-Za-z][0-9A-Za-z._+-]*");
     private static final Pattern CLASS_NAME = Pattern.compile("([A-Za-z_][A-Za-z0-9_]*\\.)+[A-Za-z_][A-Za-z0-9_]*");
     private static final Pattern API_VERSION = Pattern.compile("[0-9]+\\.[0-9]+");
