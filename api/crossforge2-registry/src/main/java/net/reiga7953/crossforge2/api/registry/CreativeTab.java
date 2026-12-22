@@ -1,15 +1,15 @@
 package net.reiga7953.crossforge2.api.registry;
 
-/**
- * クリエイティブタブの中立な区分。近い実タブへ写すので、並ぶタブの名前はターゲットによって違う。
- */
+/** クリエイティブタブ。どのターゲットでも、同じ名前のバニラのタブに並ぶ。 */
 public enum CreativeTab {
     BUILDING_BLOCKS,
-    DECORATIONS,
-    REDSTONE,
-    TOOLS,
+    COLORED_BLOCKS,
+    NATURAL_BLOCKS,
+    FUNCTIONAL_BLOCKS,
+    REDSTONE_BLOCKS,
+    TOOLS_AND_UTILITIES,
     COMBAT,
-    FOOD,
-    MATERIALS,
-    MISC
+    FOOD_AND_DRINKS,
+    INGREDIENTS,
+    SPAWN_EGGS
 }

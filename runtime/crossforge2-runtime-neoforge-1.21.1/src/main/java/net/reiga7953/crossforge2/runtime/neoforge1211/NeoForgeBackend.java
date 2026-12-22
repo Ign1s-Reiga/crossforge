@@ -227,12 +227,15 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
     private static ResourceKey<CreativeModeTab> tab(CreativeTab tab) {
         return switch (tab) {
             case BUILDING_BLOCKS -> CreativeModeTabs.BUILDING_BLOCKS;
-            case DECORATIONS -> CreativeModeTabs.FUNCTIONAL_BLOCKS;
-            case REDSTONE -> CreativeModeTabs.REDSTONE_BLOCKS;
-            case TOOLS -> CreativeModeTabs.TOOLS_AND_UTILITIES;
+            case COLORED_BLOCKS -> CreativeModeTabs.COLORED_BLOCKS;
+            case NATURAL_BLOCKS -> CreativeModeTabs.NATURAL_BLOCKS;
+            case FUNCTIONAL_BLOCKS -> CreativeModeTabs.FUNCTIONAL_BLOCKS;
+            case REDSTONE_BLOCKS -> CreativeModeTabs.REDSTONE_BLOCKS;
+            case TOOLS_AND_UTILITIES -> CreativeModeTabs.TOOLS_AND_UTILITIES;
             case COMBAT -> CreativeModeTabs.COMBAT;
-            case FOOD -> CreativeModeTabs.FOOD_AND_DRINKS;
-            case MATERIALS, MISC -> CreativeModeTabs.INGREDIENTS;
+            case FOOD_AND_DRINKS -> CreativeModeTabs.FOOD_AND_DRINKS;
+            case INGREDIENTS -> CreativeModeTabs.INGREDIENTS;
+            case SPAWN_EGGS -> CreativeModeTabs.SPAWN_EGGS;
         };
     }
 
