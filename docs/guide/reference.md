@@ -98,7 +98,7 @@ MessageToServer<Integer> release = net.toServer("release", number, (n, use) -> {
 });
 ```
 
-- クライアントからは `release.send(5)`、サーバーからは `charge.send(player, 5)` か `charge.sendToAll(5)` で送ります。送れない側で呼ぶと CF2302 の例外になります。
+- クライアントからは `release.send(5)`、サーバーからは `charge.send(player, 5)` か `charge.sendToAll(5)` で送ります。送れない側や、ゲームのメインスレッド以外で呼ぶと CF2302 の例外になります。シングルプレイでも、クライアントの処理からクライアントに送ることはできません。
 - 処理はゲームのメインスレッドで、届いた順に呼ばれます。
 - 読み書きできる型は、真偽値、`int`、`long`、`float`、`double`、文字列、バイト列です。`MessageCodec` では、書いた順に同じ型で読みます。
 - 1 つのメッセージは 30000 バイトまでです。超えると、送る側で例外になります。

@@ -8,6 +8,10 @@ final class ClientNetwork {
     private ClientNetwork() {
     }
 
+    static boolean isMainThread() {
+        return Minecraft.getMinecraft().isCallingFromMinecraftThread();
+    }
+
     static void receive(byte[] data) {
         Minecraft client = Minecraft.getMinecraft();
         client.addScheduledTask(() -> {

@@ -3,7 +3,7 @@
 > **実装の状況**
 >
 > - `CrossForgeBackend` が持つのは `target`、`spiLevel`、`physicalSide`、`isDevelopment`、`warn`、`startupFailure`、`registry`、`stacks`、`network`、`attachments`。下のコード例のうち `capabilities`、`worlds`、`side`、`diagnostics`、`service`、`freeze` は無い。
-> - SPI の版は 3。API 1.1 の `NetworkBackend` と `AttachmentBackend` を足した。`AttachmentBackend` を提供しないターゲットは、`attachments` を空のままにする。1.0.0 の SPI（版 2）とは別物として、版を分けている。
+> - SPI の版は 4。API 1.1 の `NetworkBackend` と `AttachmentBackend` を足した（版 3）。版 4 では、`NetworkBackend.sendToServer` も、送れないときに false を返すようにした。シングルプレイではサーバーとクライアントが同じプロセスにあり、物理的な側では送る側を見分けられないので、backend が送る側のメインスレッドかどうかを確かめる。`AttachmentBackend` を提供しないターゲットは、`attachments` を空のままにする。1.0.0 の SPI（版 2）とは別物として、版を分けている。
 > - `StackBackend` には、ゲームに登録済みのアイテムの上限を返す `maxStackSize(Id)` もある。レシピの結果を起動時に調べるため（CF2104）に、1.0.0 で足した。26.2 のアイテムの上限は、サーバーがデータパックを読み込むまで決まらない。ランタイムは、上限を読めるようになった時点（1.12.2 は postInit、1.21.1 は `FMLCommonSetupEvent`、26.2 は `ServerAboutToStartEvent`）で `CrossForgeRuntime.checkRecipeResults()` を呼ぶ。
 > - Capability の問い合わせと凍結は、ターゲットに依存しないので `crossforge-runtime-common` に移した。
 > - 1.12.2 の `CrossItemStack.damage` は、残り 0 になった時点で壊す処理を足している。`ItemStack#damageItem` だけだと、現代版より 1 回多く使えてしまう。

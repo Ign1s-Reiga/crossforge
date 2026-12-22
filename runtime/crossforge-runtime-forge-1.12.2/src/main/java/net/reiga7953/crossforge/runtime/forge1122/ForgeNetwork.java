@@ -5,6 +5,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.FMLEventChannel;
@@ -39,14 +40,18 @@ public final class ForgeNetwork implements NetworkBackend {
     }
 
     @Override
-    public void sendToServer(byte[] data) {
+    public boolean sendToServer(byte[] data) {
+        if (!ClientNetwork.isMainThread()) {
+            return false;
+        }
         channel.sendToServer(packet(data));
+        return true;
     }
 
     @Override
     public boolean sendToPlayer(CrossPlayer player, byte[] data) {
         EntityPlayer target = ((ForgePlayer) player).player();
-        if (!(target instanceof EntityPlayerMP)) {
+        if (!(target instanceof EntityPlayerMP) || !onServerThread()) {
             return false;
         }
         channel.sendTo(packet(data), (EntityPlayerMP) target);
@@ -55,11 +60,17 @@ public final class ForgeNetwork implements NetworkBackend {
 
     @Override
     public boolean sendToAll(byte[] data) {
-        if (FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
+        if (!onServerThread()) {
             return false;
         }
         channel.sendToAll(packet(data));
         return true;
+    }
+
+    /** シングルプレイでは、クライアントのスレッドからもサーバーが見えるので、スレッドで確かめる。 */
+    private static boolean onServerThread() {
+        MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+        return server != null && server.isCallingFromMinecraftThread();
     }
 
     private static FMLProxyPacket packet(byte[] data) {

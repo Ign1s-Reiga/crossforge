@@ -5,6 +5,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -36,13 +37,13 @@ final class NeoForgeNetwork implements NetworkBackend {
     }
 
     @Override
-    public void sendToServer(byte[] data) {
-        ClientNetwork.send(new Data(data));
+    public boolean sendToServer(byte[] data) {
+        return ClientNetwork.send(new Data(data));
     }
 
     @Override
     public boolean sendToPlayer(CrossPlayer player, byte[] data) {
-        if (!(((NeoForgePlayer) player).player() instanceof ServerPlayer target)) {
+        if (!(((NeoForgePlayer) player).player() instanceof ServerPlayer target) || !onServerThread()) {
             return false;
         }
         PacketDistributor.sendToPlayer(target, new Data(data));
@@ -51,10 +52,16 @@ final class NeoForgeNetwork implements NetworkBackend {
 
     @Override
     public boolean sendToAll(byte[] data) {
-        if (ServerLifecycleHooks.getCurrentServer() == null) {
+        if (!onServerThread()) {
             return false;
         }
         PacketDistributor.sendToAllPlayers(new Data(data));
         return true;
+    }
+
+    /** シングルプレイでは、クライアントのスレッドからもサーバーが見えるので、スレッドで確かめる。 */
+    private static boolean onServerThread() {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        return server != null && server.isSameThread();
     }
 }
