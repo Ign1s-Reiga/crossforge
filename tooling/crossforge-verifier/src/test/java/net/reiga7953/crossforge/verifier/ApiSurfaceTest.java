@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -60,6 +61,9 @@ class ApiSurfaceTest {
                 lines.add(method.toGenericString() + requires(requirements.find(owner, method.getName(),
                         MethodType.methodType(method.getReturnType(), method.getParameterTypes()).toMethodDescriptorString())));
             }
+            for (Constructor<?> constructor : type.getConstructors()) {
+                lines.add(constructor.toGenericString());
+            }
             for (Field field : publicFields(type)) {
                 lines.add(field.toGenericString() + requires(requirements.find(owner, field.getName(), field.getType().descriptorString())));
             }
@@ -94,12 +98,13 @@ class ApiSurfaceTest {
                 "API が増えています。意図したものなら、新しい版として " + dump.toAbsolutePath() + " を api/ に置きます");
     }
 
-    /** 公開型は interface、final な値クラス、enum だけ。シグネチャには Java と CrossForge の型だけを出す（設計書 7 章）。 */
+    /** 公開型は interface、record、final なクラス、enum だけ。シグネチャには Java と CrossForge の型だけを出す（設計書 7 章、24 章）。 */
     @Test
     void followsTheDesignRules() {
         for (Class<?> type : TYPES) {
             assertTrue(type.isInterface() || type.isEnum() || Modifier.isFinal(type.getModifiers()), type + " は継承できてしまいます");
-            assertEquals(0, type.getConstructors().length, type + " にコンストラクタがあります。作成は static メソッドにします");
+            // record のコンストラクタは値を検査する。それ以外の型は、作成を static メソッドに限る
+            assertTrue(type.isRecord() || type.getConstructors().length == 0, type + " にコンストラクタがあります。作成は static メソッドにします");
             publicMethods(type).forEach(method -> Stream.concat(Stream.of(method.getReturnType()), Arrays.stream(method.getParameterTypes()))
                     .forEach(used -> assertAllowed(used, method)));
             publicFields(type).forEach(field -> {

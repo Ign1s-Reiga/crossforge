@@ -12,7 +12,7 @@ import java.util.Optional;
  */
 record TargetProfile(Target target, List<Generator> generators) {
     static final List<TargetProfile> ALL = List.of(
-            new TargetProfile(Target.of("neoforge", "1.21.1"), List.of(
+            new TargetProfile(Target.NEOFORGE_1_21_1, List.of(
                     new PlatformBuild(new ModDevGradle()),
                     new NeoForgeMod(),
                     Lang.JSON,
