@@ -4,7 +4,7 @@ NeoForge 26.2 向けの前提MOD（backend）です。ルートの Gradle ビル
 
 - JDK: 25（Gradle の toolchain で取得）
 - ビルドプラグイン: ModDevGradle 2.0.150。NeoForge は 26.2.0.95
-- 出力: `crossforge2-runtime-neoforge-26.2-<版>.jar`（API、SPI、共通ランタイムを同梱した単体の JAR。MOD ID は `crossforge`）
+- 出力: `crossforge2-runtime-neoforge-26.2-<版>.jar`（API、SPI、共通ランタイムを同梱した単体の JAR。MOD ID は `crossforge2`）
 
 ルートから実行します。
 

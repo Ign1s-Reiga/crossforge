@@ -1,17 +1,19 @@
 # CrossForge で MOD を作る
 
-CrossForge は、1 つの共通ソースから Forge 1.12.2、NeoForge 1.21.1、NeoForge 26.2 用の MOD を別々に生成します。この文書では、最初の MOD を作って Forge 1.12.2 と NeoForge 26.2 のゲームに入れるところまでを説明します。NeoForge 1.21.1 も同じ手順です。
+CrossForge 2 は、1 つの共通ソースから NeoForge 1.21.1 用と NeoForge 26.2 用の MOD を別々に生成します。この文書では、最初の MOD を作って両方のゲームに入れるところまでを説明します。
+
+> この版は API 2 の開発版（`2.0.0-alpha`）です。API の形は、2.0.0 を出すまでに変わることがあります。Forge 1.12.2 向けの MOD は、CrossForge 1.x（API 1）で作ります。API 1 で作った MOD を移す手順は [migration.md](migration.md) にあります。
 
 - 書ける内容の一覧: [reference.md](reference.md)
 - 感想と不具合の報告のしかた: [trial.md](trial.md)
 
 ## 必要なもの
 
-- JDK 17 以上。`java -version` で確かめます。CrossForge を動かすためのもので、コンパイルに使う JDK 8、21、25 は、無ければ自動で取得します。
-- インターネット接続。最初のビルドで、Gradle、JDK、Minecraft、Forge、NeoForge を取得します。
+- JDK 21 以上。`java -version` で確かめます。CrossForge を動かすためのもので、コンパイルに使う JDK 21 と 25 は、無ければ自動で取得します。
+- インターネット接続。最初のビルドで、Gradle、JDK、Minecraft、NeoForge を取得します。
 - 空き容量 5 GB ほど。
 
-1.12.2 の最初のビルドは、逆コンパイルのために数分かかります。2 回目からは数秒です。
+最初のビルドは、ゲームの取得と準備のために数分かかります。2 回目からは数秒です。
 
 ## 配布物の中身
 
@@ -37,38 +39,32 @@ entrypoint = "com.example.mymod.MyMod"
 license = "MIT"
 
 [crossforge]
-api = "1.0"
+api = "2.0"
 modules = ["core", "item-data", "events", "registry"]
 
-[targets."forge-1.12.2"]
-forge = "14.23.5.2847"
-mcp = "stable_39"
+[targets."neoforge-1.21.1"]
+neoforge = "21.1.268"
 
 [targets."neoforge-26.2"]
 neoforge = "26.2.0.95"
 ```
 
-`[targets."..."]` に書いたターゲットの分だけ JAR ができます。NeoForge 1.21.1 にも出すときは、次の 2 行を足します。
-
-```toml
-[targets."neoforge-1.21.1"]
-neoforge = "21.1.268"
-```
+`[targets."..."]` に書いたターゲットの分だけ JAR ができます。片方だけを書けば、その JAR だけを作ります。
 
 **`src/common/java/com/example/mymod/MyMod.java`**
 
 ```java
 package com.example.mymod;
 
-import net.reiga7953.crossforge.api.Handle;
-import net.reiga7953.crossforge.api.ModContext;
-import net.reiga7953.crossforge.api.ModInitializer;
-import net.reiga7953.crossforge.api.event.UseResult;
-import net.reiga7953.crossforge.api.registry.CreativeTab;
-import net.reiga7953.crossforge.api.registry.ItemDef;
-import net.reiga7953.crossforge.api.registry.Registrar;
-import net.reiga7953.crossforge.api.world.CrossSound;
-import net.reiga7953.crossforge.api.world.SoundCategory;
+import net.reiga7953.crossforge2.api.Handle;
+import net.reiga7953.crossforge2.api.ModContext;
+import net.reiga7953.crossforge2.api.ModInitializer;
+import net.reiga7953.crossforge2.api.event.UseResult;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
+import net.reiga7953.crossforge2.api.registry.ItemDef;
+import net.reiga7953.crossforge2.api.registry.Registrar;
+import net.reiga7953.crossforge2.api.world.CrossSound;
+import net.reiga7953.crossforge2.api.world.SoundCategory;
 
 public final class MyMod implements ModInitializer {
     @Override
@@ -78,7 +74,7 @@ public final class MyMod implements ModInitializer {
 
         r.item("wand", ItemDef.create()
                 .durability(50)
-                .creativeTab(CreativeTab.TOOLS)
+                .creativeTab(CreativeTab.TOOLS_AND_UTILITIES)
                 .onUse(use -> {
                     // クライアント側とサーバー側の両方で呼ばれる。状態を変えるのはサーバー側だけ
                     if (use.isClientWorld()) return UseResult.SUCCESS;
@@ -140,7 +136,7 @@ public final class MyMod implements ModInitializer {
 成功すると、`mymod/build/crossforge/` にターゲットごとの JAR ができます。上の例では 2 つです。
 
 ```text
-mymod-1.0.0-forge-1.12.2.jar
+mymod-1.0.0-neoforge-1.21.1.jar
 mymod-1.0.0-neoforge-26.2.jar
 ```
 
@@ -166,17 +162,16 @@ cd .crossforge/targets/neoforge-26.2
 ./gradlew runClient
 ```
 
-`forge-1.12.2` も同じです。`-Dcrossforge.strict=true` を付けると、API の誤った使い方の警告が例外になり、見つけやすくなります。
+`neoforge-1.21.1` も同じです。`-Dcrossforge.strict=true` を付けると、API の誤った使い方の警告が例外になり、見つけやすくなります。
 
 普段遊んでいる環境で試すときは、同じバージョンの 2 つのファイルを `mods` フォルダに入れます。
 
 | ゲーム | 入れるもの |
 | --- | --- |
-| Forge 1.12.2 | `runtime/crossforge-runtime-forge-1.12.2-*.jar` と `mymod-1.0.0-forge-1.12.2.jar` |
-| NeoForge 1.21.1 | `runtime/crossforge-runtime-neoforge-1.21.1-*.jar` と `mymod-1.0.0-neoforge-1.21.1.jar` |
-| NeoForge 26.2 | `runtime/crossforge-runtime-neoforge-26.2-*.jar` と `mymod-1.0.0-neoforge-26.2.jar` |
+| NeoForge 1.21.1 | `runtime/crossforge2-runtime-neoforge-1.21.1-*.jar` と `mymod-1.0.0-neoforge-1.21.1.jar` |
+| NeoForge 26.2 | `runtime/crossforge2-runtime-neoforge-26.2-*.jar` と `mymod-1.0.0-neoforge-26.2.jar` |
 
-1.12.2 は、Forge 14.23.5.2860 以降を使ってください。それより前の版には、Log4j の深刻な脆弱性（CVE-2021-44228）が残っているか、修正直後の不具合があります。`crossforge.toml` に書く 2847 は開発環境で使う版で、遊ぶときの版とは別です。
+API 1（CrossForge 1.x）で作った MOD も一緒に使うときは、その前提MOD（`crossforge-runtime-*.jar`）も入れます。2 つの前提MODは並べて入れられます。
 
 ## IDE で開く
 
