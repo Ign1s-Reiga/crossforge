@@ -102,6 +102,7 @@ public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeSt
 public abstract void net.reiga7953.crossforge2.api.world.CrossWorld.playSound(net.reiga7953.crossforge2.api.world.Position,net.reiga7953.crossforge2.api.Handle<net.reiga7953.crossforge2.api.world.CrossSound>,net.reiga7953.crossforge2.api.world.SoundCategory,float,float) @Requires(sound.play)
 public boolean net.reiga7953.crossforge2.api.CapabilityStatus.isUsable()
 public boolean net.reiga7953.crossforge2.api.modern.AttachmentDef.isKeptOnDeath()
+public boolean net.reiga7953.crossforge2.api.registry.BlockDef.requiresTool()
 public default boolean net.reiga7953.crossforge2.api.Capabilities.ifUsable(java.lang.String,java.lang.Runnable)
 public default boolean net.reiga7953.crossforge2.api.Capabilities.isUsable(java.lang.String)
 public double net.reiga7953.crossforge2.api.world.Position.x()
@@ -120,7 +121,10 @@ public final enum net.reiga7953.crossforge2.api.Side
 public final enum net.reiga7953.crossforge2.api.event.Hand
 public final enum net.reiga7953.crossforge2.api.event.UseResult
 public final enum net.reiga7953.crossforge2.api.registry.BlockMaterial
+public final enum net.reiga7953.crossforge2.api.registry.BlockSound
 public final enum net.reiga7953.crossforge2.api.registry.CreativeTab
+public final enum net.reiga7953.crossforge2.api.registry.ToolTier
+public final enum net.reiga7953.crossforge2.api.registry.ToolType
 public final enum net.reiga7953.crossforge2.api.world.SoundCategory
 public final int net.reiga7953.crossforge2.api.Id.hashCode()
 public final int net.reiga7953.crossforge2.api.Target.hashCode()
@@ -149,6 +153,7 @@ public java.lang.String net.reiga7953.crossforge2.api.item.DataType.name()
 public java.lang.String net.reiga7953.crossforge2.api.item.DataType.toString()
 public java.lang.String net.reiga7953.crossforge2.api.world.BlockPosition.toString()
 public java.lang.String net.reiga7953.crossforge2.api.world.Position.toString()
+public java.util.Optional<net.reiga7953.crossforge2.api.registry.ToolTier> net.reiga7953.crossforge2.api.registry.BlockDef.toolTier()
 public net.reiga7953.crossforge2.api.Id(java.lang.String,java.lang.String)
 public net.reiga7953.crossforge2.api.Target(java.lang.String,java.lang.String)
 public net.reiga7953.crossforge2.api.event.BlockUseHandler net.reiga7953.crossforge2.api.registry.BlockDef.useHandler()
@@ -158,8 +163,13 @@ public net.reiga7953.crossforge2.api.modern.AttachmentDef<T> net.reiga7953.cross
 public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.copy()
 public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.creativeTab(net.reiga7953.crossforge2.api.registry.CreativeTab)
 public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.onUse(net.reiga7953.crossforge2.api.event.BlockUseHandler) @Requires(block.interact)
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.requiresTool(boolean) @Requires(registry.block.properties)
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.sound(net.reiga7953.crossforge2.api.registry.BlockSound) @Requires(registry.block.properties)
 public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.strength(float,float)
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.tool(net.reiga7953.crossforge2.api.registry.ToolType) @Requires(registry.block.properties)
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.toolTier(net.reiga7953.crossforge2.api.registry.ToolTier) @Requires(registry.block.properties)
 public net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockDef.material()
+public net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockDef.sound()
 public net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.BlockDef.creativeTab()
 public net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.ItemDef.creativeTab()
 public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.copy()
@@ -167,6 +177,7 @@ public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.
 public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.durability(int) @Requires(item.durability)
 public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.maxStackSize(int)
 public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.onUse(net.reiga7953.crossforge2.api.event.ItemUseHandler) @Requires(item.use)
+public net.reiga7953.crossforge2.api.registry.ToolType net.reiga7953.crossforge2.api.registry.BlockDef.tool()
 public net.reiga7953.crossforge2.api.world.BlockPosition(int,int,int)
 public net.reiga7953.crossforge2.api.world.Position net.reiga7953.crossforge2.api.world.BlockPosition.center()
 public net.reiga7953.crossforge2.api.world.Position(double,double,double)
@@ -195,6 +206,14 @@ public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.rei
 public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.METAL
 public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.STONE
 public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.WOOD
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.GLASS
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.GRASS
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.GRAVEL
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.METAL
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.SAND
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.STONE
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.WOOD
+public static final net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.WOOL
 public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.BUILDING_BLOCKS
 public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.COLORED_BLOCKS
 public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.COMBAT
@@ -205,6 +224,13 @@ public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga
 public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.REDSTONE_BLOCKS
 public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.SPAWN_EGGS
 public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.TOOLS_AND_UTILITIES
+public static final net.reiga7953.crossforge2.api.registry.ToolTier net.reiga7953.crossforge2.api.registry.ToolTier.DIAMOND
+public static final net.reiga7953.crossforge2.api.registry.ToolTier net.reiga7953.crossforge2.api.registry.ToolTier.IRON
+public static final net.reiga7953.crossforge2.api.registry.ToolTier net.reiga7953.crossforge2.api.registry.ToolTier.STONE
+public static final net.reiga7953.crossforge2.api.registry.ToolType net.reiga7953.crossforge2.api.registry.ToolType.AXE
+public static final net.reiga7953.crossforge2.api.registry.ToolType net.reiga7953.crossforge2.api.registry.ToolType.HOE
+public static final net.reiga7953.crossforge2.api.registry.ToolType net.reiga7953.crossforge2.api.registry.ToolType.PICKAXE
+public static final net.reiga7953.crossforge2.api.registry.ToolType net.reiga7953.crossforge2.api.registry.ToolType.SHOVEL
 public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.AMBIENT
 public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.BLOCKS
 public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.HOSTILE
@@ -229,9 +255,15 @@ public static net.reiga7953.crossforge2.api.event.UseResult[] net.reiga7953.cros
 public static net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.create(net.reiga7953.crossforge2.api.registry.BlockMaterial)
 public static net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.valueOf(java.lang.String)
 public static net.reiga7953.crossforge2.api.registry.BlockMaterial[] net.reiga7953.crossforge2.api.registry.BlockMaterial.values()
+public static net.reiga7953.crossforge2.api.registry.BlockSound net.reiga7953.crossforge2.api.registry.BlockSound.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.registry.BlockSound[] net.reiga7953.crossforge2.api.registry.BlockSound.values()
 public static net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.valueOf(java.lang.String)
 public static net.reiga7953.crossforge2.api.registry.CreativeTab[] net.reiga7953.crossforge2.api.registry.CreativeTab.values()
 public static net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.create()
+public static net.reiga7953.crossforge2.api.registry.ToolTier net.reiga7953.crossforge2.api.registry.ToolTier.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.registry.ToolTier[] net.reiga7953.crossforge2.api.registry.ToolTier.values()
+public static net.reiga7953.crossforge2.api.registry.ToolType net.reiga7953.crossforge2.api.registry.ToolType.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.registry.ToolType[] net.reiga7953.crossforge2.api.registry.ToolType.values()
 public static net.reiga7953.crossforge2.api.world.BlockPosition net.reiga7953.crossforge2.api.world.BlockPosition.of(int,int,int)
 public static net.reiga7953.crossforge2.api.world.Position net.reiga7953.crossforge2.api.world.Position.of(double,double,double)
 public static net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.valueOf(java.lang.String)

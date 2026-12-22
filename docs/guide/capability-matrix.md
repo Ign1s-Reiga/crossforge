@@ -31,6 +31,7 @@ CrossForge の機能が、各ターゲットでどう実現されているかの
 | `itemdata.string` | ItemStack への文字列の保存 | 2.0 | adapted | adapted |
 | `modern.data-attachment` | プレイヤーに保存するデータ（Data Attachment） | 2.0 | native | native |
 | `networking.message` | サーバーとクライアントの間のメッセージ | 2.0 | native | native |
+| `registry.block.properties` | ブロックの音、合う道具、道具が無いとドロップしないか、必要な道具の等級の個別指定 | 2.0 | native | native |
 | `registry.block.simple` | 状態を持たない立方体のブロックの登録 | 2.0 | native | native |
 | `registry.item` | アイテムの登録 | 2.0 | native | native |
 | `registry.sound` | 音声の登録と、バニラの音声の別名 | 2.0 | native | native |

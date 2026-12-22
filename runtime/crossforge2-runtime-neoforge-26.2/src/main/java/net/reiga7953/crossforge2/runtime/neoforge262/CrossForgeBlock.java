@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
+import net.reiga7953.crossforge2.api.registry.BlockSound;
 import net.reiga7953.crossforge2.api.world.BlockPosition;
 import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
 
@@ -27,14 +28,29 @@ final class CrossForgeBlock extends Block {
     }
 
     private static BlockBehaviour.Properties withDef(BlockBehaviour.Properties properties, BlockDef def) {
-        properties.strength(def.hardness(), def.resistance());
+        properties.strength(def.hardness(), def.resistance()).sound(sound(def.sound()));
+        if (def.requiresTool()) {
+            properties.requiresCorrectToolForDrops();
+        }
+        // 道具と等級はデータパックのタグで決まる（BlockDataPack）
         return switch (def.material()) {
-            case STONE -> properties.mapColor(MapColor.STONE).sound(SoundType.STONE)
-                    .instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops();
-            case METAL -> properties.mapColor(MapColor.METAL).sound(SoundType.METAL).requiresCorrectToolForDrops();
-            case WOOD -> properties.mapColor(MapColor.WOOD).sound(SoundType.WOOD)
-                    .instrument(NoteBlockInstrument.BASS).ignitedByLava();
-            case DIRT -> properties.mapColor(MapColor.DIRT).sound(SoundType.GRAVEL);
+            case STONE -> properties.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM);
+            case METAL -> properties.mapColor(MapColor.METAL);
+            case WOOD -> properties.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).ignitedByLava();
+            case DIRT -> properties.mapColor(MapColor.DIRT);
+        };
+    }
+
+    private static SoundType sound(BlockSound sound) {
+        return switch (sound) {
+            case STONE -> SoundType.STONE;
+            case METAL -> SoundType.METAL;
+            case WOOD -> SoundType.WOOD;
+            case GRAVEL -> SoundType.GRAVEL;
+            case GRASS -> SoundType.GRASS;
+            case SAND -> SoundType.SAND;
+            case GLASS -> SoundType.GLASS;
+            case WOOL -> SoundType.WOOL;
         };
     }
 
