@@ -28,7 +28,7 @@ class CapabilityDbTest {
     /** 使えないターゲットがあってよいのは modern.* だけ。列の書き忘れも unsupported になるので、ここで見つかる。 */
     @Test
     void everyRowIsUsableOnEveryTarget() {
-        assertEquals(Set.of(Target.FORGE_1_12_2.id(), Target.NEOFORGE_26_2.id()), db.targets());
+        assertEquals(Set.of(Target.FORGE_1_12_2.id(), "neoforge-1.21.1", Target.NEOFORGE_26_2.id()), db.targets());
         for (String capability : db.capabilities()) {
             assertFalse(db.description(capability).isEmpty(), capability);
             for (String target : db.targets()) {

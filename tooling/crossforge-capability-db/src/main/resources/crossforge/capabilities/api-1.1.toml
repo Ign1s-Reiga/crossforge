@@ -4,6 +4,7 @@
 since = "1.1"
 description = "サーバーとクライアントの間のメッセージ"
 "forge-1.12.2" = { status = "native" }
+"neoforge-1.21.1" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
 
 # modern.* は現代版だけの機能。使えないターゲットにも、意図したものだと分かるように unsupported と書く。
@@ -11,4 +12,5 @@ description = "サーバーとクライアントの間のメッセージ"
 since = "1.1"
 description = "プレイヤーに保存するデータ（Data Attachment）"
 "forge-1.12.2" = { status = "unsupported" }
+"neoforge-1.21.1" = { status = "native" }
 "neoforge-26.2" = { status = "native" }
