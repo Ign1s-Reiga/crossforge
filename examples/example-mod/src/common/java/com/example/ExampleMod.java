@@ -34,7 +34,7 @@ public final class ExampleMod implements ModInitializer {
 
         Handle<CrossItem> hammer = r.item("copper_hammer", ItemDef.create()
                 .durability(128)
-                .creativeTab(CreativeTab.TOOLS)
+                .creativeTab(CreativeTab.TOOLS_AND_UTILITIES)
                 .onUse(use -> {
                     if (use.isClientWorld()) return UseResult.SUCCESS;
                     strike(use);
@@ -44,7 +44,7 @@ public final class ExampleMod implements ModInitializer {
 
         r.block("copper_bell", BlockDef.create(BlockMaterial.METAL)
                 .strength(3.0f, 6.0f)
-                .creativeTab(CreativeTab.DECORATIONS)
+                .creativeTab(CreativeTab.FUNCTIONAL_BLOCKS)
                 .onUse(use -> {
                     if (!use.stack().itemId().equals(hammer.id())) return UseResult.PASS;
                     if (use.isClientWorld()) return UseResult.SUCCESS;

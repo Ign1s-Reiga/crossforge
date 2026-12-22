@@ -11,7 +11,7 @@ import java.util.Objects;
 public final class ItemDef {
     private int maxStackSize = 64;
     private int durability = 0;
-    private CreativeTab creativeTab = CreativeTab.MISC;
+    private CreativeTab creativeTab = CreativeTab.INGREDIENTS;
     private ItemUseHandler useHandler;
 
     private ItemDef() {
