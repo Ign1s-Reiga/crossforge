@@ -45,6 +45,7 @@ MOD を作る人向けの文書は [guide/README.md](guide/README.md) です。�
 | [22-open-questions.md](22-open-questions.md) | 未解決事項 |
 | [23-go-no-go.md](23-go-no-go.md) | Go / No-Go の判断と、No-Go に切り替える条件 |
 | [24-api-2.md](24-api-2.md) | API 2 の決定事項と設計（Phase 6。設計書には無い） |
+| [25-migration-to-api-2.md](25-migration-to-api-2.md) | MOD を API 1 から API 2 に移す手順（設計書には無い） |
 | [adding-a-target.md](adding-a-target.md) | 1.7.10 などのターゲットを足す手順（設計書には無い） |
 | [appendix-a-design-questions.md](appendix-a-design-questions.md) | 設計時の 16 の論点と結論 |
 | [appendix-b-references.md](appendix-b-references.md) | 調査したリポジトリと資料、未確認の記述 |
