@@ -15,5 +15,8 @@ forge = "14.23.5.2847"
 mcp = "stable_39"
 toolchain = "retrofuturagradle"
 
+[targets."neoforge-1.21.1"]
+neoforge = "21.1.268"
+
 [targets."neoforge-26.2"]
 neoforge = "26.2.0.95"
