@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "crossforge_tck"
+version = "${version}"
+displayName = "CrossForge TCK"
+
+[[dependencies.crossforge_tck]]
+modId = "examplemod"
+type = "required"
+versionRange = "[1.0,)"
+ordering = "AFTER"
+side = "BOTH"
