@@ -1,231 +1,231 @@
-public T net.reiga7953.crossforge.api.modern.AttachmentDef.defaultValue()
-public abstract <M> M net.reiga7953.crossforge.api.ModContext.module(java.lang.Class<M>)
-public abstract <T> T net.reiga7953.crossforge.api.item.CrossItemStack.get(net.reiga7953.crossforge.api.item.DataKey<T>) @Requires(itemdata.default-on-item)
-public abstract <T> net.reiga7953.crossforge.api.item.DataKey<T> net.reiga7953.crossforge.api.registry.Registrar.dataKey(java.lang.String,net.reiga7953.crossforge.api.item.DataType<T>,T)
-public abstract <T> net.reiga7953.crossforge.api.modern.PlayerAttachment<T> net.reiga7953.crossforge.api.modern.Attachments.player(java.lang.String,net.reiga7953.crossforge.api.modern.AttachmentDef<T>) @Requires(modern.data-attachment)
-public abstract <T> net.reiga7953.crossforge.api.network.MessageToClient<T> net.reiga7953.crossforge.api.network.Networking.toClient(java.lang.String,net.reiga7953.crossforge.api.network.MessageCodec<T>,net.reiga7953.crossforge.api.network.MessageHandler<T>) @Requires(networking.message)
-public abstract <T> net.reiga7953.crossforge.api.network.MessageToServer<T> net.reiga7953.crossforge.api.network.Networking.toServer(java.lang.String,net.reiga7953.crossforge.api.network.MessageCodec<T>,net.reiga7953.crossforge.api.network.MessageHandler<T>) @Requires(networking.message)
-public abstract <T> void net.reiga7953.crossforge.api.item.CrossItemStack.set(net.reiga7953.crossforge.api.item.DataKey<T>,T)
-public abstract @interface net.reiga7953.crossforge.api.Requires : interface java.lang.annotation.Annotation
-public abstract T net.reiga7953.crossforge.api.Handle.get()
-public abstract T net.reiga7953.crossforge.api.item.DataKey.defaultValue()
-public abstract T net.reiga7953.crossforge.api.modern.PlayerAttachment.get(net.reiga7953.crossforge.api.world.CrossPlayer)
-public abstract T net.reiga7953.crossforge.api.network.MessageCodec.read(net.reiga7953.crossforge.api.network.MessageReader)
-public abstract boolean net.reiga7953.crossforge.api.Handle.isBound()
-public abstract boolean net.reiga7953.crossforge.api.event.ItemUseContext.isClientWorld()
-public abstract boolean net.reiga7953.crossforge.api.item.CrossItemStack.damage(int,net.reiga7953.crossforge.api.world.CrossPlayer) @Requires(item.durability)
-public abstract boolean net.reiga7953.crossforge.api.item.CrossItemStack.isEmpty()
-public abstract boolean net.reiga7953.crossforge.api.network.MessageReader.readBoolean()
-public abstract boolean net.reiga7953.crossforge.api.world.CrossWorld.isClient()
-public abstract byte[] net.reiga7953.crossforge.api.network.MessageReader.readBytes()
-public abstract double net.reiga7953.crossforge.api.network.MessageReader.readDouble()
-public abstract float net.reiga7953.crossforge.api.network.MessageReader.readFloat()
-public abstract int net.reiga7953.crossforge.api.item.CrossItemStack.count()
-public abstract int net.reiga7953.crossforge.api.item.CrossItemStack.damage() @Requires(item.durability)
-public abstract int net.reiga7953.crossforge.api.item.CrossItemStack.maxDamage() @Requires(item.durability)
-public abstract int net.reiga7953.crossforge.api.network.MessageReader.readInt()
-public abstract interface net.reiga7953.crossforge.api.Capabilities
-public abstract interface net.reiga7953.crossforge.api.Handle<T>
-public abstract interface net.reiga7953.crossforge.api.ModContext
-public abstract interface net.reiga7953.crossforge.api.ModInitializer
-public abstract interface net.reiga7953.crossforge.api.event.BlockUseContext : interface net.reiga7953.crossforge.api.event.ItemUseContext
-public abstract interface net.reiga7953.crossforge.api.event.BlockUseHandler
-public abstract interface net.reiga7953.crossforge.api.event.ItemUseContext
-public abstract interface net.reiga7953.crossforge.api.event.ItemUseHandler
-public abstract interface net.reiga7953.crossforge.api.item.CrossItemStack
-public abstract interface net.reiga7953.crossforge.api.item.DataKey<T>
-public abstract interface net.reiga7953.crossforge.api.modern.Attachments
-public abstract interface net.reiga7953.crossforge.api.modern.PlayerAttachment<T>
-public abstract interface net.reiga7953.crossforge.api.network.MessageCodec<T>
-public abstract interface net.reiga7953.crossforge.api.network.MessageContext
-public abstract interface net.reiga7953.crossforge.api.network.MessageHandler<T>
-public abstract interface net.reiga7953.crossforge.api.network.MessageReader
-public abstract interface net.reiga7953.crossforge.api.network.MessageToClient<T>
-public abstract interface net.reiga7953.crossforge.api.network.MessageToServer<T>
-public abstract interface net.reiga7953.crossforge.api.network.MessageWriter
-public abstract interface net.reiga7953.crossforge.api.network.Networking
-public abstract interface net.reiga7953.crossforge.api.registry.CrossBlock
-public abstract interface net.reiga7953.crossforge.api.registry.CrossItem
-public abstract interface net.reiga7953.crossforge.api.registry.Registrar
-public abstract interface net.reiga7953.crossforge.api.world.CrossPlayer
-public abstract interface net.reiga7953.crossforge.api.world.CrossSound
-public abstract interface net.reiga7953.crossforge.api.world.CrossWorld
-public abstract java.lang.String net.reiga7953.crossforge.api.ModContext.modId()
-public abstract java.lang.String net.reiga7953.crossforge.api.Requires.value()
-public abstract java.lang.String net.reiga7953.crossforge.api.network.MessageReader.readString()
-public abstract java.lang.String net.reiga7953.crossforge.api.world.CrossPlayer.name()
-public abstract java.util.UUID net.reiga7953.crossforge.api.world.CrossPlayer.uuid()
-public abstract long net.reiga7953.crossforge.api.network.MessageReader.readLong()
-public abstract net.reiga7953.crossforge.api.Capabilities net.reiga7953.crossforge.api.ModContext.capabilities()
-public abstract net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.Capabilities.status(java.lang.String)
-public abstract net.reiga7953.crossforge.api.Handle<net.reiga7953.crossforge.api.registry.CrossBlock> net.reiga7953.crossforge.api.registry.Registrar.block(java.lang.String,net.reiga7953.crossforge.api.registry.BlockDef) @Requires(registry.block.simple)
-public abstract net.reiga7953.crossforge.api.Handle<net.reiga7953.crossforge.api.registry.CrossItem> net.reiga7953.crossforge.api.registry.Registrar.item(java.lang.String,net.reiga7953.crossforge.api.registry.ItemDef) @Requires(registry.item)
-public abstract net.reiga7953.crossforge.api.Handle<net.reiga7953.crossforge.api.world.CrossSound> net.reiga7953.crossforge.api.registry.Registrar.sound(java.lang.String) @Requires(registry.sound)
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.Handle.id()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.item.CrossItemStack.itemId()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.item.DataKey.id()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.modern.PlayerAttachment.id()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.network.MessageToClient.id()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.network.MessageToServer.id()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.registry.CrossBlock.id()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.registry.CrossItem.id()
-public abstract net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.world.CrossSound.id()
-public abstract net.reiga7953.crossforge.api.Side net.reiga7953.crossforge.api.ModContext.physicalSide() @Requires(core.side)
-public abstract net.reiga7953.crossforge.api.Target net.reiga7953.crossforge.api.ModContext.target()
-public abstract net.reiga7953.crossforge.api.event.Hand net.reiga7953.crossforge.api.event.ItemUseContext.hand()
-public abstract net.reiga7953.crossforge.api.event.UseResult net.reiga7953.crossforge.api.event.BlockUseHandler.use(net.reiga7953.crossforge.api.event.BlockUseContext)
-public abstract net.reiga7953.crossforge.api.event.UseResult net.reiga7953.crossforge.api.event.ItemUseHandler.use(net.reiga7953.crossforge.api.event.ItemUseContext)
-public abstract net.reiga7953.crossforge.api.item.CrossItemStack net.reiga7953.crossforge.api.event.ItemUseContext.stack()
-public abstract net.reiga7953.crossforge.api.item.DataType<T> net.reiga7953.crossforge.api.item.DataKey.type()
-public abstract net.reiga7953.crossforge.api.world.BlockPosition net.reiga7953.crossforge.api.event.BlockUseContext.position()
-public abstract net.reiga7953.crossforge.api.world.CrossPlayer net.reiga7953.crossforge.api.event.ItemUseContext.player()
-public abstract net.reiga7953.crossforge.api.world.CrossPlayer net.reiga7953.crossforge.api.network.MessageContext.player()
-public abstract net.reiga7953.crossforge.api.world.CrossWorld net.reiga7953.crossforge.api.event.ItemUseContext.world()
-public abstract net.reiga7953.crossforge.api.world.CrossWorld net.reiga7953.crossforge.api.network.MessageContext.world()
-public abstract net.reiga7953.crossforge.api.world.Position net.reiga7953.crossforge.api.world.CrossPlayer.position()
-public abstract void net.reiga7953.crossforge.api.ModInitializer.onInitialize(net.reiga7953.crossforge.api.ModContext) @Requires(core.entrypoint)
-public abstract void net.reiga7953.crossforge.api.item.CrossItemStack.remove(net.reiga7953.crossforge.api.item.DataKey<?>)
-public abstract void net.reiga7953.crossforge.api.modern.PlayerAttachment.remove(net.reiga7953.crossforge.api.world.CrossPlayer)
-public abstract void net.reiga7953.crossforge.api.modern.PlayerAttachment.set(net.reiga7953.crossforge.api.world.CrossPlayer,T)
-public abstract void net.reiga7953.crossforge.api.network.MessageCodec.write(T,net.reiga7953.crossforge.api.network.MessageWriter)
-public abstract void net.reiga7953.crossforge.api.network.MessageHandler.handle(T,net.reiga7953.crossforge.api.network.MessageContext)
-public abstract void net.reiga7953.crossforge.api.network.MessageToClient.send(net.reiga7953.crossforge.api.world.CrossPlayer,T)
-public abstract void net.reiga7953.crossforge.api.network.MessageToClient.sendToAll(T)
-public abstract void net.reiga7953.crossforge.api.network.MessageToServer.send(T)
-public abstract void net.reiga7953.crossforge.api.network.MessageWriter.writeBoolean(boolean)
-public abstract void net.reiga7953.crossforge.api.network.MessageWriter.writeBytes(byte[])
-public abstract void net.reiga7953.crossforge.api.network.MessageWriter.writeDouble(double)
-public abstract void net.reiga7953.crossforge.api.network.MessageWriter.writeFloat(float)
-public abstract void net.reiga7953.crossforge.api.network.MessageWriter.writeInt(int)
-public abstract void net.reiga7953.crossforge.api.network.MessageWriter.writeLong(long)
-public abstract void net.reiga7953.crossforge.api.network.MessageWriter.writeString(java.lang.String)
-public abstract void net.reiga7953.crossforge.api.world.CrossWorld.playSound(net.reiga7953.crossforge.api.world.Position,net.reiga7953.crossforge.api.Handle<net.reiga7953.crossforge.api.world.CrossSound>,net.reiga7953.crossforge.api.world.SoundCategory,float,float) @Requires(sound.play)
-public boolean net.reiga7953.crossforge.api.CapabilityStatus.isUsable()
-public boolean net.reiga7953.crossforge.api.Id.equals(java.lang.Object)
-public boolean net.reiga7953.crossforge.api.Target.equals(java.lang.Object)
-public boolean net.reiga7953.crossforge.api.modern.AttachmentDef.isKeptOnDeath()
-public boolean net.reiga7953.crossforge.api.world.BlockPosition.equals(java.lang.Object)
-public boolean net.reiga7953.crossforge.api.world.Position.equals(java.lang.Object)
-public default boolean net.reiga7953.crossforge.api.Capabilities.ifUsable(java.lang.String,java.lang.Runnable)
-public default boolean net.reiga7953.crossforge.api.Capabilities.isUsable(java.lang.String)
-public double net.reiga7953.crossforge.api.world.Position.x()
-public double net.reiga7953.crossforge.api.world.Position.y()
-public double net.reiga7953.crossforge.api.world.Position.z()
-public final class net.reiga7953.crossforge.api.Id
-public final class net.reiga7953.crossforge.api.Target
-public final class net.reiga7953.crossforge.api.item.DataType<T>
-public final class net.reiga7953.crossforge.api.modern.AttachmentDef<T>
-public final class net.reiga7953.crossforge.api.registry.BlockDef
-public final class net.reiga7953.crossforge.api.registry.ItemDef
-public final class net.reiga7953.crossforge.api.world.BlockPosition
-public final class net.reiga7953.crossforge.api.world.Position
-public final enum net.reiga7953.crossforge.api.CapabilityStatus
-public final enum net.reiga7953.crossforge.api.Side
-public final enum net.reiga7953.crossforge.api.event.Hand
-public final enum net.reiga7953.crossforge.api.event.UseResult
-public final enum net.reiga7953.crossforge.api.registry.BlockMaterial
-public final enum net.reiga7953.crossforge.api.registry.CreativeTab
-public final enum net.reiga7953.crossforge.api.world.SoundCategory
-public float net.reiga7953.crossforge.api.registry.BlockDef.hardness()
-public float net.reiga7953.crossforge.api.registry.BlockDef.resistance()
-public int net.reiga7953.crossforge.api.Id.hashCode()
-public int net.reiga7953.crossforge.api.Target.hashCode()
-public int net.reiga7953.crossforge.api.registry.ItemDef.durability()
-public int net.reiga7953.crossforge.api.registry.ItemDef.maxStackSize()
-public int net.reiga7953.crossforge.api.world.BlockPosition.hashCode()
-public int net.reiga7953.crossforge.api.world.BlockPosition.x()
-public int net.reiga7953.crossforge.api.world.BlockPosition.y()
-public int net.reiga7953.crossforge.api.world.BlockPosition.z()
-public int net.reiga7953.crossforge.api.world.Position.hashCode()
-public java.lang.Class<T> net.reiga7953.crossforge.api.item.DataType.javaType()
-public java.lang.String net.reiga7953.crossforge.api.Id.namespace()
-public java.lang.String net.reiga7953.crossforge.api.Id.path()
-public java.lang.String net.reiga7953.crossforge.api.Id.toString()
-public java.lang.String net.reiga7953.crossforge.api.Target.id()
-public java.lang.String net.reiga7953.crossforge.api.Target.loader()
-public java.lang.String net.reiga7953.crossforge.api.Target.minecraftVersion()
-public java.lang.String net.reiga7953.crossforge.api.Target.toString()
-public java.lang.String net.reiga7953.crossforge.api.item.DataType.name()
-public java.lang.String net.reiga7953.crossforge.api.item.DataType.toString()
-public java.lang.String net.reiga7953.crossforge.api.world.BlockPosition.toString()
-public java.lang.String net.reiga7953.crossforge.api.world.Position.toString()
-public net.reiga7953.crossforge.api.event.BlockUseHandler net.reiga7953.crossforge.api.registry.BlockDef.useHandler()
-public net.reiga7953.crossforge.api.event.ItemUseHandler net.reiga7953.crossforge.api.registry.ItemDef.useHandler()
-public net.reiga7953.crossforge.api.item.DataType<T> net.reiga7953.crossforge.api.modern.AttachmentDef.type()
-public net.reiga7953.crossforge.api.modern.AttachmentDef<T> net.reiga7953.crossforge.api.modern.AttachmentDef.keepOnDeath()
-public net.reiga7953.crossforge.api.registry.BlockDef net.reiga7953.crossforge.api.registry.BlockDef.copy()
-public net.reiga7953.crossforge.api.registry.BlockDef net.reiga7953.crossforge.api.registry.BlockDef.creativeTab(net.reiga7953.crossforge.api.registry.CreativeTab)
-public net.reiga7953.crossforge.api.registry.BlockDef net.reiga7953.crossforge.api.registry.BlockDef.onUse(net.reiga7953.crossforge.api.event.BlockUseHandler) @Requires(block.interact)
-public net.reiga7953.crossforge.api.registry.BlockDef net.reiga7953.crossforge.api.registry.BlockDef.strength(float,float)
-public net.reiga7953.crossforge.api.registry.BlockMaterial net.reiga7953.crossforge.api.registry.BlockDef.material()
-public net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.BlockDef.creativeTab()
-public net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.ItemDef.creativeTab()
-public net.reiga7953.crossforge.api.registry.ItemDef net.reiga7953.crossforge.api.registry.ItemDef.copy()
-public net.reiga7953.crossforge.api.registry.ItemDef net.reiga7953.crossforge.api.registry.ItemDef.creativeTab(net.reiga7953.crossforge.api.registry.CreativeTab)
-public net.reiga7953.crossforge.api.registry.ItemDef net.reiga7953.crossforge.api.registry.ItemDef.durability(int) @Requires(item.durability)
-public net.reiga7953.crossforge.api.registry.ItemDef net.reiga7953.crossforge.api.registry.ItemDef.maxStackSize(int)
-public net.reiga7953.crossforge.api.registry.ItemDef net.reiga7953.crossforge.api.registry.ItemDef.onUse(net.reiga7953.crossforge.api.event.ItemUseHandler) @Requires(item.use)
-public net.reiga7953.crossforge.api.world.Position net.reiga7953.crossforge.api.world.BlockPosition.center()
-public static <T> net.reiga7953.crossforge.api.modern.AttachmentDef<T> net.reiga7953.crossforge.api.modern.AttachmentDef.create(net.reiga7953.crossforge.api.item.DataType<T>,T)
-public static <T> net.reiga7953.crossforge.api.network.MessageCodec<T> net.reiga7953.crossforge.api.network.MessageCodec.of(java.util.function.BiConsumer<T, net.reiga7953.crossforge.api.network.MessageWriter>,java.util.function.Function<net.reiga7953.crossforge.api.network.MessageReader, T>)
-public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.ADAPTED
-public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.EMULATED
-public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.LIMITED
-public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.NATIVE
-public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.TARGET_SPECIFIC
-public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.UNSUPPORTED
-public static final net.reiga7953.crossforge.api.Side net.reiga7953.crossforge.api.Side.CLIENT
-public static final net.reiga7953.crossforge.api.Side net.reiga7953.crossforge.api.Side.DEDICATED_SERVER
-public static final net.reiga7953.crossforge.api.Target net.reiga7953.crossforge.api.Target.NEOFORGE_26_2
-public static final net.reiga7953.crossforge.api.event.Hand net.reiga7953.crossforge.api.event.Hand.MAIN_HAND
-public static final net.reiga7953.crossforge.api.event.Hand net.reiga7953.crossforge.api.event.Hand.OFF_HAND
-public static final net.reiga7953.crossforge.api.event.UseResult net.reiga7953.crossforge.api.event.UseResult.CONSUME @Requires(item.use.consume)
-public static final net.reiga7953.crossforge.api.event.UseResult net.reiga7953.crossforge.api.event.UseResult.FAIL
-public static final net.reiga7953.crossforge.api.event.UseResult net.reiga7953.crossforge.api.event.UseResult.PASS
-public static final net.reiga7953.crossforge.api.event.UseResult net.reiga7953.crossforge.api.event.UseResult.SUCCESS
-public static final net.reiga7953.crossforge.api.item.DataType<java.lang.Boolean> net.reiga7953.crossforge.api.item.DataType.BOOL @Requires(itemdata.bool)
-public static final net.reiga7953.crossforge.api.item.DataType<java.lang.Integer> net.reiga7953.crossforge.api.item.DataType.INT @Requires(itemdata.int)
-public static final net.reiga7953.crossforge.api.item.DataType<java.lang.String> net.reiga7953.crossforge.api.item.DataType.STRING @Requires(itemdata.string)
-public static final net.reiga7953.crossforge.api.registry.BlockMaterial net.reiga7953.crossforge.api.registry.BlockMaterial.DIRT
-public static final net.reiga7953.crossforge.api.registry.BlockMaterial net.reiga7953.crossforge.api.registry.BlockMaterial.METAL
-public static final net.reiga7953.crossforge.api.registry.BlockMaterial net.reiga7953.crossforge.api.registry.BlockMaterial.STONE
-public static final net.reiga7953.crossforge.api.registry.BlockMaterial net.reiga7953.crossforge.api.registry.BlockMaterial.WOOD
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.BUILDING_BLOCKS
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.COMBAT
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.DECORATIONS
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.FOOD
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.MATERIALS
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.MISC
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.REDSTONE
-public static final net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.TOOLS
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.AMBIENT
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.BLOCKS
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.HOSTILE
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.MASTER
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.MUSIC
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.NEUTRAL
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.PLAYERS
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.RECORDS
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.VOICE
-public static final net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.WEATHER
-public static net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.valueOf(java.lang.String)
-public static net.reiga7953.crossforge.api.CapabilityStatus[] net.reiga7953.crossforge.api.CapabilityStatus.values()
-public static net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.Id.of(java.lang.String,java.lang.String)
-public static net.reiga7953.crossforge.api.Id net.reiga7953.crossforge.api.Id.parse(java.lang.String)
-public static net.reiga7953.crossforge.api.Side net.reiga7953.crossforge.api.Side.valueOf(java.lang.String)
-public static net.reiga7953.crossforge.api.Side[] net.reiga7953.crossforge.api.Side.values()
-public static net.reiga7953.crossforge.api.Target net.reiga7953.crossforge.api.Target.of(java.lang.String,java.lang.String)
-public static net.reiga7953.crossforge.api.event.Hand net.reiga7953.crossforge.api.event.Hand.valueOf(java.lang.String)
-public static net.reiga7953.crossforge.api.event.Hand[] net.reiga7953.crossforge.api.event.Hand.values()
-public static net.reiga7953.crossforge.api.event.UseResult net.reiga7953.crossforge.api.event.UseResult.valueOf(java.lang.String)
-public static net.reiga7953.crossforge.api.event.UseResult[] net.reiga7953.crossforge.api.event.UseResult.values()
-public static net.reiga7953.crossforge.api.registry.BlockDef net.reiga7953.crossforge.api.registry.BlockDef.create(net.reiga7953.crossforge.api.registry.BlockMaterial)
-public static net.reiga7953.crossforge.api.registry.BlockMaterial net.reiga7953.crossforge.api.registry.BlockMaterial.valueOf(java.lang.String)
-public static net.reiga7953.crossforge.api.registry.BlockMaterial[] net.reiga7953.crossforge.api.registry.BlockMaterial.values()
-public static net.reiga7953.crossforge.api.registry.CreativeTab net.reiga7953.crossforge.api.registry.CreativeTab.valueOf(java.lang.String)
-public static net.reiga7953.crossforge.api.registry.CreativeTab[] net.reiga7953.crossforge.api.registry.CreativeTab.values()
-public static net.reiga7953.crossforge.api.registry.ItemDef net.reiga7953.crossforge.api.registry.ItemDef.create()
-public static net.reiga7953.crossforge.api.world.BlockPosition net.reiga7953.crossforge.api.world.BlockPosition.of(int,int,int)
-public static net.reiga7953.crossforge.api.world.Position net.reiga7953.crossforge.api.world.Position.of(double,double,double)
-public static net.reiga7953.crossforge.api.world.SoundCategory net.reiga7953.crossforge.api.world.SoundCategory.valueOf(java.lang.String)
-public static net.reiga7953.crossforge.api.world.SoundCategory[] net.reiga7953.crossforge.api.world.SoundCategory.values()
+public T net.reiga7953.crossforge2.api.modern.AttachmentDef.defaultValue()
+public abstract <M> M net.reiga7953.crossforge2.api.ModContext.module(java.lang.Class<M>)
+public abstract <T> T net.reiga7953.crossforge2.api.item.CrossItemStack.get(net.reiga7953.crossforge2.api.item.DataKey<T>) @Requires(itemdata.default-on-item)
+public abstract <T> net.reiga7953.crossforge2.api.item.DataKey<T> net.reiga7953.crossforge2.api.registry.Registrar.dataKey(java.lang.String,net.reiga7953.crossforge2.api.item.DataType<T>,T)
+public abstract <T> net.reiga7953.crossforge2.api.modern.PlayerAttachment<T> net.reiga7953.crossforge2.api.modern.Attachments.player(java.lang.String,net.reiga7953.crossforge2.api.modern.AttachmentDef<T>) @Requires(modern.data-attachment)
+public abstract <T> net.reiga7953.crossforge2.api.network.MessageToClient<T> net.reiga7953.crossforge2.api.network.Networking.toClient(java.lang.String,net.reiga7953.crossforge2.api.network.MessageCodec<T>,net.reiga7953.crossforge2.api.network.MessageHandler<T>) @Requires(networking.message)
+public abstract <T> net.reiga7953.crossforge2.api.network.MessageToServer<T> net.reiga7953.crossforge2.api.network.Networking.toServer(java.lang.String,net.reiga7953.crossforge2.api.network.MessageCodec<T>,net.reiga7953.crossforge2.api.network.MessageHandler<T>) @Requires(networking.message)
+public abstract <T> void net.reiga7953.crossforge2.api.item.CrossItemStack.set(net.reiga7953.crossforge2.api.item.DataKey<T>,T)
+public abstract @interface net.reiga7953.crossforge2.api.Requires : interface java.lang.annotation.Annotation
+public abstract T net.reiga7953.crossforge2.api.Handle.get()
+public abstract T net.reiga7953.crossforge2.api.item.DataKey.defaultValue()
+public abstract T net.reiga7953.crossforge2.api.modern.PlayerAttachment.get(net.reiga7953.crossforge2.api.world.CrossPlayer)
+public abstract T net.reiga7953.crossforge2.api.network.MessageCodec.read(net.reiga7953.crossforge2.api.network.MessageReader)
+public abstract boolean net.reiga7953.crossforge2.api.Handle.isBound()
+public abstract boolean net.reiga7953.crossforge2.api.event.ItemUseContext.isClientWorld()
+public abstract boolean net.reiga7953.crossforge2.api.item.CrossItemStack.damage(int,net.reiga7953.crossforge2.api.world.CrossPlayer) @Requires(item.durability)
+public abstract boolean net.reiga7953.crossforge2.api.item.CrossItemStack.isEmpty()
+public abstract boolean net.reiga7953.crossforge2.api.network.MessageReader.readBoolean()
+public abstract boolean net.reiga7953.crossforge2.api.world.CrossWorld.isClient()
+public abstract byte[] net.reiga7953.crossforge2.api.network.MessageReader.readBytes()
+public abstract double net.reiga7953.crossforge2.api.network.MessageReader.readDouble()
+public abstract float net.reiga7953.crossforge2.api.network.MessageReader.readFloat()
+public abstract int net.reiga7953.crossforge2.api.item.CrossItemStack.count()
+public abstract int net.reiga7953.crossforge2.api.item.CrossItemStack.damage() @Requires(item.durability)
+public abstract int net.reiga7953.crossforge2.api.item.CrossItemStack.maxDamage() @Requires(item.durability)
+public abstract int net.reiga7953.crossforge2.api.network.MessageReader.readInt()
+public abstract interface net.reiga7953.crossforge2.api.Capabilities
+public abstract interface net.reiga7953.crossforge2.api.Handle<T>
+public abstract interface net.reiga7953.crossforge2.api.ModContext
+public abstract interface net.reiga7953.crossforge2.api.ModInitializer
+public abstract interface net.reiga7953.crossforge2.api.event.BlockUseContext : interface net.reiga7953.crossforge2.api.event.ItemUseContext
+public abstract interface net.reiga7953.crossforge2.api.event.BlockUseHandler
+public abstract interface net.reiga7953.crossforge2.api.event.ItemUseContext
+public abstract interface net.reiga7953.crossforge2.api.event.ItemUseHandler
+public abstract interface net.reiga7953.crossforge2.api.item.CrossItemStack
+public abstract interface net.reiga7953.crossforge2.api.item.DataKey<T>
+public abstract interface net.reiga7953.crossforge2.api.modern.Attachments
+public abstract interface net.reiga7953.crossforge2.api.modern.PlayerAttachment<T>
+public abstract interface net.reiga7953.crossforge2.api.network.MessageCodec<T>
+public abstract interface net.reiga7953.crossforge2.api.network.MessageContext
+public abstract interface net.reiga7953.crossforge2.api.network.MessageHandler<T>
+public abstract interface net.reiga7953.crossforge2.api.network.MessageReader
+public abstract interface net.reiga7953.crossforge2.api.network.MessageToClient<T>
+public abstract interface net.reiga7953.crossforge2.api.network.MessageToServer<T>
+public abstract interface net.reiga7953.crossforge2.api.network.MessageWriter
+public abstract interface net.reiga7953.crossforge2.api.network.Networking
+public abstract interface net.reiga7953.crossforge2.api.registry.CrossBlock
+public abstract interface net.reiga7953.crossforge2.api.registry.CrossItem
+public abstract interface net.reiga7953.crossforge2.api.registry.Registrar
+public abstract interface net.reiga7953.crossforge2.api.world.CrossPlayer
+public abstract interface net.reiga7953.crossforge2.api.world.CrossSound
+public abstract interface net.reiga7953.crossforge2.api.world.CrossWorld
+public abstract java.lang.String net.reiga7953.crossforge2.api.ModContext.modId()
+public abstract java.lang.String net.reiga7953.crossforge2.api.Requires.value()
+public abstract java.lang.String net.reiga7953.crossforge2.api.network.MessageReader.readString()
+public abstract java.lang.String net.reiga7953.crossforge2.api.world.CrossPlayer.name()
+public abstract java.util.UUID net.reiga7953.crossforge2.api.world.CrossPlayer.uuid()
+public abstract long net.reiga7953.crossforge2.api.network.MessageReader.readLong()
+public abstract net.reiga7953.crossforge2.api.Capabilities net.reiga7953.crossforge2.api.ModContext.capabilities()
+public abstract net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.Capabilities.status(java.lang.String)
+public abstract net.reiga7953.crossforge2.api.Handle<net.reiga7953.crossforge2.api.registry.CrossBlock> net.reiga7953.crossforge2.api.registry.Registrar.block(java.lang.String,net.reiga7953.crossforge2.api.registry.BlockDef) @Requires(registry.block.simple)
+public abstract net.reiga7953.crossforge2.api.Handle<net.reiga7953.crossforge2.api.registry.CrossItem> net.reiga7953.crossforge2.api.registry.Registrar.item(java.lang.String,net.reiga7953.crossforge2.api.registry.ItemDef) @Requires(registry.item)
+public abstract net.reiga7953.crossforge2.api.Handle<net.reiga7953.crossforge2.api.world.CrossSound> net.reiga7953.crossforge2.api.registry.Registrar.sound(java.lang.String) @Requires(registry.sound)
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.Handle.id()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.item.CrossItemStack.itemId()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.item.DataKey.id()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.modern.PlayerAttachment.id()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.network.MessageToClient.id()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.network.MessageToServer.id()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.registry.CrossBlock.id()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.registry.CrossItem.id()
+public abstract net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.world.CrossSound.id()
+public abstract net.reiga7953.crossforge2.api.Side net.reiga7953.crossforge2.api.ModContext.physicalSide() @Requires(core.side)
+public abstract net.reiga7953.crossforge2.api.Target net.reiga7953.crossforge2.api.ModContext.target()
+public abstract net.reiga7953.crossforge2.api.event.Hand net.reiga7953.crossforge2.api.event.ItemUseContext.hand()
+public abstract net.reiga7953.crossforge2.api.event.UseResult net.reiga7953.crossforge2.api.event.BlockUseHandler.use(net.reiga7953.crossforge2.api.event.BlockUseContext)
+public abstract net.reiga7953.crossforge2.api.event.UseResult net.reiga7953.crossforge2.api.event.ItemUseHandler.use(net.reiga7953.crossforge2.api.event.ItemUseContext)
+public abstract net.reiga7953.crossforge2.api.item.CrossItemStack net.reiga7953.crossforge2.api.event.ItemUseContext.stack()
+public abstract net.reiga7953.crossforge2.api.item.DataType<T> net.reiga7953.crossforge2.api.item.DataKey.type()
+public abstract net.reiga7953.crossforge2.api.world.BlockPosition net.reiga7953.crossforge2.api.event.BlockUseContext.position()
+public abstract net.reiga7953.crossforge2.api.world.CrossPlayer net.reiga7953.crossforge2.api.event.ItemUseContext.player()
+public abstract net.reiga7953.crossforge2.api.world.CrossPlayer net.reiga7953.crossforge2.api.network.MessageContext.player()
+public abstract net.reiga7953.crossforge2.api.world.CrossWorld net.reiga7953.crossforge2.api.event.ItemUseContext.world()
+public abstract net.reiga7953.crossforge2.api.world.CrossWorld net.reiga7953.crossforge2.api.network.MessageContext.world()
+public abstract net.reiga7953.crossforge2.api.world.Position net.reiga7953.crossforge2.api.world.CrossPlayer.position()
+public abstract void net.reiga7953.crossforge2.api.ModInitializer.onInitialize(net.reiga7953.crossforge2.api.ModContext) @Requires(core.entrypoint)
+public abstract void net.reiga7953.crossforge2.api.item.CrossItemStack.remove(net.reiga7953.crossforge2.api.item.DataKey<?>)
+public abstract void net.reiga7953.crossforge2.api.modern.PlayerAttachment.remove(net.reiga7953.crossforge2.api.world.CrossPlayer)
+public abstract void net.reiga7953.crossforge2.api.modern.PlayerAttachment.set(net.reiga7953.crossforge2.api.world.CrossPlayer,T)
+public abstract void net.reiga7953.crossforge2.api.network.MessageCodec.write(T,net.reiga7953.crossforge2.api.network.MessageWriter)
+public abstract void net.reiga7953.crossforge2.api.network.MessageHandler.handle(T,net.reiga7953.crossforge2.api.network.MessageContext)
+public abstract void net.reiga7953.crossforge2.api.network.MessageToClient.send(net.reiga7953.crossforge2.api.world.CrossPlayer,T)
+public abstract void net.reiga7953.crossforge2.api.network.MessageToClient.sendToAll(T)
+public abstract void net.reiga7953.crossforge2.api.network.MessageToServer.send(T)
+public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeBoolean(boolean)
+public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeBytes(byte[])
+public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeDouble(double)
+public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeFloat(float)
+public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeInt(int)
+public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeLong(long)
+public abstract void net.reiga7953.crossforge2.api.network.MessageWriter.writeString(java.lang.String)
+public abstract void net.reiga7953.crossforge2.api.world.CrossWorld.playSound(net.reiga7953.crossforge2.api.world.Position,net.reiga7953.crossforge2.api.Handle<net.reiga7953.crossforge2.api.world.CrossSound>,net.reiga7953.crossforge2.api.world.SoundCategory,float,float) @Requires(sound.play)
+public boolean net.reiga7953.crossforge2.api.CapabilityStatus.isUsable()
+public boolean net.reiga7953.crossforge2.api.Id.equals(java.lang.Object)
+public boolean net.reiga7953.crossforge2.api.Target.equals(java.lang.Object)
+public boolean net.reiga7953.crossforge2.api.modern.AttachmentDef.isKeptOnDeath()
+public boolean net.reiga7953.crossforge2.api.world.BlockPosition.equals(java.lang.Object)
+public boolean net.reiga7953.crossforge2.api.world.Position.equals(java.lang.Object)
+public default boolean net.reiga7953.crossforge2.api.Capabilities.ifUsable(java.lang.String,java.lang.Runnable)
+public default boolean net.reiga7953.crossforge2.api.Capabilities.isUsable(java.lang.String)
+public double net.reiga7953.crossforge2.api.world.Position.x()
+public double net.reiga7953.crossforge2.api.world.Position.y()
+public double net.reiga7953.crossforge2.api.world.Position.z()
+public final class net.reiga7953.crossforge2.api.Id
+public final class net.reiga7953.crossforge2.api.Target
+public final class net.reiga7953.crossforge2.api.item.DataType<T>
+public final class net.reiga7953.crossforge2.api.modern.AttachmentDef<T>
+public final class net.reiga7953.crossforge2.api.registry.BlockDef
+public final class net.reiga7953.crossforge2.api.registry.ItemDef
+public final class net.reiga7953.crossforge2.api.world.BlockPosition
+public final class net.reiga7953.crossforge2.api.world.Position
+public final enum net.reiga7953.crossforge2.api.CapabilityStatus
+public final enum net.reiga7953.crossforge2.api.Side
+public final enum net.reiga7953.crossforge2.api.event.Hand
+public final enum net.reiga7953.crossforge2.api.event.UseResult
+public final enum net.reiga7953.crossforge2.api.registry.BlockMaterial
+public final enum net.reiga7953.crossforge2.api.registry.CreativeTab
+public final enum net.reiga7953.crossforge2.api.world.SoundCategory
+public float net.reiga7953.crossforge2.api.registry.BlockDef.hardness()
+public float net.reiga7953.crossforge2.api.registry.BlockDef.resistance()
+public int net.reiga7953.crossforge2.api.Id.hashCode()
+public int net.reiga7953.crossforge2.api.Target.hashCode()
+public int net.reiga7953.crossforge2.api.registry.ItemDef.durability()
+public int net.reiga7953.crossforge2.api.registry.ItemDef.maxStackSize()
+public int net.reiga7953.crossforge2.api.world.BlockPosition.hashCode()
+public int net.reiga7953.crossforge2.api.world.BlockPosition.x()
+public int net.reiga7953.crossforge2.api.world.BlockPosition.y()
+public int net.reiga7953.crossforge2.api.world.BlockPosition.z()
+public int net.reiga7953.crossforge2.api.world.Position.hashCode()
+public java.lang.Class<T> net.reiga7953.crossforge2.api.item.DataType.javaType()
+public java.lang.String net.reiga7953.crossforge2.api.Id.namespace()
+public java.lang.String net.reiga7953.crossforge2.api.Id.path()
+public java.lang.String net.reiga7953.crossforge2.api.Id.toString()
+public java.lang.String net.reiga7953.crossforge2.api.Target.id()
+public java.lang.String net.reiga7953.crossforge2.api.Target.loader()
+public java.lang.String net.reiga7953.crossforge2.api.Target.minecraftVersion()
+public java.lang.String net.reiga7953.crossforge2.api.Target.toString()
+public java.lang.String net.reiga7953.crossforge2.api.item.DataType.name()
+public java.lang.String net.reiga7953.crossforge2.api.item.DataType.toString()
+public java.lang.String net.reiga7953.crossforge2.api.world.BlockPosition.toString()
+public java.lang.String net.reiga7953.crossforge2.api.world.Position.toString()
+public net.reiga7953.crossforge2.api.event.BlockUseHandler net.reiga7953.crossforge2.api.registry.BlockDef.useHandler()
+public net.reiga7953.crossforge2.api.event.ItemUseHandler net.reiga7953.crossforge2.api.registry.ItemDef.useHandler()
+public net.reiga7953.crossforge2.api.item.DataType<T> net.reiga7953.crossforge2.api.modern.AttachmentDef.type()
+public net.reiga7953.crossforge2.api.modern.AttachmentDef<T> net.reiga7953.crossforge2.api.modern.AttachmentDef.keepOnDeath()
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.copy()
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.creativeTab(net.reiga7953.crossforge2.api.registry.CreativeTab)
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.onUse(net.reiga7953.crossforge2.api.event.BlockUseHandler) @Requires(block.interact)
+public net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.strength(float,float)
+public net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockDef.material()
+public net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.BlockDef.creativeTab()
+public net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.ItemDef.creativeTab()
+public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.copy()
+public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.creativeTab(net.reiga7953.crossforge2.api.registry.CreativeTab)
+public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.durability(int) @Requires(item.durability)
+public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.maxStackSize(int)
+public net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.onUse(net.reiga7953.crossforge2.api.event.ItemUseHandler) @Requires(item.use)
+public net.reiga7953.crossforge2.api.world.Position net.reiga7953.crossforge2.api.world.BlockPosition.center()
+public static <T> net.reiga7953.crossforge2.api.modern.AttachmentDef<T> net.reiga7953.crossforge2.api.modern.AttachmentDef.create(net.reiga7953.crossforge2.api.item.DataType<T>,T)
+public static <T> net.reiga7953.crossforge2.api.network.MessageCodec<T> net.reiga7953.crossforge2.api.network.MessageCodec.of(java.util.function.BiConsumer<T, net.reiga7953.crossforge2.api.network.MessageWriter>,java.util.function.Function<net.reiga7953.crossforge2.api.network.MessageReader, T>)
+public static final net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.CapabilityStatus.ADAPTED
+public static final net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.CapabilityStatus.EMULATED
+public static final net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.CapabilityStatus.LIMITED
+public static final net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.CapabilityStatus.NATIVE
+public static final net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.CapabilityStatus.TARGET_SPECIFIC
+public static final net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.CapabilityStatus.UNSUPPORTED
+public static final net.reiga7953.crossforge2.api.Side net.reiga7953.crossforge2.api.Side.CLIENT
+public static final net.reiga7953.crossforge2.api.Side net.reiga7953.crossforge2.api.Side.DEDICATED_SERVER
+public static final net.reiga7953.crossforge2.api.Target net.reiga7953.crossforge2.api.Target.NEOFORGE_26_2
+public static final net.reiga7953.crossforge2.api.event.Hand net.reiga7953.crossforge2.api.event.Hand.MAIN_HAND
+public static final net.reiga7953.crossforge2.api.event.Hand net.reiga7953.crossforge2.api.event.Hand.OFF_HAND
+public static final net.reiga7953.crossforge2.api.event.UseResult net.reiga7953.crossforge2.api.event.UseResult.CONSUME @Requires(item.use.consume)
+public static final net.reiga7953.crossforge2.api.event.UseResult net.reiga7953.crossforge2.api.event.UseResult.FAIL
+public static final net.reiga7953.crossforge2.api.event.UseResult net.reiga7953.crossforge2.api.event.UseResult.PASS
+public static final net.reiga7953.crossforge2.api.event.UseResult net.reiga7953.crossforge2.api.event.UseResult.SUCCESS
+public static final net.reiga7953.crossforge2.api.item.DataType<java.lang.Boolean> net.reiga7953.crossforge2.api.item.DataType.BOOL @Requires(itemdata.bool)
+public static final net.reiga7953.crossforge2.api.item.DataType<java.lang.Integer> net.reiga7953.crossforge2.api.item.DataType.INT @Requires(itemdata.int)
+public static final net.reiga7953.crossforge2.api.item.DataType<java.lang.String> net.reiga7953.crossforge2.api.item.DataType.STRING @Requires(itemdata.string)
+public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.DIRT
+public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.METAL
+public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.STONE
+public static final net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.WOOD
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.BUILDING_BLOCKS
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.COMBAT
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.DECORATIONS
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.FOOD
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.MATERIALS
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.MISC
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.REDSTONE
+public static final net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.TOOLS
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.AMBIENT
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.BLOCKS
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.HOSTILE
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.MASTER
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.MUSIC
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.NEUTRAL
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.PLAYERS
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.RECORDS
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.VOICE
+public static final net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.WEATHER
+public static net.reiga7953.crossforge2.api.CapabilityStatus net.reiga7953.crossforge2.api.CapabilityStatus.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.CapabilityStatus[] net.reiga7953.crossforge2.api.CapabilityStatus.values()
+public static net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.Id.of(java.lang.String,java.lang.String)
+public static net.reiga7953.crossforge2.api.Id net.reiga7953.crossforge2.api.Id.parse(java.lang.String)
+public static net.reiga7953.crossforge2.api.Side net.reiga7953.crossforge2.api.Side.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.Side[] net.reiga7953.crossforge2.api.Side.values()
+public static net.reiga7953.crossforge2.api.Target net.reiga7953.crossforge2.api.Target.of(java.lang.String,java.lang.String)
+public static net.reiga7953.crossforge2.api.event.Hand net.reiga7953.crossforge2.api.event.Hand.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.event.Hand[] net.reiga7953.crossforge2.api.event.Hand.values()
+public static net.reiga7953.crossforge2.api.event.UseResult net.reiga7953.crossforge2.api.event.UseResult.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.event.UseResult[] net.reiga7953.crossforge2.api.event.UseResult.values()
+public static net.reiga7953.crossforge2.api.registry.BlockDef net.reiga7953.crossforge2.api.registry.BlockDef.create(net.reiga7953.crossforge2.api.registry.BlockMaterial)
+public static net.reiga7953.crossforge2.api.registry.BlockMaterial net.reiga7953.crossforge2.api.registry.BlockMaterial.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.registry.BlockMaterial[] net.reiga7953.crossforge2.api.registry.BlockMaterial.values()
+public static net.reiga7953.crossforge2.api.registry.CreativeTab net.reiga7953.crossforge2.api.registry.CreativeTab.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.registry.CreativeTab[] net.reiga7953.crossforge2.api.registry.CreativeTab.values()
+public static net.reiga7953.crossforge2.api.registry.ItemDef net.reiga7953.crossforge2.api.registry.ItemDef.create()
+public static net.reiga7953.crossforge2.api.world.BlockPosition net.reiga7953.crossforge2.api.world.BlockPosition.of(int,int,int)
+public static net.reiga7953.crossforge2.api.world.Position net.reiga7953.crossforge2.api.world.Position.of(double,double,double)
+public static net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.valueOf(java.lang.String)
+public static net.reiga7953.crossforge2.api.world.SoundCategory[] net.reiga7953.crossforge2.api.world.SoundCategory.values()

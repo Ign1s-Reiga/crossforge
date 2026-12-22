@@ -1,6 +1,6 @@
 package net.reiga7953.crossforge.generator;
 
-import net.reiga7953.crossforge.api.Target;
+import net.reiga7953.crossforge2.api.Target;
 
 import java.util.List;
 import java.util.Optional;

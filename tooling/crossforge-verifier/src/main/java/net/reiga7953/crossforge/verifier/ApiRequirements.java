@@ -15,8 +15,8 @@ import java.util.Map;
 
 /** API のメンバーに付いた @Requires の索引。クラスパスにある API のクラスファイルから読む。 */
 final class ApiRequirements {
-    private static final String API_PACKAGE = "net/reiga7953/crossforge/api/";
-    private static final String REQUIRES = "Lnet/reiga7953/crossforge/api/Requires;";
+    private static final String API_PACKAGE = "net/reiga7953/crossforge2/api/";
+    private static final String REQUIRES = "Lnet/reiga7953/crossforge2/api/Requires;";
 
     private final Map<String, Map<String, String>> byOwner = new HashMap<>();
 

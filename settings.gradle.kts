@@ -11,26 +11,26 @@ dependencyResolutionManagement {
 
 rootProject.name = "crossforge"
 
-// モジュールはフォルダで分類するが、Gradle 上のプロジェクト名は平坦にする（:crossforge-core など）
+// モジュールはフォルダで分類するが、Gradle 上のプロジェクト名は平坦にする（:crossforge2-core など）
 fun module(dir: String, name: String) {
     include(name)
     project(":$name").projectDir = file("$dir/$name")
 }
 
 // MOD が依存する API。Java 8、Minecraft 依存なし
-module("api", "crossforge-core")
-module("api", "crossforge-item-data")
-module("api", "crossforge-events")
-module("api", "crossforge-registry")
-module("api", "crossforge-content")
-module("api", "crossforge-networking")
-module("api", "crossforge-modern")
+module("api", "crossforge2-core")
+module("api", "crossforge2-item-data")
+module("api", "crossforge2-events")
+module("api", "crossforge2-registry")
+module("api", "crossforge2-content")
+module("api", "crossforge2-networking")
+module("api", "crossforge2-modern")
 
 // backend が実装する契約。Java 8、Minecraft 依存なし
-module("spi", "crossforge-spi")
+module("spi", "crossforge2-spi")
 
 // 両 backend 共通のランタイム実装。Java 8、Minecraft 依存なし
-module("runtime", "crossforge-runtime-common")
+module("runtime", "crossforge2-runtime-common")
 
 // ビルド時だけ動くツール
 module("tooling", "crossforge-project")
@@ -42,7 +42,7 @@ module("tooling", "crossforge-content-db")
 module("tooling", "crossforge-xref")
 
 // 適合性テスト。テストMOD（examples/example-mod）は CLI でビルドするので、ここには含めない
-module("testkit", "crossforge-tck")
+module("testkit", "crossforge2-tck")
 
-// runtime/ のターゲット別ランタイム（crossforge-runtime-neoforge-26.2 など）は
+// runtime/ のターゲット別ランタイム（crossforge2-runtime-neoforge-26.2 など）は
 // それぞれ独立した Gradle ビルドにするため、ここには含めない（設計書 10 章）。

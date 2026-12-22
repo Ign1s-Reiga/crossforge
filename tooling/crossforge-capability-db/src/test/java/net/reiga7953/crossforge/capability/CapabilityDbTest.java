@@ -1,7 +1,7 @@
 package net.reiga7953.crossforge.capability;
 
-import net.reiga7953.crossforge.api.CapabilityStatus;
-import net.reiga7953.crossforge.api.Target;
+import net.reiga7953.crossforge2.api.CapabilityStatus;
+import net.reiga7953.crossforge2.api.Target;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

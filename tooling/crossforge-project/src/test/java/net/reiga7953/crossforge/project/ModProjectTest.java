@@ -72,7 +72,7 @@ class ModProjectTest {
 
     @Test
     void rejectsIdsUsedByTheGameAndLoaders() {
-        for (String id : List.of("minecraft", "forge", "neoforge", "cf", "crossforge")) {
+        for (String id : List.of("minecraft", "forge", "neoforge", "cf", "crossforge", "crossforge2")) {
             Diagnostic error = errors(VALID.replace("\"examplemod\"", "\"" + id + "\"")).get(0);
             assertEquals("CF1002", error.code(), id);
             assertEquals("crossforge.toml:2", error.location(), id);

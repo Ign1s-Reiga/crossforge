@@ -71,7 +71,7 @@ final class CommonBuild {
                 "java", versions.get("java.common"),
                 "repository", Templates.kotlin(repository),
                 "dependencies", project.modules().stream()
-                        .map(module -> "    compileOnly(\"net.reiga7953:crossforge-" + module + ":" + versions.get("crossforge") + "\")")
+                        .map(module -> "    compileOnly(\"net.reiga7953:crossforge2-" + module + ":" + versions.get("crossforge") + "\")")
                         .collect(Collectors.joining("\n"))));
     }
 }

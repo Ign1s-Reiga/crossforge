@@ -71,7 +71,7 @@ class ProjectGeneratorTest {
         String original = Files.readString(root.resolve(ModProject.FILE));
         write(ModProject.FILE, original.replace("\"registry\"", "\"registry\", \"networking\""));
         generate();
-        assertTrue(Files.readString(root.resolve(".crossforge/common/build.gradle.kts")).contains(":crossforge-networking:"));
+        assertTrue(Files.readString(root.resolve(".crossforge/common/build.gradle.kts")).contains(":crossforge2-networking:"));
     }
 
     @Test
