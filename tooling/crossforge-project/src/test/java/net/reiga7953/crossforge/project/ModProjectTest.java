@@ -22,7 +22,7 @@ class ModProjectTest {
             entrypoint = "com.example.ExampleMod"
             license = "MIT"
             [crossforge]
-            api = "1.0"
+            api = "2.0"
             modules = ["core", "item-data"]
             [targets."forge-1.12.2"]
             mcp = "stable_39"

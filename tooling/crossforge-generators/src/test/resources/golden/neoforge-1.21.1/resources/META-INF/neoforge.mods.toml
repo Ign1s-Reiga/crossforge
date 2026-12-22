@@ -11,7 +11,7 @@ displayName = "Test Mod"
 [[dependencies.testmod]]
 modId = "crossforge"
 type = "required"
-versionRange = "[<crossforge>,2.0)"
+versionRange = "[<crossforge>,3.0)"
 ordering = "AFTER"
 side = "BOTH"
 

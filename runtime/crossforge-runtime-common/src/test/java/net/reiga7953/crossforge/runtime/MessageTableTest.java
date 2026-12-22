@@ -36,7 +36,7 @@ class MessageTableTest {
 
     @BeforeEach
     void register() {
-        runtime.initialize("examplemod", "1.0", ctx -> {
+        runtime.initialize("examplemod", "2.0", ctx -> {
             Networking net = ctx.module(Networking.class);
             toServer = net.toServer("up", TEXT, (text, use) -> received.add("up " + text + " from " + use.player().name()));
             toClient = net.toClient("down", TEXT, (text, use) -> received.add("down " + text + " " + use.world().isClient()));

@@ -47,7 +47,7 @@ class CrossForgeRuntimeTest {
 
     @Test
     void registersUnderTheModNamespace() {
-        runtime.initialize("examplemod", "1.0", ctx -> {
+        runtime.initialize("examplemod", "2.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
             DataKey<Integer> uses = r.dataKey("uses", DataType.INT, 0);
             r.item("copper_hammer", ItemDef.create());
@@ -63,7 +63,7 @@ class CrossForgeRuntimeTest {
     /** 結果の一覧は src/test/resources の META-INF/crossforge/stacktest にある。 */
     @Test
     void rejectsRecipesThatMakeMoreThanOneSlotHolds() {
-        CrossForgeException e = assertThrows(CrossForgeException.class, () -> runtime.initialize("stacktest", "1.0", ctx -> {
+        CrossForgeException e = assertThrows(CrossForgeException.class, () -> runtime.initialize("stacktest", "2.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
             r.item("hammer", ItemDef.create().durability(10));
             r.item("nugget", ItemDef.create());
@@ -75,7 +75,7 @@ class CrossForgeRuntimeTest {
     @Test
     void asksTheGameAboutVanillaResults() {
         // バニラのアイテムの上限は、ランタイムが checkRecipeResults を呼ぶまで調べない
-        runtime.initialize("vanillatest", "1.0", ctx -> { });
+        runtime.initialize("vanillatest", "2.0", ctx -> { });
         assertEquals("CF2104", assertThrows(CrossForgeException.class, runtime::checkRecipeResults).code());
         // シングルプレイで別のワールドを開いたときも、また止める
         assertEquals("CF2104", assertThrows(CrossForgeException.class, runtime::checkRecipeResults).code());
@@ -83,7 +83,7 @@ class CrossForgeRuntimeTest {
 
     @Test
     void acceptsRecipesWithinTheStackLimit() {
-        runtime.initialize("stacktest", "1.0", ctx -> {
+        runtime.initialize("stacktest", "2.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
             r.item("hammer", ItemDef.create().maxStackSize(2));
             r.item("nugget", ItemDef.create());
@@ -97,7 +97,7 @@ class CrossForgeRuntimeTest {
     @Test
     void rejectsDuplicateAndLateRegistration() {
         AtomicReference<ModContext> leaked = new AtomicReference<>();
-        runtime.initialize("examplemod", "1.0", ctx -> {
+        runtime.initialize("examplemod", "2.0", ctx -> {
             leaked.set(ctx);
             Registrar r = ctx.module(Registrar.class);
             r.sound("clang");
@@ -112,7 +112,7 @@ class CrossForgeRuntimeTest {
 
     @Test
     void blockClaimsTheItemIdToo() {
-        runtime.initialize("examplemod", "1.0", ctx -> {
+        runtime.initialize("examplemod", "2.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
             r.block("bell", BlockDef.create(BlockMaterial.METAL));
             assertEquals("CF2102", assertThrows(CrossForgeException.class, () -> r.item("bell", ItemDef.create())).code());
@@ -126,7 +126,7 @@ class CrossForgeRuntimeTest {
     /** どの時点の内容を使うかが backend によって違うと、使い回した定義の結果がターゲットで変わる。 */
     @Test
     void laterChangesDoNotAffectRegisteredDefinitions() {
-        runtime.initialize("examplemod", "1.0", ctx -> {
+        runtime.initialize("examplemod", "2.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
             ItemDef tool = ItemDef.create().durability(1);
             r.item("first", tool);
@@ -138,7 +138,7 @@ class CrossForgeRuntimeTest {
 
     @Test
     void rejectsNamesAndValuesThatOneTargetCannotHandle() {
-        runtime.initialize("examplemod", "1.0", ctx -> {
+        runtime.initialize("examplemod", "2.0", ctx -> {
             Registrar r = ctx.module(Registrar.class);
             for (String name : new String[] {null, "", "Upper", "a-b", "a.b", "a//b", "/a", "../a"}) {
                 assertEquals("CF2103", assertThrows(CrossForgeException.class, () -> r.sound(name)).code(), name);
@@ -154,7 +154,7 @@ class CrossForgeRuntimeTest {
 
     @Test
     void modulesOfOtherTargetsAreRefused() {
-        runtime.initialize("examplemod", "1.1", ctx -> {
+        runtime.initialize("examplemod", "2.0", ctx -> {
             assertFalse(ctx.capabilities().isUsable("modern.data-attachment"));
             assertEquals("CF2004", assertThrows(CrossForgeException.class, () -> ctx.module(Attachments.class)).code());
         });
@@ -165,7 +165,10 @@ class CrossForgeRuntimeTest {
         assertEquals("CF2001", assertThrows(CrossForgeException.class,
                 () -> new CrossForgeRuntime(new FakeBackend(CrossForgeBackend.SPI_LEVEL + 1), false)).code());
         assertEquals("CF2002", assertThrows(CrossForgeException.class,
-                () -> runtime.initialize("examplemod", "2.0", ctx -> { })).code());
+                () -> runtime.initialize("examplemod", "3.0", ctx -> { })).code());
+        // API 1 の MOD は、API 2 のランタイムでは動かない
+        assertEquals("CF2002", assertThrows(CrossForgeException.class,
+                () -> runtime.initialize("examplemod", "1.1", ctx -> { })).code());
         assertTrue(CrossForgeRuntime.isCompatible("1.0", "1.2"));
         assertFalse(CrossForgeRuntime.isCompatible("1.10", "1.2"));
     }

@@ -6,7 +6,7 @@ entrypoint = "com.example.ExampleMod"
 license = "MIT"
 
 [crossforge]
-api = "1.0"
+api = "2.0"
 modules = ["core", "registry", "events", "item-data", "content"]
 
 # forge はビルドに使う版。RetroFuturaGradle が 14.23.5.2847 に固定している
