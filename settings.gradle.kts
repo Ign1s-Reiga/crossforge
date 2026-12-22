@@ -44,5 +44,5 @@ module("tooling", "crossforge-xref")
 // 適合性テスト。テストMOD（examples/example-mod）は CLI でビルドするので、ここには含めない
 module("testkit", "crossforge-tck")
 
-// runtime/crossforge-runtime-forge-1.12.2 と runtime/crossforge-runtime-neoforge-26.2 は
+// runtime/ のターゲット別ランタイム（crossforge-runtime-forge-1.12.2 など）は
 // それぞれ独立した Gradle ビルドにするため、ここには含めない（設計書 10 章）。
