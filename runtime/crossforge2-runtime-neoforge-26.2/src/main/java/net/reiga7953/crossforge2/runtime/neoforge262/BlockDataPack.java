@@ -21,6 +21,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -28,7 +29,7 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
- * {@link BlockDef} から組み立てるデータパック。現代版のドロップと採掘道具はデータで決まるが、1.12.2 ではコードで決まる。
+ * {@link BlockDef} から組み立てるデータパック。ドロップ、速く掘れる道具、必要な道具の等級はデータで決まる。
  * 共通コードに一度書けば済むように、ここで補う。優先順位は一番下なので、MOD やデータパックのルートテーブルで上書きできる。
  */
 final class BlockDataPack extends AbstractPackResources {
@@ -42,6 +43,10 @@ final class BlockDataPack extends AbstractPackResources {
         blocks.entrySet().stream()
                 .collect(Collectors.groupingBy(entry -> tool(entry.getValue()), TreeMap::new, Collectors.mapping(Map.Entry::getKey, Collectors.toList())))
                 .forEach((tool, ids) -> put("minecraft", "tags/block/mineable/" + tool, tag(ids)));
+        blocks.entrySet().stream().filter(entry -> entry.getValue().toolTier().isPresent())
+                .collect(Collectors.groupingBy(entry -> entry.getValue().toolTier().get().name().toLowerCase(Locale.ROOT), TreeMap::new,
+                        Collectors.mapping(Map.Entry::getKey, Collectors.toList())))
+                .forEach((tier, ids) -> put("minecraft", "tags/block/needs_" + tier + "_tool", tag(ids)));
     }
 
     static Pack create(Map<Id, BlockDef> blocks) {
@@ -63,11 +68,7 @@ final class BlockDataPack extends AbstractPackResources {
     }
 
     private static String tool(BlockDef def) {
-        return switch (def.material()) {
-            case STONE, METAL -> "pickaxe";
-            case WOOD -> "axe";
-            case DIRT -> "shovel";
-        };
+        return def.tool().name().toLowerCase(Locale.ROOT);
     }
 
     // ID は小文字、数字、アンダースコア、スラッシュだけなので、そのまま JSON に埋め込める

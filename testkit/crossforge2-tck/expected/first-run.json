@@ -43,6 +43,10 @@
   "material.METAL": ["iron_pickaxe 10 ticks, drops", "iron_axe 200 ticks, no drop", "iron_shovel 200 ticks, no drop", "stick 200 ticks, no drop"],
   "material.WOOD": ["iron_pickaxe 60 ticks, drops", "iron_axe 10 ticks, drops", "iron_shovel 60 ticks, drops", "stick 60 ticks, drops"],
   "material.DIRT": ["iron_pickaxe 60 ticks, drops", "iron_axe 60 ticks, drops", "iron_shovel 10 ticks, drops", "stick 60 ticks, drops"],
+  "properties.tiered_block.placeSound": "minecraft:block.stone.place",
+  "properties.tiered_block": ["stone_pickaxe 50 ticks, no drop", "iron_pickaxe 10 ticks, drops", "iron_shovel 200 ticks, no drop"],
+  "properties.custom_block.placeSound": "minecraft:block.glass.place",
+  "properties.custom_block": ["stone_pickaxe 15 ticks, drops", "iron_pickaxe 10 ticks, drops", "iron_shovel 200 ticks, no drop"],
   "content.unusable": [],
   "recipes.checked": ["crossforge2_tck:fragile crossforge2_tck:fragile 1/1", "crossforge2_tck:pearls minecraft:ender_pearl 16/16", "crossforge2_tck:probes crossforge2_tck:probe 64/64", "crossforge2_tck:sticks minecraft:stick 64/64"]
 }

@@ -100,6 +100,7 @@ public final class TckScenario {
         edges(host, seen);
         bell(host, seen);
         materials(host, seen);
+        properties(host, seen);
         seen.put("content.unusable", unusableContent(host));
         // TCK の MOD の recipe-results.properties。上限の内にある行と、読めない行がある
         List<String> checked = new ArrayList<>();
@@ -213,6 +214,25 @@ public final class TckScenario {
                 results.add(tool + " " + ticks + " ticks" + (host.breakBlock(1).isEmpty() ? ", no drop" : ", drops"));
             }
             seen.put("material." + material, results);
+        }
+    }
+
+    /** 個別に指定した性質。置いたときの音と、道具ごとの掘る速さとドロップの有無を調べる。 */
+    private static void properties(TckHost host, Map<String, Object> seen) {
+        for (Id block : Arrays.asList(TckMod.TIERED, TckMod.CUSTOM)) {
+            List<String> results = new ArrayList<>();
+            for (String tool : Arrays.asList("stone_pickaxe", "iron_pickaxe", "iron_shovel")) {
+                host.holdNew(block);
+                host.drainSounds();
+                host.rightClickColumn(0);
+                if (results.isEmpty()) {
+                    seen.put("properties." + block.path() + ".placeSound", String.join(", ", host.drainSounds()));
+                }
+                host.holdNew(Id.of("minecraft", tool));
+                int ticks = Math.round(1 / host.breakProgress(1));
+                results.add(tool + " " + ticks + " ticks" + (host.breakBlock(1).isEmpty() ? ", no drop" : ", drops"));
+            }
+            seen.put("properties." + block.path(), results);
         }
     }
 

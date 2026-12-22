@@ -13,8 +13,11 @@ import net.reiga7953.crossforge2.api.modern.Attachments;
 import net.reiga7953.crossforge2.api.network.Networking;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.registry.BlockSound;
 import net.reiga7953.crossforge2.api.registry.ItemDef;
 import net.reiga7953.crossforge2.api.registry.Registrar;
+import net.reiga7953.crossforge2.api.registry.ToolTier;
+import net.reiga7953.crossforge2.api.registry.ToolType;
 import net.reiga7953.crossforge2.runtime.CrossForgeException;
 
 import java.util.Locale;
@@ -58,7 +61,14 @@ public final class TckMod implements ModInitializer {
         for (BlockMaterial material : BlockMaterial.values()) {
             r.block(blockPath(material), BlockDef.create(material).strength(2.0f, 3.0f));
         }
+        // 材質の初めの値を個別に変えたブロック
+        r.block(TIERED.path(), BlockDef.create(BlockMaterial.STONE).strength(2.0f, 3.0f).toolTier(ToolTier.IRON));
+        r.block(CUSTOM.path(), BlockDef.create(BlockMaterial.DIRT).strength(2.0f, 3.0f)
+                .sound(BlockSound.GLASS).tool(ToolType.PICKAXE).requiresTool(true));
     }
+
+    static final Id TIERED = Id.of(MOD_ID, "tiered_block");
+    static final Id CUSTOM = Id.of(MOD_ID, "custom_block");
 
     static Id blockId(BlockMaterial material) {
         return Id.of(MOD_ID, blockPath(material));
