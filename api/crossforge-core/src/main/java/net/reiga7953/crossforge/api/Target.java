@@ -1,11 +1,10 @@
 package net.reiga7953.crossforge.api;
 
 /**
- * ビルドと実行の対象。例: forge-1.12.2、neoforge-26.2。
+ * ビルドと実行の対象。例: neoforge-1.21.1、neoforge-26.2。
  * 列挙にしないのは、API を変えずにターゲットを追加できるようにするため。
  */
 public final class Target {
-    public static final Target FORGE_1_12_2 = new Target("forge", "1.12.2");
     public static final Target NEOFORGE_26_2 = new Target("neoforge", "26.2");
 
     private final String loader;
@@ -31,7 +30,7 @@ public final class Target {
         return minecraftVersion;
     }
 
-    /** "forge-1.12.2" の形式。crossforge.toml のターゲット名と一致する。 */
+    /** "neoforge-26.2" の形式。crossforge.toml のターゲット名と一致する。 */
     public String id() {
         return loader + "-" + minecraftVersion;
     }

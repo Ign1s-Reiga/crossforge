@@ -100,7 +100,7 @@ public record ModProject(Path root, String id, String name, String version, Stri
 
         ModProject read(Path root) {
             toml.errors().forEach(e -> errors.add(Diagnostic.error("CF1003", "TOML の書式が不正です: " + e.getMessage(), at(e.position()),
-                    "文字列は \" で囲み、ターゲット名は [targets.\"forge-1.12.2\"] のように書きます")));
+                    "文字列は \" で囲み、ターゲット名は [targets.\"neoforge-26.2\"] のように書きます")));
             stopOnErrors();
             String id = string("mod.id", MOD_ID);
             if (RESERVED_IDS.contains(id)) {

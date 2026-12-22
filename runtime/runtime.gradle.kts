@@ -43,7 +43,7 @@ listOf(main, tck).forEach { sourceSet ->
     tasks.named<ProcessResources>(sourceSet.processResourcesTaskName) {
         val values = mapOf("version" to project.version.toString())
         inputs.properties(values)
-        filesMatching(listOf("META-INF/neoforge.mods.toml", "mcmod.info")) { expand(values) }
+        filesMatching("META-INF/neoforge.mods.toml") { expand(values) }
     }
 }
 

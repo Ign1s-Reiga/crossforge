@@ -11,10 +11,9 @@ import java.nio.file.Files;
 /**
  * アイテムとブロックのモデル、blockstate、テクスチャ。
  *
- * @param flattened       1.13 以降の配置か。テクスチャのフォルダ名（items と item）と、状態の無い blockstate の書き方が変わる
  * @param itemDefinitions モデルを選ぶ assets/&lt;id&gt;/items/*.json が要るか（1.21.4 以降）
  */
-record Models(boolean flattened, boolean itemDefinitions) implements Generator {
+record Models(boolean itemDefinitions) implements Generator {
     @Override
     public void generate(Generation gen) throws IOException {
         for (Resource model : gen.resources().all(Kind.ITEM_MODEL)) {
@@ -39,8 +38,7 @@ record Models(boolean flattened, boolean itemDefinitions) implements Generator {
             }
         }
         for (Resource texture : gen.resources().all(Kind.TEXTURE)) {
-            String name = flattened ? texture.name() : texture.name().replaceFirst("^(item|block)/", "$1s/");
-            gen.files().write(gen.assets("textures/" + name + ".png"), Files.readAllBytes(texture.file()));
+            gen.files().write(gen.assets("textures/" + texture.name() + ".png"), Files.readAllBytes(texture.file()));
         }
     }
 
@@ -71,14 +69,14 @@ record Models(boolean flattened, boolean itemDefinitions) implements Generator {
             gen.diagnostics().add(Diagnostic.warning("CF1304", "テクスチャがありません: " + texture, model.at(texture),
                     "src/common/resources/crossforge/textures/" + folder + "/" + name + ".png に置きます"));
         }
-        return prefix + folder + (flattened ? "/" : "s/") + name;
+        return prefix + folder + "/" + name;
     }
 
     /** 状態を持たないブロックなので、モデルを 1 つ指すだけの blockstate になる。 */
     private void writeBlockState(Generation gen, String name) throws IOException {
         JsonObject variant = new JsonObject();
-        variant.addProperty("model", gen.project().id() + ":" + (flattened ? "block/" : "") + name);
-        JsonObject variants = Json.object(flattened ? "" : "normal", variant);
+        variant.addProperty("model", gen.project().id() + ":block/" + name);
+        JsonObject variants = Json.object("", variant);
         gen.files().write(gen.assets("blockstates/" + name + ".json"), Json.text(Json.object("variants", variants)));
     }
 

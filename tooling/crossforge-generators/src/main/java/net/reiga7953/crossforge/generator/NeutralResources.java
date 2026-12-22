@@ -72,7 +72,7 @@ public final class NeutralResources {
 
     /** Gson の例外の文章から行番号を取り出す。 */
     private static final Pattern LINE = Pattern.compile("at line (\\d+)");
-    // Id のパスと同じ形。1.12.2 と現代版の両方で有効なものに限る
+    // Id のパスと同じ形。どのターゲットでも有効なものに限る
     private static final Pattern NAME = Pattern.compile("[a-z0-9_]+(/[a-z0-9_]+)*");
 
     private final Map<Kind, Map<String, Resource>> resources = new EnumMap<>(Kind.class);

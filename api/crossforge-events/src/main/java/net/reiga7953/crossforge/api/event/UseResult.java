@@ -6,7 +6,7 @@ import net.reiga7953.crossforge.api.Requires;
 public enum UseResult {
     /** 処理した。腕を振る。 */
     SUCCESS,
-    /** 処理したが、腕は振らない。forge-1.12.2 では SUCCESS と同じになる。 */
+    /** 処理したが、腕は振らない。 */
     @Requires("item.use.consume")
     CONSUME,
     /** 処理しなかった。反対の手のアイテムなど、次の候補に進む。 */

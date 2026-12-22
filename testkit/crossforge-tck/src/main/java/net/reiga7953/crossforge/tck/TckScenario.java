@@ -224,7 +224,7 @@ public final class TckScenario {
                 TckScenario.class.getResourceAsStream(resource), StandardCharsets.UTF_8))) {
             for (String row = rows.readLine(); row != null; row = rows.readLine()) {
                 String[] cells = row.split("\t", -1);
-                if (!host.hasContent(cells[0], cells[2], cells[3].isEmpty() ? null : Integer.valueOf(cells[3]))) {
+                if (!host.hasContent(cells[0], cells[2])) {
                     unusable.add(cells[1]);
                 }
             }

@@ -8,10 +8,7 @@ import net.reiga7953.crossforge.api.world.CrossPlayer;
  * ItemStack への窓口。イベント 1 回の範囲でだけ有効で、保持してはいけない。
  */
 public interface CrossItemStack {
-    /**
-     * アイテムの ID。空なら {@code minecraft:air}。
-     * 1.12.2 には、現代版で使えない文字を含む ID を持つ MOD がある。その文字は {@code _} に替えて表す。
-     */
+    /** アイテムの ID。空なら {@code minecraft:air}。 */
     Id itemId();
 
     int count();

@@ -53,7 +53,7 @@ class CrossForgeRuntimeTest {
             r.item("copper_hammer", ItemDef.create());
             assertSame(uses, runtime.dataKey(Id.of("examplemod", "uses")));
             assertEquals(Side.DEDICATED_SERVER, ctx.physicalSide());
-            assertEquals(CapabilityStatus.EMULATED, ctx.capabilities().status("itemdata.default-on-item"));
+            assertEquals(CapabilityStatus.NATIVE, ctx.capabilities().status("itemdata.default-on-item"));
             assertFalse(ctx.capabilities().isUsable("no.such"));
             assertFalse(ctx.capabilities().isUsable("api"));
         });
@@ -153,9 +153,8 @@ class CrossForgeRuntimeTest {
     }
 
     @Test
-    void modulesOfOtherTargetsAreRefused() {
+    void modulesTheBackendLacksAreRefused() {
         runtime.initialize("examplemod", "2.0", ctx -> {
-            assertFalse(ctx.capabilities().isUsable("modern.data-attachment"));
             assertEquals("CF2004", assertThrows(CrossForgeException.class, () -> ctx.module(Attachments.class)).code());
         });
     }
@@ -251,7 +250,7 @@ class CrossForgeRuntimeTest {
 
         @Override
         public Target target() {
-            return Target.FORGE_1_12_2;
+            return Target.NEOFORGE_26_2;
         }
 
         @Override

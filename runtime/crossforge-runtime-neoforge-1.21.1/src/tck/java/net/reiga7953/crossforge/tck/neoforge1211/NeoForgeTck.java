@@ -194,10 +194,10 @@ public final class NeoForgeTck {
         }
 
         @Override
-        public boolean hasContent(String kind, String id, Integer meta) {
+        public boolean hasContent(String kind, String id) {
             ResourceLocation name = ResourceLocation.parse(id);
             return switch (kind) {
-                case "ITEM" -> meta == null && BuiltInRegistries.ITEM.containsKey(name);
+                case "ITEM" -> BuiltInRegistries.ITEM.containsKey(name);
                 case "GROUP" -> BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, name)).filter(tag -> tag.size() > 0).isPresent();
                 default -> BuiltInRegistries.SOUND_EVENT.containsKey(name);
             };
