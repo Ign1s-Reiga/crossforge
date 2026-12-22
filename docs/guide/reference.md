@@ -1,19 +1,18 @@
 # リファレンス
 
-API 1.1 までで書ける内容の一覧です。1.1 から使えるものには、そう書いてあります。Java の型の詳しい説明は、配布物の `docs/api/index.html`（Javadoc）にあります。
+API 2.0（開発版）で書ける内容の一覧です。API 1 から変わったところは [migration.md](migration.md) にあります。Java の型の詳しい説明は、配布物の `docs/api/index.html`（Javadoc）にあります。
 
 ## crossforge.toml
 
 | 項目 | 内容 |
 | --- | --- |
-| `mod.id` | MOD ID。小文字で始まる、小文字、数字、アンダースコア。2 文字以上。`cf`、`crossforge`、`minecraft`、`mcp`、`fml`、`forge`、`neoforge` は使えない |
+| `mod.id` | MOD ID。小文字で始まる、小文字、数字、アンダースコア。2 文字以上。`cf`、`crossforge`、`crossforge2`、`minecraft`、`mcp`、`fml`、`forge`、`neoforge` は使えない |
 | `mod.name` | 表示名 |
 | `mod.version` | MOD の版 |
 | `mod.entrypoint` | `ModInitializer` を実装したクラス。パッケージを含めて書く |
 | `mod.license` | MOD のライセンス |
-| `crossforge.api` | 使う API の版。`"1.0"` か `"1.1"` |
-| `crossforge.modules` | 使う API モジュール。`core`、`item-data`、`events`、`registry`。API 1.1 では `networking` と `modern` も使える |
-| `targets."forge-1.12.2"` | `forge` と `mcp` は、いまは `14.23.5.2847` と `stable_39` だけが使える |
+| `crossforge.api` | 使う API の版。`"2.0"`。API 1（`"1.0"`、`"1.1"`）の MOD は CrossForge 1.x でビルドする |
+| `crossforge.modules` | 使う API モジュール。`core`、`item-data`、`events`、`registry`、`networking`、`modern` |
 | `targets."neoforge-1.21.1"` | `neoforge` に NeoForge の版を書く。例: `21.1.268` |
 | `targets."neoforge-26.2"` | `neoforge` に NeoForge の版を書く |
 
@@ -21,8 +20,8 @@ API 1.1 までで書ける内容の一覧です。1.1 から使えるものに�
 
 ## 共通コードの決まり
 
-- Java 8 の文法と標準ライブラリだけを使います。
-- Minecraft、Forge、NeoForge のクラスは使えません。リフレクションで名前を書いても、ビルドで止まります（CF1101）。
+- Java 21 の文法と標準ライブラリだけを使います。
+- Minecraft、NeoForge のクラスは使えません。リフレクションで名前を書いても、ビルドで止まります（CF1101）。
 - `use.stack()`、`use.player()`、`use.world()` で得たものは、そのイベントの中だけで使えます。フィールドに残さず、必要な値だけを取り出してください。
 - `onUse` の処理は、クライアント側とサーバー側の両方で呼ばれます。状態を変えるのは `use.isClientWorld()` が false のときだけにします。
 - API のインターフェースのうち、MOD が実装してよいのは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler`、`MessageHandler`、`MessageCodec` だけです。ほかは、あとの版でメソッドが増えることがあります。
@@ -44,7 +43,7 @@ API 1.1 までで書ける内容の一覧です。1.1 から使えるものに�
 | --- | --- | --- |
 | `maxStackSize(n)` | 重ねられる数。1 から 64 | 64 |
 | `durability(n)` | 耐久。重ねられる数は 1 になる | なし |
-| `creativeTab(tab)` | クリエイティブタブ | `MISC` |
+| `creativeTab(tab)` | クリエイティブタブ。バニラの 10 のタブ（`BUILDING_BLOCKS`、`COLORED_BLOCKS`、`NATURAL_BLOCKS`、`FUNCTIONAL_BLOCKS`、`REDSTONE_BLOCKS`、`TOOLS_AND_UTILITIES`、`COMBAT`、`FOOD_AND_DRINKS`、`INGREDIENTS`、`SPAWN_EGGS`）のどれか | `INGREDIENTS` |
 | `onUse(handler)` | 右クリックしたときの処理 | 何もしない |
 
 ### ブロック
@@ -53,19 +52,32 @@ API 1.1 までで書ける内容の一覧です。1.1 から使えるものに�
 
 | 設定 | 内容 | 指定しない場合 |
 | --- | --- | --- |
-| `create(material)` | 音、合う道具、素手で採れるかを決める材質。`STONE`、`METAL`、`WOOD`、`DIRT` | 必須 |
-| `strength(硬さ, 爆発耐性)` | 現代版の数値で書く。石は 1.5 と 6.0 | 石と同じ |
+| `create(material)` | 材質。`STONE`、`METAL`、`WOOD`、`DIRT`。地図の色と音符ブロックの音色を決め、下の 3 つの初めの値にもなる | 必須 |
+| `sound(sound)` | 置いたり壊したりしたときの音。`STONE`、`METAL`、`WOOD`、`GRAVEL`、`GRASS`、`SAND`、`GLASS`、`WOOL` | 材質で決まる |
+| `tool(type)` | 速く掘れる道具。`PICKAXE`、`AXE`、`SHOVEL`、`HOE` | 材質で決まる |
+| `requiresTool(true)` | `tool` の道具で壊したときだけ落とす | 材質で決まる |
+| `toolTier(tier)` | 採るのに要る道具の等級。`STONE`、`IRON`、`DIAMOND`。指定すると `requiresTool(true)` にもなる | どの等級でも採れる |
+| `strength(硬さ, 爆発耐性)` | 石は 1.5 と 6.0 | 石と同じ |
 | `creativeTab(tab)` | クリエイティブタブ | `BUILDING_BLOCKS` |
 | `onUse(handler)` | 右クリックされたときの処理 | 何もしない |
 
-1.21.1 と 26.2 のドロップと採掘道具は、ランタイムが自動で用意します。MOD やデータパックで上書きできます。
+材質ごとの初めの値は次のとおりです。
+
+| 材質 | 音 | 道具 | 道具が無いと落とさない |
+| --- | --- | --- | --- |
+| `STONE` | `STONE` | `PICKAXE` | はい |
+| `METAL` | `METAL` | `PICKAXE` | はい |
+| `WOOD` | `WOOD` | `AXE` | いいえ。溶岩で燃える |
+| `DIRT` | `GRAVEL` | `SHOVEL` | いいえ |
+
+ドロップ、採掘道具、道具の等級のタグは、ランタイムが自動で用意します。MOD やデータパックで上書きできます。
 
 ### 使用の結果
 
 | 値 | 意味 |
 | --- | --- |
 | `SUCCESS` | 処理した。腕を振る |
-| `CONSUME` | 処理したが、腕は振らない。1.12.2 では `SUCCESS` と同じになり、ビルド時に警告が出る |
+| `CONSUME` | 処理したが、腕は振らない |
 | `PASS` | 処理しなかった。ブロックなら、手に持ったアイテムの使用や設置に進む |
 | `FAIL` | 処理に失敗した。ブロックでは `PASS` と同じ |
 
@@ -79,9 +91,9 @@ use.stack().set(uses, use.stack().get(uses) + 1);
 
 型は `INT`、`STRING`、`BOOL` です。文字列は UTF-8 で 32767 バイトまで保存できます。
 
-## 通信（API 1.1）
+## 通信
 
-サーバーとクライアントの間で、型の付いたメッセージを送れます。`crossforge.api` を `"1.1"` にし、`modules` に `networking` を足します。
+サーバーとクライアントの間で、型の付いたメッセージを送れます。`modules` に `networking` を足します。
 
 ```java
 Networking net = ctx.module(Networking.class);
@@ -105,19 +117,15 @@ MessageToServer<Integer> release = net.toServer("release", number, (n, use) -> {
 - 読めないメッセージは捨てられ、ログに CF2301 の警告が出ます。多くは、サーバーとクライアントで MOD の版が違うときに起きます。
 - 配列などの長さを相手から受け取るときは、その長さで領域を確保する前に上限を確かめてください。
 
-## 現代版だけの機能（API 1.1）
+## プレイヤーに保存するデータ
 
-`modern` モジュールの機能は、1.12.2 では使えません。1.12.2 にも向けた MOD では、使えることを確かめてから入口を取得します。確かめずに使うと、ビルドが CF1201 で止まります。
-
-いま使えるのは、プレイヤーに保存するデータ（Data Attachment）です。
+`modules` に `modern` を足すと、プレイヤーに保存するデータ（Data Attachment）を使えます。API 1 では 1.12.2 で使えなかったので、この名前のモジュールに分けてあります。
 
 ```java
-if (ctx.capabilities().isUsable("modern.data-attachment")) {
-    mana = ctx.module(Attachments.class).player("mana",
-            AttachmentDef.create(DataType.INT, 20).keepOnDeath());
-}
-// イベントの中で。1.12.2 では mana が null のまま
-if (mana != null && !use.isClientWorld()) {
+mana = ctx.module(Attachments.class).player("mana",
+        AttachmentDef.create(DataType.INT, 20).keepOnDeath());
+// イベントの中で
+if (!use.isClientWorld()) {
     mana.set(use.player(), mana.get(use.player()) - 1);
 }
 ```
@@ -164,7 +172,7 @@ if (mana != null && !use.isClientWorld()) {
 
 - `pattern` は 1 から 3 行で、どの行も同じ 1 から 3 文字の長さにします。空きのマスは空白で埋めます。
 - `key` には記号を 1 つ以上書きます。記号は空白以外の 1 文字です。`pattern` に出る記号はすべて `key` に書き、`key` の記号はすべて `pattern` で使います。
-- `count` は 1 から 64 の整数です。省略すると 1 になります。作るアイテムを 1 つの枠に重ねられる数（耐久を持つアイテムは 1、エンダーパールは 16 など）までにします。超えていると、起動時に止めます（CF2104）。1.12.2 と 1.21.1 では、ゲームの読み込み中に止めます。26.2 でバニラのアイテムを作るレシピは、サーバーの起動の直前（シングルプレイではワールドを開くとき）に止めます。このときは、番号と対処がクラッシュレポートの先頭に出ます。
+- `count` は 1 から 64 の整数です。省略すると 1 になります。作るアイテムを 1 つの枠に重ねられる数（耐久を持つアイテムは 1、エンダーパールは 16 など）までにします。超えていると、起動時に止めます（CF2104）。1.21.1 では、ゲームの読み込み中に止めます。26.2 でバニラのアイテムを作るレシピは、サーバーの起動の直前（シングルプレイではワールドを開くとき）に止めます。このときは、番号と対処がクラッシュレポートの先頭に出ます。
 
 ゲームはこれに合わないレシピを読み込まないので、ビルドの時点で止めます（CF1303）。
 
@@ -178,13 +186,13 @@ if (mana != null && !use.isClientWorld()) {
 
 ## バニラの要素の指定（cf: ID）
 
-バニラのアイテムや音声は、バージョンによって ID が違います。レシピと音声では、26.2 の ID の `minecraft:` を `cf:` に替えて書きます。1.21.1 の ID は 26.2 と同じです。素材の総称（タグと鉱石辞書）は `cf:ingots/iron` のように書きます。
+バニラのアイテムや音声は、バージョンによって ID が違います。レシピと音声では、26.2 の ID の `minecraft:` を `cf:` に替えて書きます。1.21.1 の ID は 26.2 と同じです。のちのバージョンで ID が変わっても、同じ書き方で使えるようにするためです。素材の総称（タグ）は `cf:ingots/iron` のように書きます。
 
-| 例 | 1.12.2 | 26.2 |
-| --- | --- | --- |
-| `cf:oak_planks` | `minecraft:planks` のメタデータ 0 | `minecraft:oak_planks` |
-| `cf:ingots/iron` | 鉱石辞書の `ingotIron` | タグの `c:ingots/iron` |
-| `cf:block.note_block.bell` | `minecraft:block.note.bell` | `minecraft:block.note_block.bell` |
+| 例 | 1.21.1 と 26.2 |
+| --- | --- |
+| `cf:oak_planks` | `minecraft:oak_planks` |
+| `cf:ingots/iron` | タグの `c:ingots/iron` |
+| `cf:block.note_block.bell` | `minecraft:block.note_block.bell` |
 
 使えるのは、すべてのバージョンにあるものです。一覧は配布物の `docs/content/` にあります。書き間違えると、近い ID を表示します。
 
@@ -193,8 +201,7 @@ if (mana != null && !use.isClientWorld()) {
 ## ターゲットごとの差
 
 - 差がある機能の一覧は [Capability Matrix](capability-matrix.md) にあります。
-- クリエイティブタブは、近い実タブに並びます。タブの名前はバージョンによって違います。
-- 染料の総称（`cf:dyes/black` など）は中身が違います。1.12.2 ではイカスミや骨粉も染料ですが、1.21.1 と 26.2 では含まれません。
+- クリエイティブタブは、同じ名前のバニラのタブに並びます。
 
 ## コマンド
 
@@ -211,7 +218,7 @@ if (mana != null && !use.isClientWorld()) {
 
 ## 配布するとき
 
-MOD の JAR は CrossForge を含みません。配布ページで、同じターゲットの CrossForge のランタイムを前提MOD に指定してください。入っていなければ、ゲームの起動時にローダーが不足を知らせます。
+MOD の JAR は CrossForge を含みません。配布ページで、同じターゲットの CrossForge 2 のランタイム（MOD ID は `crossforge2`）を前提MOD に指定してください。入っていなければ、ゲームの起動時にローダーが不足を知らせます。
 
 ## いまの API でできないこと
 

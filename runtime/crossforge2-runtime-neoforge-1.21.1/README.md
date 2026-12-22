@@ -4,7 +4,7 @@ NeoForge 1.21.1 向けの前提MOD（backend）です。ルートの Gradle ビ�
 
 - JDK: 21（Gradle の toolchain で取得）
 - ビルドプラグイン: ModDevGradle 2.0.150。NeoForge は 21.1.268
-- 出力: `crossforge2-runtime-neoforge-1.21.1-<版>.jar`（API、SPI、共通ランタイムを同梱した単体の JAR。MOD ID は `crossforge`）
+- 出力: `crossforge2-runtime-neoforge-1.21.1-<版>.jar`（API、SPI、共通ランタイムを同梱した単体の JAR。MOD ID は `crossforge2`）
 
 ルートから実行します。
 
