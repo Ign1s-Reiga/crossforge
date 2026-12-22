@@ -76,7 +76,7 @@ class ProjectBuildTest {
     /** Gradle が書くフォルダにリンクがあれば、Gradle を起動する前に止める。 */
     @Test
     void neverStartsGradleOverALinkedBuildFolder() throws Exception {
-        writeProject("1.0");
+        writeProject("2.0");
         Path outside = Files.createDirectories(temp.resolve("outside"));
         write(outside.resolve("classes/keep.txt"));
         Files.createDirectories(root.resolve(".crossforge/common"));
@@ -89,7 +89,7 @@ class ProjectBuildTest {
     /** 先が消えたリンクも、リンクそのものは残っているので止める。 */
     @Test
     void stopsAtALinkWhoseTargetIsGone() throws Exception {
-        writeProject("1.0");
+        writeProject("2.0");
         Path gone = Files.createDirectories(temp.resolve("gone"));
         Files.createDirectories(root.resolve(".crossforge/common"));
         link(root.resolve(".crossforge/common/build"), gone);
@@ -103,7 +103,7 @@ class ProjectBuildTest {
     void stopsAtAFolderItCannotRead() throws Exception {
         assumeTrue(java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix")
                 && !"root".equals(System.getProperty("user.name")));
-        writeProject("1.0");
+        writeProject("2.0");
         Path hidden = Files.createDirectories(root.resolve(".crossforge/common/build/hidden"));
         Files.setPosixFilePermissions(hidden, java.util.Set.of());
         try {

@@ -52,9 +52,9 @@ class ProjectGeneratorTest {
         for (String texture : target.startsWith("forge") ? List.of("items/hammer", "blocks/bell") : List.of("item/hammer", "block/bell")) {
             Files.delete(generated.resolve("resources/assets/testmod/textures/" + texture + ".png"));
         }
-        String range = Generation.runtimeRange(new ToolVersions().get("crossforge"), "1.0");
+        String range = Generation.runtimeRange(new ToolVersions().get("crossforge"), "2.0");
         Map<String, String> actual = read(generated);
-        actual.replaceAll((path, text) -> text.replace(range, "[<crossforge>,2.0)"));
+        actual.replaceAll((path, text) -> text.replace(range, "[<crossforge>,3.0)"));
         assertEquals(read(fixture("/golden/" + target)), actual);
     }
 
@@ -63,12 +63,13 @@ class ProjectGeneratorTest {
         assertEquals("[1.0,2.0)", Generation.runtimeRange("1.0.3", "1.0"));
         assertEquals("[1.1,2.0)", Generation.runtimeRange("1.2.0", "1.1"));
         assertEquals("[1.0.0-rc.1,2.0)", Generation.runtimeRange("1.0.0-rc.1", "1.0"));
+        assertEquals("[2.0.0-alpha.1,3.0)", Generation.runtimeRange("2.0.0-alpha.1", "2.0"));
     }
 
     @Test
-    void newerModulesNeedTheNewerApi() throws Exception {
+    void addsTheModulesItUses() throws Exception {
         String original = Files.readString(root.resolve(ModProject.FILE));
-        write(ModProject.FILE, original.replace("\"registry\"", "\"registry\", \"networking\"").replace("api = \"1.0\"", "api = \"1.1\""));
+        write(ModProject.FILE, original.replace("\"registry\"", "\"registry\", \"networking\""));
         generate();
         assertTrue(Files.readString(root.resolve(".crossforge/common/build.gradle.kts")).contains(":crossforge-networking:"));
     }
@@ -189,7 +190,8 @@ class ProjectGeneratorTest {
         assertEquals("CF1002", errorAfterReplacing("14.23.5.2847", "14.23.5.2860"));
         assertEquals("CF1002", errorAfterReplacing("mcp =", "mapping ="));
         assertEquals("CF1002", errorAfterReplacing("\"registry\"", "\"rendering\""));
-        assertEquals("CF1002", errorAfterReplacing("\"registry\"", "\"networking\""));
+        // API 1 の MOD は、API 2 のモジュールを使えない
+        assertEquals("CF1002", errorAfterReplacing("api = \"2.0\"", "api = \"1.1\""));
         write("src/common/resources/crossforge/blockstates/hammer.json", "{}");
         assertEquals("CF1302", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
     }

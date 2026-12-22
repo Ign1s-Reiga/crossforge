@@ -6,7 +6,7 @@ entrypoint = "com.example.TestMod"
 license = "MIT"
 
 [crossforge]
-api = "1.0"
+api = "2.0"
 modules = ["core", "registry"]
 
 [targets."forge-1.12.2"]

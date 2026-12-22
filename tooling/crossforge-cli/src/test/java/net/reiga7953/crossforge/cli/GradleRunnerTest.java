@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GradleRunnerTest {
     private static final Path ROOT = Path.of("mod").toAbsolutePath();
     private static final ModProject PROJECT = new ModProject(ROOT, "examplemod", "Example", "1.0", "com.example.ExampleMod", "MIT",
-            "1.0", List.of("core"), Map.of());
+            "2.0", List.of("core"), Map.of());
 
     private static List<Diagnostic> explain(String output) {
         return GradleRunner.explain(PROJECT, "失敗", output, Path.of("build.log"), "crossforge.toml:5");

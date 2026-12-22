@@ -58,7 +58,8 @@ final class ProjectBuild {
         output.delete(REPORT);
 
         CapabilityDb db = CapabilityDb.load(project.api()).orElseThrow(() -> new DiagnosticException(Diagnostic.error("CF1002",
-                "crossforge.api " + project.api() + " には対応していません", project.at("\"" + project.api() + "\""), "例: api = \"1.0\"")));
+                "crossforge.api " + project.api() + " には対応していません", project.at("\"" + project.api() + "\""), "例: api = \"2.0\"",
+                "API 1（\"1.0\" や \"1.1\"）の MOD は、CrossForge 1.x の CLI でビルドします。API 2 に移す手順は、配布物の文書にあります")));
         List<Diagnostic> diagnostics = new ArrayList<>(sync());
 
         GeneratedFiles logs = new GeneratedFiles(project.root(), project.work().resolve("logs"));

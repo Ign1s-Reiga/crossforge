@@ -7,6 +7,6 @@ import net.neoforged.fml.common.Mod;
 @Mod("testmod")
 public final class TestModNeoForge1211 {
     public TestModNeoForge1211() {
-        CrossForgeRuntime.get().initialize("testmod", "1.0", new com.example.TestMod());
+        CrossForgeRuntime.get().initialize("testmod", "2.0", new com.example.TestMod());
     }
 }

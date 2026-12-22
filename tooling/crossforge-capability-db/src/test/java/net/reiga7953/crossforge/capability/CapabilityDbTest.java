@@ -54,11 +54,11 @@ class CapabilityDbTest {
         assertTrue(CapabilityDb.load("1.99").isEmpty());
     }
 
-    /** 古い API を使う MOD には、あとから増えた機能を見せない。新しい版には、古い版の機能もすべてある。 */
+    /** API 1 の表は、1.x の系列にだけある。API 2 の CLI は API 1 の MOD をビルドしない。 */
     @Test
-    void laterVersionsOnlyAddCapabilities() {
-        CapabilityDb first = CapabilityDb.load("1.0").orElseThrow();
-        assertFalse(first.capabilities().contains("networking.message"));
-        assertTrue(CapabilityDb.load("1.1").orElseThrow().capabilities().containsAll(first.capabilities()));
+    void holdsOnlyTheCurrentGeneration() {
+        assertTrue(CapabilityDb.load("2.0").orElseThrow().capabilities().contains("networking.message"));
+        assertTrue(CapabilityDb.load("1.0").isEmpty());
+        assertTrue(CapabilityDb.load("1.1").isEmpty());
     }
 }

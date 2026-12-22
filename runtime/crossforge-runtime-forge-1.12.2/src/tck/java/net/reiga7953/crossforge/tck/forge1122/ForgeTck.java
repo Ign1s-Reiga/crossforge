@@ -63,7 +63,7 @@ public final class ForgeTck {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.1", new TckMod());
+        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "2.0", new TckMod());
         MinecraftForge.EVENT_BUS.register(this);
     }
 

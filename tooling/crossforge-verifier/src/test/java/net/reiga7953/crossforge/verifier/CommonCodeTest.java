@@ -100,7 +100,7 @@ class CommonCodeTest {
                 code.required().toString());
         assertTrue(code.guarded().contains("modern.sample"));
         assertEquals(List.of(), code.diagnostics());
-        CapabilityDb db = CapabilityDb.load("1.0").orElseThrow();
+        CapabilityDb db = CapabilityDb.load("2.0").orElseThrow();
         assertEquals(List.of(), CapabilityCheck.check(db, TARGETS, code.required(), code.guarded()));
     }
 
@@ -116,7 +116,7 @@ class CommonCodeTest {
     @Test
     void warnsAboutKnownDifferencesUnlessTheModChecks() throws IOException {
         CommonCode code = scan(Consuming.class);
-        CapabilityDb db = CapabilityDb.load("1.0").orElseThrow();
+        CapabilityDb db = CapabilityDb.load("2.0").orElseThrow();
         List<Diagnostic> warnings = CapabilityCheck.check(db, TARGETS, code.required(), code.guarded());
         assertEquals(List.of("CF1202"), warnings.stream().map(Diagnostic::code).toList());
         assertTrue(warnings.get(0).message().contains("CONSUME"), warnings.toString());

@@ -61,7 +61,7 @@ public final class NeoForgeTck {
     public NeoForgeTck(IEventBus modBus) {
         modBus.addListener(RegisterEvent.class, event -> event.register(Registries.ITEM, FOREIGN,
                 () -> new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, FOREIGN)))));
-        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "1.1", new TckMod());
+        CrossForgeRuntime.get().initialize(TckMod.MOD_ID, "2.0", new TckMod());
         NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, event -> {
             if (event.getSound() != null) {
                 sounds.add(event.getSound().value().location().toString());
