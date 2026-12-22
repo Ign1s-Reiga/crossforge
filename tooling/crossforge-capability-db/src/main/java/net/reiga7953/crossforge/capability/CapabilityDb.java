@@ -111,7 +111,7 @@ public final class CapabilityDb {
     }
 
     /**
-     * ランタイムに同梱する形へ書き出す。ランタイムは Java 8 で TOML を読めないため、ターゲットごとの properties にする。
+     * ランタイムに同梱する形へ書き出す。ランタイムは TOML の読み込みに依存しないので、ターゲットごとの properties にする。
      * 引数: API バージョン、出力先のリソースフォルダ
      */
     public static void main(String[] args) throws IOException {

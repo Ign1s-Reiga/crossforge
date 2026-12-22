@@ -6,7 +6,7 @@ dependencies {
     capabilityExporter(project(":crossforge-capability-db"))
 }
 
-// Capability Matrix を Java 8 から読める形にして同梱する
+// Capability Matrix を、ランタイムが依存なしで読める形（properties）にして同梱する
 val exportCapabilities = tasks.register<JavaExec>("exportCapabilities") {
     val output = layout.buildDirectory.dir("generated/capabilities")
     classpath = capabilityExporter
