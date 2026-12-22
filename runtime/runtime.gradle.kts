@@ -106,8 +106,8 @@ tasks.register("tck") {
     group = "verification"
     description = "適合性テストを実行する。-Peula=true が必要"
     dependsOn("runTckAfterRestart")
-    // 一部のターゲットだけが提供する機能の結果は、提供するビルドが extra で指定する
-    val optional = (if (extra.has("optionalTckResults")) extra["optionalTckResults"] else listOf<String>()) as List<*>
+    // 一部のターゲットだけが提供する機能の結果は、提供するビルドが extra で指定する。ここの extra はタスクのものなので、project から読む
+    val optional = (if (project.extra.has("optionalTckResults")) project.extra["optionalTckResults"] else listOf<String>()) as List<*>
     doLast { compareTckResults("first-run.json", "after-restart.json", *optional.map { it.toString() }.toTypedArray()) }
 }
 
