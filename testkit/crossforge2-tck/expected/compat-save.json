@@ -1,0 +1,7 @@
+{
+  "api1.registered": true,
+  "api2.used": true,
+  "api1.sounds": ["carryover:ping"],
+  "api1.uses": "1",
+  "api1.mana": "{value:7}"
+}

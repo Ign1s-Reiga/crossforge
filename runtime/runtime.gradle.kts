@@ -86,20 +86,26 @@ val prepareTck = tasks.register<Sync>("prepareTck") {
     // 前回のワールドが残っていると、1 回目の起動が再起動後の確認になってしまう
     outputs.upToDateWhen { false }
     val eula = providers.gradleProperty("eula")
-    doFirst {
-        if (eula.orNull != "true") {
-            throw GradleException("サーバーを起動するには Minecraft EULA (https://aka.ms/MinecraftEULA) への同意が必要です。同意する場合は -Peula=true を付けてください")
-        }
-        if (!exampleMod.exists()) {
-            throw GradleException("$exampleMod がありません。先に crossforge build でテストMODをビルドしてください")
+    doFirst { requireServerInputs(eula.orNull, exampleMod) }
+    doLast { writeServerFiles(tckServer.get().asFile) }
+}
+
+/** サーバーを起動してよいことと、入れる MOD があることを確かめる。 */
+fun requireServerInputs(eula: String?, vararg jars: File) {
+    if (eula != "true") {
+        throw GradleException("サーバーを起動するには Minecraft EULA (https://aka.ms/MinecraftEULA) への同意が必要です。同意する場合は -Peula=true を付けてください")
+    }
+    for (jar in jars) {
+        if (!jar.exists()) {
+            throw GradleException("$jar がありません。先に crossforge build で、その MOD をビルドしてください")
         }
     }
-    doLast {
-        val server = tckServer.get().asFile
-        server.resolve("eula.txt").writeText("eula=true\n")
-        server.resolve("server.properties").writeText(
-            "server-ip=127.0.0.1\nserver-port=25599\nonline-mode=false\nlevel-type=flat\nspawn-protection=0\nmax-tick-time=-1\n")
-    }
+}
+
+fun writeServerFiles(server: File) {
+    server.resolve("eula.txt").writeText("eula=true\n")
+    server.resolve("server.properties").writeText(
+        "server-ip=127.0.0.1\nserver-port=25599\nonline-mode=false\nlevel-type=flat\nspawn-protection=0\nmax-tick-time=-1\n")
 }
 
 tasks.register("tck") {
@@ -108,22 +114,75 @@ tasks.register("tck") {
     dependsOn("runTckAfterRestart")
     // 一部のターゲットだけが提供する機能の結果は、提供するビルドが extra で指定する。ここの extra はタスクのものなので、project から読む
     val optional = (if (project.extra.has("optionalTckResults")) project.extra["optionalTckResults"] else listOf<String>()) as List<*>
-    doLast { compareTckResults("first-run.json", "after-restart.json", *optional.map { it.toString() }.toTypedArray()) }
+    doLast { compareTckResults(tckServer, "first-run.json", "after-restart.json", *optional.map { it.toString() }.toTypedArray()) }
 }
 
 /** 観測結果を、全ターゲット共通の期待値と 1 文字ずつ比べる。 */
-fun compareTckResults(vararg names: String) {
+fun compareTckResults(server: Provider<Directory>, vararg names: String) {
     for (name in names) {
-        val actual = tckServer.get().file("tck-results/$name").asFile
+        val actual = server.get().file("tck-results/$name").asFile
         val expected = file("../../testkit/crossforge2-tck/expected/$name")
         if (!actual.exists()) {
-            throw GradleException("$name が出力されていません。サーバーのログを確認してください: ${tckServer.get()}/logs")
+            throw GradleException("$name が出力されていません。サーバーのログを確認してください: ${server.get()}/logs")
         }
         if (actual.readText() != expected.readText()) {
             throw GradleException("$name が期待値と一致しません。\n--- 観測結果\n${actual.readText()}--- 期待値\n${expected.readText()}")
         }
     }
     println("適合性テストに合格しました: $target")
+}
+
+// ---- API 1 との混在と、API 1 で保存したデータの引き継ぎ（設計書 24 章）。同じワールドでサーバーを 2 回起動する。
+// -Papi1 に、v1.1.x のタグで作った API 1 の配布物を展開したフォルダを渡す。検査用の MOD は、先に両方の CLI でビルドしておく
+
+val tckCompat = layout.buildDirectory.dir("tck/compat")
+fun carryover(version: String) = file("../../testkit/crossforge2-tck/compat/carryover-$version/build/crossforge/carryover-1.0-$target.jar")
+val api1Runtime = providers.gradleProperty("api1").map { file(it).resolve("runtime/crossforge-runtime-$target-1.1.0.jar") }
+
+tasks.register<Sync>("prepareTckCompatSave") {
+    description = "API 1 と API 2 の前提MODを並べ、API 1 版の検査用 MOD を入れたサーバーのフォルダを作り直す"
+    into(tckCompat)
+    into("mods") { from(exampleMod, carryover("v1"), api1Runtime.orElse(file("missing-api1"))) }
+    outputs.upToDateWhen { false }
+    val eula = providers.gradleProperty("eula")
+    val api1 = api1Runtime.orNull
+    doFirst {
+        if (api1 == null) {
+            throw GradleException("-Papi1 に、v1.1.x のタグで作った API 1 の配布物を展開したフォルダを指定してください")
+        }
+        requireServerInputs(eula.orNull, exampleMod, carryover("v1"), carryover("v2"), api1)
+    }
+    doLast { writeServerFiles(tckCompat.get().asFile) }
+}
+
+tasks.register<Sync>("prepareTckCompatLoad") {
+    description = "前提MODを API 2 だけにし、検査用の MOD を API 2 版に替える。ワールドは残す"
+    into(tckCompat)
+    into("mods") { from(exampleMod, carryover("v2")) }
+    preserve {
+        include("**")
+        exclude("mods/**")
+    }
+    outputs.upToDateWhen { false }
+}
+
+tasks.register("tckCompat") {
+    group = "verification"
+    description = "API 1 との混在と、API 1 で保存したデータの引き継ぎを確かめる。-Peula=true と -Papi1 が必要"
+    dependsOn("runTckCompatLoad")
+    doLast { compareTckResults(tckCompat, "compat-save.json", "compat-load.json") }
+}
+
+tasks.matching { it.name == "runTckCompatSave" }.configureEach {
+    dependsOn("prepareTckCompatSave")
+    outputs.upToDateWhen { false }
+}
+tasks.matching { it.name == "prepareTckCompatLoad" }.configureEach {
+    dependsOn("runTckCompatSave")
+}
+tasks.matching { it.name == "runTckCompatLoad" }.configureEach {
+    dependsOn("prepareTckCompatLoad")
+    outputs.upToDateWhen { false }
 }
 
 // ---- 通信の適合性テスト。サーバーが動いている間に、別の Gradle で起動したクライアントを接続させる。画面が要る
@@ -146,7 +205,7 @@ tasks.register("tckNetwork") {
     group = "verification"
     description = "実際のクライアントを接続して、通信の適合性テストを実行する。-Peula=true が必要。ウィンドウが開く"
     dependsOn("runTckNetworkServer")
-    doLast { compareTckResults("network.json") }
+    doLast { compareTckResults(tckServer, "network.json") }
 }
 
 tasks.matching { it.name == "runTckNetworkServer" }.configureEach {

@@ -1,0 +1,17 @@
+# tckCompat の検査用 MOD。API 1 の配布物（v1.1.x のタグで作ったもの）の CLI でビルドする
+[mod]
+id = "carryover"
+name = "Carryover"
+version = "1.0"
+entrypoint = "com.example.carryover.Carryover"
+license = "MIT"
+
+[crossforge]
+api = "1.1"
+modules = ["core", "registry", "events", "item-data", "modern"]
+
+[targets."neoforge-1.21.1"]
+neoforge = "21.1.268"
+
+[targets."neoforge-26.2"]
+neoforge = "26.2.0.95"

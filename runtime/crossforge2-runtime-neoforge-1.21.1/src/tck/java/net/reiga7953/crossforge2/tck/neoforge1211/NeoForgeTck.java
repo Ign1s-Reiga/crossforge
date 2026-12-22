@@ -5,7 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -40,6 +43,7 @@ import net.reiga7953.crossforge2.tck.TckNetwork;
 import net.reiga7953.crossforge2.tck.TckScenario;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,6 +91,8 @@ public final class NeoForgeTck {
     }
 
     private final class Host implements TckHost {
+        /** tckCompat の 2 回のサーバーの間で、プレイヤーを引き継ぐファイル。 */
+        private static final Path SAVED_PLAYER = Path.of("tck-player.dat");
         private static final BlockPos CHEST = new BlockPos(0, 100, 0);
         private static final BlockPos COLUMN = new BlockPos(4, 100, 0);
 
@@ -112,9 +118,36 @@ public final class NeoForgeTck {
         }
 
         @Override
-        public String storedAttachment(String path) {
+        public String storedAttachment(Id attachment) {
             CompoundTag attachments = player.saveWithoutId(new CompoundTag()).getCompound("neoforge:attachments");
-            return attachments.contains(TckMod.MOD_ID + ":" + path) ? attachments.get(TckMod.MOD_ID + ":" + path).toString() : "missing";
+            return attachments.contains(attachment.toString()) ? attachments.get(attachment.toString()).toString() : "missing";
+        }
+
+        @Override
+        public String storedComponent(Id component) {
+            DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(ResourceLocation.parse(component.toString()));
+            Object value = type == null ? null : player.getItemInHand(hand).get(type);
+            return value == null ? "missing" : value.toString();
+        }
+
+        @Override
+        public void savePlayer() {
+            try {
+                NbtIo.writeCompressed(player.saveWithoutId(new CompoundTag()), SAVED_PLAYER);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        @Override
+        public void loadPlayer() {
+            try {
+                CompoundTag saved = NbtIo.readCompressed(SAVED_PLAYER, NbtAccounter.unlimitedHeap());
+                player = new FakePlayer(level, player.getGameProfile());
+                player.load(saved);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
         }
 
         @Override
