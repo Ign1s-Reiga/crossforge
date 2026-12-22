@@ -133,7 +133,7 @@ public final class DataType<T> {
 | ターゲット | 保存先 | 同期 |
 | --- | --- | --- |
 | forge-1.12.2 | ItemStack の NBT。`crossforge` 複合タグ配下に `<namespace>:<path>` をキーとして格納 | スタックの NBT 同期に乗る |
-| neoforge-26.2 | `DataKey` ごとに登録した Data Component 型 | 永続化とネットワーク同期の両方を登録時に指定 |
+| neoforge-1.21.1、neoforge-26.2 | `DataKey` ごとに登録した Data Component 型 | 永続化とネットワーク同期の両方を登録時に指定 |
 
 ## イベントと文脈
 

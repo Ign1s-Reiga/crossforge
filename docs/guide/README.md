@@ -1,13 +1,13 @@
 # CrossForge で MOD を作る
 
-CrossForge は、1 つの共通ソースから Forge 1.12.2 用と NeoForge 26.2 用の MOD を別々に生成します。この文書では、最初の MOD を作って両方のゲームに入れるところまでを説明します。
+CrossForge は、1 つの共通ソースから Forge 1.12.2、NeoForge 1.21.1、NeoForge 26.2 用の MOD を別々に生成します。この文書では、最初の MOD を作って Forge 1.12.2 と NeoForge 26.2 のゲームに入れるところまでを説明します。NeoForge 1.21.1 も同じ手順です。
 
 - 書ける内容の一覧: [reference.md](reference.md)
 - 感想と不具合の報告のしかた: [trial.md](trial.md)
 
 ## 必要なもの
 
-- JDK 17 以上。`java -version` で確かめます。CrossForge を動かすためのもので、コンパイルに使う JDK 8 と JDK 25 は、無ければ自動で取得します。
+- JDK 17 以上。`java -version` で確かめます。CrossForge を動かすためのもので、コンパイルに使う JDK 8、21、25 は、無ければ自動で取得します。
 - インターネット接続。最初のビルドで、Gradle、JDK、Minecraft、Forge、NeoForge を取得します。
 - 空き容量 5 GB ほど。
 
@@ -46,6 +46,13 @@ mcp = "stable_39"
 
 [targets."neoforge-26.2"]
 neoforge = "26.2.0.95"
+```
+
+`[targets."..."]` に書いたターゲットの分だけ JAR ができます。NeoForge 1.21.1 にも出すときは、次の 2 行を足します。
+
+```toml
+[targets."neoforge-1.21.1"]
+neoforge = "21.1.268"
 ```
 
 **`src/common/java/com/example/mymod/MyMod.java`**
@@ -130,7 +137,7 @@ public final class MyMod implements ModInitializer {
 <配布物>/bin/crossforge build
 ```
 
-成功すると、`mymod/build/crossforge/` に 2 つの JAR ができます。
+成功すると、`mymod/build/crossforge/` にターゲットごとの JAR ができます。上の例では 2 つです。
 
 ```text
 mymod-1.0.0-forge-1.12.2.jar
@@ -166,6 +173,7 @@ cd .crossforge/targets/neoforge-26.2
 | ゲーム | 入れるもの |
 | --- | --- |
 | Forge 1.12.2 | `runtime/crossforge-runtime-forge-1.12.2-*.jar` と `mymod-1.0.0-forge-1.12.2.jar` |
+| NeoForge 1.21.1 | `runtime/crossforge-runtime-neoforge-1.21.1-*.jar` と `mymod-1.0.0-neoforge-1.21.1.jar` |
 | NeoForge 26.2 | `runtime/crossforge-runtime-neoforge-26.2-*.jar` と `mymod-1.0.0-neoforge-26.2.jar` |
 
 1.12.2 は、Forge 14.23.5.2860 以降を使ってください。それより前の版には、Log4j の深刻な脆弱性（CVE-2021-44228）が残っているか、修正直後の不具合があります。`crossforge.toml` に書く 2847 は開発環境で使う版で、遊ぶときの版とは別です。
@@ -176,6 +184,6 @@ cd .crossforge/targets/neoforge-26.2
 <配布物>/bin/crossforge ide
 ```
 
-`mymod` フォルダを IntelliJ IDEA で開くと、共通コードと 2 つのターゲットをまとめて読み込みます。`crossforge.toml` や `src/common/resources/` を変えたら、`crossforge sync` を実行してから Gradle を再読み込みします。
+`mymod` フォルダを IntelliJ IDEA で開くと、共通コードと各ターゲットをまとめて読み込みます。`crossforge.toml` や `src/common/resources/` を変えたら、`crossforge sync` を実行してから Gradle を再読み込みします。
 
 IDE での読み込みは、まだ十分に確かめていません。うまくいかない場合は [trial.md](trial.md) の方法で教えてください。

@@ -1,6 +1,6 @@
 # 0. 概要
 
-CrossForge は、単一の共通ソースから Minecraft のバージョンごとに別々の Forge 系 MOD の JAR を生成するフレームワークです。初期ターゲットは `forge-1.12.2` と `neoforge-26.2` の 2 つです。
+CrossForge は、単一の共通ソースから Minecraft のバージョンごとに別々の Forge 系 MOD の JAR を生成するフレームワークです。初期ターゲットは `forge-1.12.2` と `neoforge-26.2` の 2 つです。Phase 5 で、中間の世代として `neoforge-1.21.1` を足しました（[adding-a-target.md](adding-a-target.md)）。
 
 ## 仕組み
 
@@ -11,7 +11,7 @@ CrossForge は、単一の共通ソースから Minecraft のバージョンご�
 
 ## 現在の状態
 
-アイテム（Phase 1）と、単純なブロック、コンテンツID対応表、診断（Phase 2）が両ターゲットで動きます。同じ共通ソースから作った 2 つの JAR を dedicated server で動かし、観測結果が一致することを確認しています。API 1.0 は正式版 `1.0.0` として確定し、いまの 1.0 系は不具合を直した `1.0.1` です（Phase 3）。並行して、通信と現代版だけの機能を加えた API 1.1 を作っています（Phase 4）。部分ごとの状態は [ルートの README](../README.md)、確認項目と未決定事項は [docs/README.md](README.md) にあります。
+アイテム（Phase 1）と、単純なブロック、コンテンツID対応表、診断（Phase 2）が全ターゲットで動きます。同じ共通ソースから作ったターゲットごとの JAR を dedicated server で動かし、観測結果が一致することを確認しています。API 1.0 は正式版 `1.0.0` として確定し、いまの 1.0 系は不具合を直した `1.0.1` です（Phase 3）。並行して、通信と現代版だけの機能を加えた API 1.1 を作っています（Phase 4）。第三ターゲットの `neoforge-1.21.1` は、SPI を変えずに足しました（Phase 5）。部分ごとの状態は [ルートの README](../README.md)、確認項目と未決定事項は [docs/README.md](README.md) にあります。
 
 MOD を作る人向けの文書は [guide/README.md](guide/README.md) です。この先は、CrossForge 自体を作る人向けの設計資料です。
 

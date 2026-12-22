@@ -2,9 +2,10 @@
 
 単一の共通ソースから、Minecraft のバージョンごとに別々の Forge 系 MOD の JAR を生成するフレームワークです。
 
-初期ターゲットは次の 2 つです。
+ターゲットは次の 3 つです。NeoForge 1.21.1 は、ターゲットを足せる形になっているかを確かめるために、あとから足しました（Phase 5）。
 
 - Minecraft Forge 1.12.2
+- NeoForge 1.21.1
 - NeoForge 26.2
 
 MOD 作者は CrossForge の API だけで共通コードを書きます。共通コードは Minecraft に依存しない Java 8 のライブラリとして 1 回だけコンパイルされ、同じクラスファイルが両方の JAR に入ります。Minecraft との接点は、ターゲットごとの前提MOD（ランタイム）が持ちます。
@@ -13,13 +14,13 @@ MOD を作る人は [docs/guide/README.md](docs/guide/README.md) から読んで
 
 ## 現在の状態
 
-アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名が両ターゲットで動きます。API 1.0 の正式版は `1.0.1` です。いまのソースは、通信と現代版だけの機能を加えた API 1.1 の開発版（`1.1.0-alpha.1`）です。レシピと音声では、両方のバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
+アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名がすべてのターゲットで動きます。API 1.0 の正式版は `1.0.1` です。いまのソースは、通信と現代版だけの機能を加えた API 1.1 の開発版（`1.1.0-alpha.1`）です。レシピと音声では、すべてのバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
 
 | 部分 | 状態 |
 | --- | --- |
 | API 1.0（core、item-data、events、registry） | アイテムと、状態を持たない立方体のブロックは実装済み。1.0 として記録した形から変わると、テストが失敗する |
-| API 1.1（networking、modern） | 通信と、プレイヤーに保存するデータ（26.2 だけ）を実装済み。まだ固定していない |
-| ランタイム（forge-1.12.2、neoforge-26.2） | 実装済み。両方とも適合性テストに合格 |
+| API 1.1（networking、modern） | 通信と、プレイヤーに保存するデータ（1.21.1 と 26.2 だけ）を実装済み。まだ固定していない |
+| ランタイム（forge-1.12.2、neoforge-1.21.1、neoforge-26.2） | 実装済み。すべて適合性テストに合格 |
 | CLI | `build`、`sync`、`ide`、`xref` は実装済み |
 | 生成器、検査器 | 実装済み。ターゲット固有のソースには未対応 |
 | 適合性テスト（TCK） | dedicated server と、通信には実際のクライアントを使って自動実行。CI は未整備 |
@@ -42,6 +43,7 @@ crossforge/
 │  ├─ crossforge-runtime-common
 │  ├─ runtime.gradle.kts                  ターゲット別ランタイムの共通設定
 │  ├─ crossforge-runtime-forge-1.12.2     独立した Gradle ビルド
+│  ├─ crossforge-runtime-neoforge-1.21.1  独立した Gradle ビルド
 │  └─ crossforge-runtime-neoforge-26.2    独立した Gradle ビルド
 ├─ tooling/             ビルド時だけ動くツールとデータ
 │  ├─ crossforge-project    crossforge.toml の読み込みと診断
@@ -74,9 +76,10 @@ Gradle は JDK 25 で動かします。コンパイルに使う JDK（8、17、2
 
 # ターゲット別ランタイム。1.12.2 は初回だけ逆コンパイルで数分かかる
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 publish
+./gradlew -p runtime/crossforge-runtime-neoforge-1.21.1 publish
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 publish
 
-# テストMODを両ターゲット向けにビルドする。出力先は examples/example-mod/build/crossforge/
+# テストMODを全ターゲット向けにビルドする。出力先は examples/example-mod/build/crossforge/
 ./gradlew :crossforge-cli:run --args="build --project examples/example-mod"
 ```
 
@@ -90,10 +93,12 @@ MOD 作者に渡す配布物は、上の手順のあとで作ります。`toolin
 
 ```bash
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
+./gradlew -p runtime/crossforge-runtime-neoforge-1.21.1 tck -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tck -Peula=true
 
 # 通信。ゲームのクライアントが開き、このPCのサーバーに接続して自動で終わる
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tckNetwork -Peula=true
+./gradlew -p runtime/crossforge-runtime-neoforge-1.21.1 tckNetwork -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tckNetwork -Peula=true
 ```
 
