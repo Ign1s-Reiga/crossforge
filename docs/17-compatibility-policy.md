@@ -2,10 +2,11 @@
 
 > **実装の状況**
 >
-> - いまの版は `1.1.0-alpha.2`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.1（`crossforgeApiVersion`）。API 1.1 はまだ固定していない。
+> - いまの版は `1.1.0`（`gradle.properties` の `crossforgeVersion`）、実装する API は 1.1（`crossforgeApiVersion`）。API 1.1 は `1.1.0` で固定した。API 1 の最後のマイナー版で、1.2 は作らない（[24 章](24-api-2.md)）。
 > - API 1.0 の正式版 `1.0.0` は、コミット `3a8cd25` の内容。外部の試用は待たずに、候補版を 3 回レビューして直したあとで出した（2026-12-18）。`1.0.0-rc.1`（`d583984`）から API は変えていない。1.0 系のいまの版は `1.0.1`（コミット `e085673`）で、1.0.0 のコードレビューで見つけた不具合を直したもの。
 > - 1.0.0-rc.1 で作った MOD は、作り直さずに 1.1.0-alpha.1 のランタイムで動くことを確かめた（2026-12-17）。
-> - 約束した API は `api/api-1.0.txt` に記録してある。メンバーを消したり変えたりすると `ApiSurfaceTest` が失敗する。1.0.0 を出したので、1.x の間は書き換えない。
+> - 1.0.1 の配布物で作った例の MOD は、作り直さずに 1.1.0 のランタイムで `tck` に合格した（forge-1.12.2 と neoforge-26.2、2026-12-23）。
+> - 約束した API は `api/api-1.0.txt` と `api/api-1.1.txt` に記録してある。メンバーを消したり変えたりすると `ApiSurfaceTest` が失敗する。どちらも正式版を出したので、1.x の間は書き換えない。
 > - API を足すときは、`crossforgeApiVersion` を上げ、`api/api-<版>.txt` と、増えた分だけの `api-<版>.toml` を新しく作る。固定した版のファイルは変えない。モジュールを足すときは、使える版を生成器の `CommonBuild.MODULES` にも書く。
 > - MOD が実装してよいインターフェースは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler`、`MessageHandler`、`MessageCodec` だけ。ほかのインターフェースへのメソッドの追加は、互換性を壊さない変更として扱う。
 > - ターゲットを足す具体的な手順は [adding-a-target.md](adding-a-target.md)。
