@@ -64,7 +64,8 @@ record NeoForgeStack(ItemStack stack) implements CrossItemStack {
     @Override
     public boolean damage(int amount, CrossPlayer cause) {
         Player player = ((NeoForgePlayer) cause).player();
-        if (!(player.level() instanceof ServerLevel level)) {
+        // 1.21.1 は 0 でも上限に達しているかを調べ、使い切ったアイテムを壊してしまう。1.12.2 と 26.2 に合わせて何もしない
+        if (amount == 0 || !(player.level() instanceof ServerLevel level)) {
             return false;
         }
         boolean[] broken = {false};
