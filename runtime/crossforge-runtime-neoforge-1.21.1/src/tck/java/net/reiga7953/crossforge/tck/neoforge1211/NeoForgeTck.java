@@ -112,6 +112,12 @@ public final class NeoForgeTck {
         }
 
         @Override
+        public String storedAttachment(String path) {
+            CompoundTag attachments = player.saveWithoutId(new CompoundTag()).getCompound("neoforge:attachments");
+            return attachments.contains(TckMod.MOD_ID + ":" + path) ? attachments.get(TckMod.MOD_ID + ":" + path).toString() : "missing";
+        }
+
+        @Override
         public void respawnPlayer() {
             FakePlayer dead = player;
             player = new FakePlayer(level, dead.getGameProfile());

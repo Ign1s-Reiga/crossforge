@@ -161,9 +161,10 @@ public final class NeoForgeBackend implements CrossForgeBackend, RegistryBackend
         return Optional.of(this);
     }
 
+    /** 26.2 と同じ {value: 値} の形で保存する。形が違うと、ワールドを 26.2 に移したときに値が消える。 */
     @Override
     public <T> PlayerAttachment<T> registerPlayerAttachment(Id id, AttachmentDef<T> def) {
-        AttachmentType.Builder<T> type = AttachmentType.builder(def::defaultValue).serialize(codec(def.type()));
+        AttachmentType.Builder<T> type = AttachmentType.builder(def::defaultValue).serialize(codec(def.type()).fieldOf("value").codec());
         NeoForgeAttachment<T> attachment = new NeoForgeAttachment<>(id, (def.isKeptOnDeath() ? type.copyOnDeath() : type).build(), def.defaultValue());
         attachments.add(attachment);
         return attachment;

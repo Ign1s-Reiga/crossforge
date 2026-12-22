@@ -1,6 +1,7 @@
 {
   "attachment.default": "20 / none / false",
   "attachment.set": "-5 / 日本語 / true",
+  "attachment.stored": "{value:-5} {value:\"日本語\"} {value:1b}",
   "attachment.saved": "-5 / 日本語 / true",
   "attachment.respawned": "20 / 日本語 / false",
   "attachment.removed": "20 / none / false"

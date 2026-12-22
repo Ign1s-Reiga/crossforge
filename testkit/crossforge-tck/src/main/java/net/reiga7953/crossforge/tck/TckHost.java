@@ -90,6 +90,14 @@ public interface TckHost {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * プレイヤーを保存したときの、{@link TckMod#MOD_ID}:&lt;path&gt; の Data Attachment の中身（SNBT）。無ければ "missing"。
+     * ワールドを別のターゲットに移しても読めるよう、どのターゲットでも同じ形にする。crossforge-modern を提供するターゲットだけが実装する。
+     */
+    default String storedAttachment(String path) {
+        throw new UnsupportedOperationException();
+    }
+
     /** 以前の起動でしまったスタックを利き手に持つ。入れ物が無ければ false。 */
     boolean restore(int slot);
 }

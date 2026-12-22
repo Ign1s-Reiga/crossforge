@@ -46,6 +46,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -113,6 +114,15 @@ public final class NeoForgeTck {
             player.saveWithoutId(saved);
             player = new FakePlayer(level, player.getGameProfile());
             player.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+        }
+
+        @Override
+        public String storedAttachment(String path) {
+            TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            player.saveWithoutId(saved);
+            return saved.buildResult().getCompound("neoforge:attachments")
+                    .flatMap(attachments -> Optional.ofNullable(attachments.get(TckMod.MOD_ID + ":" + path)))
+                    .map(Object::toString).orElse("missing");
         }
 
         @Override

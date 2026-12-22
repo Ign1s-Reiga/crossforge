@@ -38,6 +38,7 @@ final class TckModern {
         host.holdNew(TckMod.PROBE);
         host.rightClick();
         seen.put("attachment.set", describe(host));
+        seen.put("attachment.stored", host.storedAttachment("mana") + " " + host.storedAttachment("title") + " " + host.storedAttachment("flag"));
         host.reloadPlayer();
         seen.put("attachment.saved", describe(host));
         host.respawnPlayer();
