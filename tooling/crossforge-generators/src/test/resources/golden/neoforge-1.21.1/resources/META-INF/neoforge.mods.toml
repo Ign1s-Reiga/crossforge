@@ -1,0 +1,23 @@
+# crossforge が生成したファイル。手で編集しない
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "testmod"
+version = "1.2.3"
+displayName = "Test Mod"
+
+[[dependencies.testmod]]
+modId = "crossforge"
+type = "required"
+versionRange = "[<crossforge>,2.0)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.testmod]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"

@@ -1,0 +1,12 @@
+// crossforge が生成したファイル。手で編集しない
+package com.example.cfgen;
+
+import net.reiga7953.crossforge.runtime.CrossForgeRuntime;
+import net.neoforged.fml.common.Mod;
+
+@Mod("testmod")
+public final class TestModNeoForge1211 {
+    public TestModNeoForge1211() {
+        CrossForgeRuntime.get().initialize("testmod", "1.0", new com.example.TestMod());
+    }
+}

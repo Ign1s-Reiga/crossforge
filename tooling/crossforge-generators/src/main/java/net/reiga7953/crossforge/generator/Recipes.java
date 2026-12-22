@@ -49,6 +49,28 @@ enum Recipes implements Generator {
             return json;
         }
     },
+    /** 1.21 と 1.21.1 のデータパック形式。素材は {"item": ID} か {"tag": タグ} で表す。 */
+    DATA_PACK_1_21 {
+        @Override
+        String path(Generation gen, String name) {
+            return gen.data("recipe/" + name + ".json");
+        }
+
+        @Override
+        JsonElement ingredient(ItemRef item) {
+            return Json.object("item", new JsonPrimitive(item.item()));
+        }
+
+        @Override
+        JsonElement ingredient(GroupRef group) {
+            return Json.object("tag", new JsonPrimitive(group.tag()));
+        }
+
+        @Override
+        JsonObject result(ItemRef item) {
+            return DATA_PACK.result(item);
+        }
+    },
     /** 1.21.2 以降のデータパック形式。素材は ID の文字列か、# を付けたタグで表す。 */
     DATA_PACK {
         @Override

@@ -45,7 +45,7 @@ class ProjectGeneratorTest {
 
     /** 期待値は src/test/resources/golden。出力を変えたら、差分を確認して期待値も直す。 */
     @ParameterizedTest
-    @ValueSource(strings = {"forge-1.12.2", "neoforge-26.2"})
+    @ValueSource(strings = {"forge-1.12.2", "neoforge-1.21.1", "neoforge-26.2"})
     void matchesGoldenFiles(String target) throws Exception {
         assertEquals(List.of(), generate());
         Path generated = root.resolve(".crossforge/targets").resolve(target).resolve("generated");
