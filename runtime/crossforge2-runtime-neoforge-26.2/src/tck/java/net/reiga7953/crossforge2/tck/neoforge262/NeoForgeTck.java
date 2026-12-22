@@ -5,6 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -43,6 +46,7 @@ import net.reiga7953.crossforge2.tck.TckNetwork;
 import net.reiga7953.crossforge2.tck.TckScenario;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +95,8 @@ public final class NeoForgeTck {
     }
 
     private final class Host implements TckHost {
+        /** tckCompat の 2 回のサーバーの間で、プレイヤーを引き継ぐファイル。 */
+        private static final Path SAVED_PLAYER = Path.of("tck-player.dat");
         private static final BlockPos CHEST = new BlockPos(0, 100, 0);
         private static final BlockPos COLUMN = new BlockPos(4, 100, 0);
 
@@ -117,12 +123,43 @@ public final class NeoForgeTck {
         }
 
         @Override
-        public String storedAttachment(String path) {
+        public String storedAttachment(Id attachment) {
+            return savedPlayer().getCompound("neoforge:attachments")
+                    .flatMap(attachments -> Optional.ofNullable(attachments.get(attachment.toString())))
+                    .map(Object::toString).orElse("missing");
+        }
+
+        @Override
+        public String storedComponent(Id component) {
+            return BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(Identifier.parse(component.toString()))
+                    .map(type -> (Object) player.getItemInHand(hand).get(type))
+                    .map(Object::toString).orElse("missing");
+        }
+
+        @Override
+        public void savePlayer() {
+            try {
+                NbtIo.writeCompressed(savedPlayer(), SAVED_PLAYER);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        @Override
+        public void loadPlayer() {
+            try {
+                CompoundTag saved = NbtIo.readCompressed(SAVED_PLAYER, NbtAccounter.unlimitedHeap());
+                player = new FakePlayer(level, player.getGameProfile());
+                player.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        private CompoundTag savedPlayer() {
             TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
             player.saveWithoutId(saved);
-            return saved.buildResult().getCompound("neoforge:attachments")
-                    .flatMap(attachments -> Optional.ofNullable(attachments.get(TckMod.MOD_ID + ":" + path)))
-                    .map(Object::toString).orElse("missing");
+            return saved.buildResult();
         }
 
         @Override

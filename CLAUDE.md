@@ -23,6 +23,11 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 ./gradlew -p runtime/crossforge2-runtime-neoforge-1.21.1 tckNetwork -Peula=true
 ./gradlew -p runtime/crossforge2-runtime-neoforge-26.2 tckNetwork -Peula=true
 
+# API 1 との混在と、API 1 で保存したデータの引き継ぎ。サーバーを 2 回起動する
+# 先に検査用の MOD を両方の CLI でビルドしておく（API 1 版は API 1 の配布物の bin/crossforge で）
+#   testkit/crossforge2-tck/compat/carryover-v1、testkit/crossforge2-tck/compat/carryover-v2
+./gradlew -p runtime/crossforge2-runtime-neoforge-26.2 tckCompat -Peula=true -Papi1=<v1.1.x で作った API 1 の配布物を展開したフォルダ>
+
 # MOD 作者に渡す配布物。全ランタイムの publish が済んでいること
 ./gradlew :crossforge-cli:distZip
 ```

@@ -30,10 +30,12 @@ public final class TckScenario {
     private TckScenario() {
     }
 
-    /** ワールドに前回の保存があれば再起動後の確認を、無ければ最初の確認をする。 */
+    /** ワールドに前回の保存があれば再起動後の確認を、無ければ最初の確認をする。tckCompat のときは、その手順だけをする。 */
     public static void run(TckHost host, Path results) throws IOException {
         Files.createDirectories(results);
-        if (host.restore(0)) {
+        if (TckCompat.MODE != null) {
+            write(results.resolve("compat-" + TckCompat.MODE + ".json"), TckCompat.run(host));
+        } else if (host.restore(0)) {
             write(results.resolve("after-restart.json"), afterRestart(host));
         } else {
             write(results.resolve("first-run.json"), firstRun(host));

@@ -90,10 +90,25 @@ public interface TckHost {
     }
 
     /**
-     * プレイヤーを保存したときの、{@link TckMod#MOD_ID}:&lt;path&gt; の Data Attachment の中身（SNBT）。無ければ "missing"。
-     * ワールドを別のターゲットに移しても読めるよう、どのターゲットでも同じ形にする。crossforge2-modern を提供するターゲットだけが実装する。
+     * プレイヤーを保存したときの、指定した Data Attachment の中身（SNBT）。無ければ "missing"。
+     * ワールドを別のターゲットや API 2 に移しても読めるよう、どこでも同じ形にする。crossforge2-modern を提供するターゲットだけが実装する。
      */
-    default String storedAttachment(String path) {
+    default String storedAttachment(Id attachment) {
+        throw new UnsupportedOperationException();
+    }
+
+    /** 利き手のスタックが持つ、指定した Data Component の値。登録されていないか、持っていなければ "missing"。 */
+    default String storedComponent(Id component) {
+        throw new UnsupportedOperationException();
+    }
+
+    /** プレイヤーを、ゲームのフォルダのファイルに保存する。次に起動したサーバーの {@link #loadPlayer} が読む。 */
+    default void savePlayer() {
+        throw new UnsupportedOperationException();
+    }
+
+    /** {@link #savePlayer} が保存したファイルから、プレイヤーを作り直す。 */
+    default void loadPlayer() {
         throw new UnsupportedOperationException();
     }
 

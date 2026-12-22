@@ -23,6 +23,15 @@ neoForge {
                 systemProperty("crossforge.strict", (name == "tckAfterRestart").toString())
             }
         }
+        // tckCompat。1 回目は API 1 の前提MODと並べて保存し、2 回目は API 2 だけで読む
+        for ((name, mode) in listOf("tckCompatSave" to "save", "tckCompatLoad" to "load")) {
+            create(name) {
+                server()
+                gameDirectory = layout.buildDirectory.dir("tck/compat")
+                loadedMods = setOf()
+                systemProperty("crossforge.tck.compat", mode)
+            }
+        }
         create("tckNetworkClient") {
             client()
             gameDirectory = layout.buildDirectory.dir("tck/client")
@@ -33,7 +42,7 @@ neoForge {
 }
 
 // 開発時の名前がそのまま実行時の名前なので、JAR の変換は要らない
-for (name in listOf("prepareTck", "prepareTckClient")) {
+for (name in listOf("prepareTck", "prepareTckClient", "prepareTckCompatSave", "prepareTckCompatLoad")) {
     tasks.named<Sync>(name) {
         into("mods") { from(tasks.jar, tasks.named("tckJar")) }
     }

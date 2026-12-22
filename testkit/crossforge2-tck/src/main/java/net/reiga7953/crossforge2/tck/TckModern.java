@@ -1,5 +1,6 @@
 package net.reiga7953.crossforge2.tck;
 
+import net.reiga7953.crossforge2.api.Id;
 import net.reiga7953.crossforge2.api.item.DataType;
 import net.reiga7953.crossforge2.api.modern.AttachmentDef;
 import net.reiga7953.crossforge2.api.modern.Attachments;
@@ -38,7 +39,8 @@ final class TckModern {
         host.holdNew(TckMod.PROBE);
         host.rightClick();
         seen.put("attachment.set", describe(host));
-        seen.put("attachment.stored", host.storedAttachment("mana") + " " + host.storedAttachment("title") + " " + host.storedAttachment("flag"));
+        seen.put("attachment.stored", host.storedAttachment(Id.of(TckMod.MOD_ID, "mana")) + " " + host.storedAttachment(Id.of(TckMod.MOD_ID, "title"))
+                + " " + host.storedAttachment(Id.of(TckMod.MOD_ID, "flag")));
         host.reloadPlayer();
         seen.put("attachment.saved", describe(host));
         host.respawnPlayer();
