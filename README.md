@@ -23,7 +23,7 @@ MOD を作る人は [docs/guide/README.md](docs/guide/README.md) から読んで
 | ランタイム（neoforge-1.21.1、neoforge-26.2） | 実装済み。どちらも適合性テストに合格 |
 | CLI | `build`、`sync`、`ide`、`xref` は実装済み |
 | 生成器、検査器 | 実装済み。ターゲット固有のソースには未対応 |
-| 適合性テスト（TCK） | dedicated server と、通信には実際のクライアントを使って自動実行。API 1 との混在と、API 1 のワールドの引き継ぎの検査は未実装。CI は未整備 |
+| 適合性テスト（TCK） | dedicated server と、通信には実際のクライアントを使って自動実行。API 1 との混在と、API 1 で保存したデータの引き継ぎも `tckCompat` で確かめる。CI は未整備 |
 
 ## フォルダ構成
 
