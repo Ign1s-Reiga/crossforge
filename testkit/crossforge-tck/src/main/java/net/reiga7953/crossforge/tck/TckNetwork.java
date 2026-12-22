@@ -58,6 +58,7 @@ public final class TckNetwork {
             report.send(new String[] {"client.received", value.toString()});
             report.send(new String[] {"client.sendsToClient", code(() -> sample.send(ctx.player(), value))});
             report.send(new String[] {"client.sendsToAll", code(() -> sample.sendToAll(value))});
+            report.send(new String[] {"client.sendsFromOtherThread", codeOnOtherThread(() -> report.send(new String[] {"client.sentFromOtherThread", ""}))});
         });
         last = net.toClient("last", text, TckNetwork::onLast);
         bye = net.toClient("bye", text, (value, ctx) -> quit.run());
@@ -78,6 +79,8 @@ public final class TckNetwork {
         SEEN.put("server.received", value);
         SEEN.put("server.context", describe(ctx));
         SEEN.put("server.sendsToServer", code(() -> start.send("wrong side")));
+        // シングルプレイでクライアントのスレッドから送るのと同じく、メインスレッドの外からは送らせない
+        SEEN.put("server.sendsFromOtherThread", codeOnOtherThread(() -> last.sendToAll("from another thread")));
         sample.send(ctx.player(), Sample.create(16));
         last.sendToAll("everyone");
     }
@@ -117,6 +120,19 @@ public final class TckNetwork {
         } catch (CrossForgeException e) {
             return e.code();
         }
+    }
+
+    private static String codeOnOtherThread(Runnable action) {
+        String[] result = {"not run"};
+        Thread thread = new Thread(() -> result[0] = code(action), "crossforge-tck-other");
+        thread.start();
+        try {
+            thread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+        return result[0];
     }
 
     /** すべての型を 1 つずつ持つメッセージ。 */

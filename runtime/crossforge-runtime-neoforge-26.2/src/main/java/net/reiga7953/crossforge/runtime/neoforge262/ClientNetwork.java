@@ -9,9 +9,15 @@ final class ClientNetwork {
     private ClientNetwork() {
     }
 
-    static void send(CustomPacketPayload payload) {
-        if (Minecraft.getInstance().getConnection() != null) {
+    /** @return クライアントのメインスレッド以外から呼ばれたら false */
+    static boolean send(CustomPacketPayload payload) {
+        Minecraft client = Minecraft.getInstance();
+        if (!client.isSameThread()) {
+            return false;
+        }
+        if (client.getConnection() != null) {
             ClientPacketDistributor.sendToServer(payload);
         }
+        return true;
     }
 }

@@ -236,6 +236,8 @@ class CrossForgeRuntimeTest {
         final List<ItemDef> items = new ArrayList<>();
         boolean development;
         Side side = Side.DEDICATED_SERVER;
+        /** 送る側のメインスレッドから呼ばれたことにするか。 */
+        boolean mainThread = true;
         /** 最後に送り出したバイト列。 */
         byte[] sent;
         private final int spiLevel;
@@ -300,20 +302,21 @@ class CrossForgeRuntimeTest {
         }
 
         @Override
-        public void sendToServer(byte[] data) {
+        public boolean sendToServer(byte[] data) {
             sent = data;
+            return mainThread;
         }
 
         @Override
         public boolean sendToPlayer(CrossPlayer player, byte[] data) {
             sent = data;
-            return player instanceof MessageTableTest.FakePlayer;
+            return mainThread && player instanceof MessageTableTest.FakePlayer;
         }
 
         @Override
         public boolean sendToAll(byte[] data) {
             sent = data;
-            return true;
+            return mainThread;
         }
 
         @Override

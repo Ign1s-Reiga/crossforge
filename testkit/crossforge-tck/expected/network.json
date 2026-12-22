@@ -2,10 +2,12 @@
   "server.received": "go",
   "server.context": "TckPlayer, server world, main thread",
   "server.sendsToServer": "CF2302",
+  "server.sendsFromOtherThread": "CF2302",
   "client.context": "TckPlayer, client world, main thread",
   "client.received": "true -2147483648 9223372036854775807 0.1 0.3333333333333333 日本語 🔔 [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]",
   "client.sendsToClient": "CF2302",
   "client.sendsToAll": "CF2302",
+  "client.sendsFromOtherThread": "CF2302",
   "client.receivedByAll": "everyone",
   "client.longest": 29000,
   "server.finished": "done"

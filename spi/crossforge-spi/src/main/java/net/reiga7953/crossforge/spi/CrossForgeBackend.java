@@ -12,7 +12,7 @@ import java.util.Optional;
  */
 public interface CrossForgeBackend {
     /** この SPI の版。ランタイムが返す {@link #spiLevel()} と一致しなければ起動を止める（CF2001）。 */
-    int SPI_LEVEL = 3;
+    int SPI_LEVEL = 4;
 
     Target target();
 

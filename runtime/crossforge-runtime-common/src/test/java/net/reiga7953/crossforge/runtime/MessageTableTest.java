@@ -105,6 +105,15 @@ class MessageTableTest {
         assertEquals(1, received.size());
     }
 
+    /** シングルプレイでは、サーバーとクライアントが同じプロセスにある。違うスレッドからは送らせない。 */
+    @Test
+    void refusesSendsFromAnotherThread() {
+        backend.mainThread = false;
+        assertEquals("CF2302", assertThrows(CrossForgeException.class, () -> toClient.sendToAll("x")).code());
+        backend.side = Side.CLIENT;
+        assertEquals("CF2302", assertThrows(CrossForgeException.class, () -> toServer.send("x")).code());
+    }
+
     @Test
     void refusesWhatCannotBeSent() {
         assertEquals("CF2302", assertThrows(CrossForgeException.class, () -> toServer.send("x")).code());

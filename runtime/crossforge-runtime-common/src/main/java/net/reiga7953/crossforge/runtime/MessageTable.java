@@ -116,15 +116,15 @@ final class MessageTable {
 
             @Override
             public void send(T message) {
-                if (backend.physicalSide() != Side.CLIENT) {
-                    throw wrongSide("サーバーに送るメッセージは、isClientWorld() が true のときに送ります");
+                // dedicated server には、クライアントの通信路のクラスが無い
+                if (backend.physicalSide() != Side.CLIENT || !backend.network().sendToServer(write(message))) {
+                    throw wrongSide("サーバーに送るメッセージは、クライアントのメインスレッドで送ります（isClientWorld() が true のとき）");
                 }
-                backend.network().sendToServer(write(message));
             }
         }
 
         private final class ToClient implements MessageToClient<T> {
-            private static final String HELP = "クライアントに送るメッセージは、isClientWorld() が false のときに送ります";
+            private static final String HELP = "クライアントに送るメッセージは、サーバーのメインスレッドで送ります（isClientWorld() が false のとき）";
 
             @Override
             public Id id() {
