@@ -25,8 +25,9 @@ crossforge/
 ├─ spi/
 │  └─ crossforge-spi             backend が実装する契約。API と同じく Minecraft 依存なし
 ├─ runtime/                      ターゲット別の前提MOD
-│  ├─ crossforge-runtime-common  両 backend 共通のロジック(イベント配送、キー管理)。Java 8
+│  ├─ crossforge-runtime-common  全 backend 共通のロジック(イベント配送、キー管理)。Java 8
 │  ├─ crossforge-runtime-forge-1.12.2
+│  ├─ crossforge-runtime-neoforge-1.21.1  Phase 5 で追加
 │  └─ crossforge-runtime-neoforge-26.2
 ├─ tooling/                      ビルド時のみ
 │  ├─ crossforge-cli             ./crossforge。オーケストレーター

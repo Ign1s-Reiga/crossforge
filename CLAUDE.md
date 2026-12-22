@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CrossForge は、単一の共通ソースから `forge-1.12.2` と `neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2）が両ターゲットで動く。API 1.0 は正式版 `1.0.0` で確定し、いまの 1.0 系は不具合を直した `1.0.1`（コミット `e085673`）（Phase 3）。いまのソースは API 1.1 の開発版で、通信（networking）と現代版だけの機能（modern）を足している（Phase 4）。状態を持つブロックとターゲット固有実装は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
+CrossForge は、単一の共通ソースから `forge-1.12.2`、`neoforge-1.21.1`、`neoforge-26.2` の MOD の JAR を別々に生成するフレームワーク。アイテム（Phase 1）と、状態を持たない立方体のブロック（Phase 2）が全ターゲットで動く。API 1.0 は正式版 `1.0.0` で確定し、いまの 1.0 系は不具合を直した `1.0.1`（コミット `e085673`）（Phase 3）。いまのソースは API 1.1 の開発版で、通信（networking）と現代版だけの機能（modern）を足している（Phase 4）。第三ターゲットとして `neoforge-1.21.1` を、SPI を変えずに足した（Phase 5）。状態を持つブロックとターゲット固有実装は未実装。将来 1.7.10 や 1.10.2 などを足せる形を保つ。
 
 ## コマンド
 
@@ -10,20 +10,23 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 ./gradlew build                                   # ルートの全モジュールのビルドと単体テスト
 ./gradlew :crossforge-generators:test --tests '*matchesGoldenFiles*'
 
-# テストMODを両ターゲット向けにビルドする。ランタイムを変えたら publish からやり直す
+# テストMODを全ターゲット向けにビルドする。ランタイムを変えたら publish からやり直す
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 publish
+./gradlew -p runtime/crossforge-runtime-neoforge-1.21.1 publish
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 publish
 ./gradlew :crossforge-cli:run --args="build --project examples/example-mod"
 
 # 適合性テスト。上のビルドが済んでいること。サーバーを 2 回起動する
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tck -Peula=true
+./gradlew -p runtime/crossforge-runtime-neoforge-1.21.1 tck -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tck -Peula=true
 
 # 通信の適合性テスト。ゲームのクライアントのウィンドウが開く
 ./gradlew -p runtime/crossforge-runtime-forge-1.12.2 tckNetwork -Peula=true
+./gradlew -p runtime/crossforge-runtime-neoforge-1.21.1 tckNetwork -Peula=true
 ./gradlew -p runtime/crossforge-runtime-neoforge-26.2 tckNetwork -Peula=true
 
-# MOD 作者に渡す配布物。両ランタイムの publish が済んでいること
+# MOD 作者に渡す配布物。全ランタイムの publish が済んでいること
 ./gradlew :crossforge-cli:distZip
 ```
 
@@ -38,7 +41,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 | `api/` | MOD が依存する API | 8 |
 | `spi/` | ランタイムが実装する契約 | 8 |
 | `runtime/crossforge-runtime-common` | 全ランタイムの共通実装 | 8 |
-| `runtime/crossforge-runtime-{forge-1.12.2,neoforge-26.2}` | ターゲット別の前提MOD。独立した Gradle ビルド。共通設定は `runtime/runtime.gradle.kts` | 8 / 25 |
+| `runtime/crossforge-runtime-{forge-1.12.2,neoforge-1.21.1,neoforge-26.2}` | ターゲット別の前提MOD。独立した Gradle ビルド。共通設定は `runtime/runtime.gradle.kts` | 8 / 21 / 25 |
 | `tooling/` | 設定の読み込み（project）、生成器、検査器、CLI、Capability Matrix、コンテンツID対応表、xref | 17 |
 | `testkit/crossforge-tck` | 全ターゲット共通の適合性テストの手順と期待値 | 8 |
 | `examples/example-mod` | テストMOD（copper_hammer と copper_bell）。CLI でビルドする | 8 |
@@ -63,7 +66,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 - **依存とプラグインの版:** `gradle/libs.versions.toml` だけを変える。ランタイムのビルドも、生成される MOD のビルドもここを参照する。例外は `settings.gradle.kts` に直接書いた foojay の版。
 - **モジュールの追加:** `settings.gradle.kts` に `module("<フォルダ>", "<名前>")` を足す。Java の版はフォルダで決まる（`tooling/` は 17、それ以外は 8）。
 - **API の機能追加:** メンバーに `@Requires` を付け、`tooling/crossforge-capability-db` の `api-<版>.toml` に全ターゲットの行を足して、`./gradlew :crossforge-capability-db:writeMatrix` で公開用の表を作り直す。`api/` の記録と [docs/guide/reference.md](docs/guide/reference.md) も直す。
-- **`cf:` ID の追加:** `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` に全ターゲットの対応を足す。ID は 26.2 の ID やタグの名前空間を `cf:` に替えたもの。実物との照合は `tck` がする。
+- **`cf:` ID の追加:** `tooling/crossforge-content-db` の `items.toml`、`groups.toml`、`sounds.toml` に全ターゲットの対応を足す。ID は 26.2 の ID やタグの名前空間を `cf:` に替えたもの。1.21.1 の ID は 26.2 と同じ。実物との照合は `tck` がする。
 - **診断の追加:** 番号、原因、場所（分かれば行まで）、手段の 4 点を必ず書き、[15 章](docs/15-diagnostics.md) の番号を更新する。
 - **生成物の変更:** `tooling/crossforge-generators/src/test/resources/golden` の期待値も直す。
 - **挙動の変更:** `testkit/crossforge-tck` の手順と `expected/` を直し、全ターゲットで `tck` を通す。

@@ -4,10 +4,12 @@
 >
 > - `CrossForgeBackend` が持つのは `target`、`spiLevel`、`physicalSide`、`isDevelopment`、`warn`、`startupFailure`、`registry`、`stacks`、`network`、`attachments`。下のコード例のうち `capabilities`、`worlds`、`side`、`diagnostics`、`service`、`freeze` は無い。
 > - SPI の版は 3。API 1.1 の `NetworkBackend` と `AttachmentBackend` を足した。`AttachmentBackend` を提供しないターゲットは、`attachments` を空のままにする。1.0.0 の SPI（版 2）とは別物として、版を分けている。
-> - `StackBackend` には、ゲームに登録済みのアイテムの上限を返す `maxStackSize(Id)` もある。レシピの結果を起動時に調べるため（CF2104）に、1.0.0 で足した。26.2 のアイテムの上限は、サーバーがデータパックを読み込むまで決まらない。ランタイムは、上限を読めるようになった時点（1.12.2 は postInit、26.2 は `ServerAboutToStartEvent`）で `CrossForgeRuntime.checkRecipeResults()` を呼ぶ。
+> - `StackBackend` には、ゲームに登録済みのアイテムの上限を返す `maxStackSize(Id)` もある。レシピの結果を起動時に調べるため（CF2104）に、1.0.0 で足した。26.2 のアイテムの上限は、サーバーがデータパックを読み込むまで決まらない。ランタイムは、上限を読めるようになった時点（1.12.2 は postInit、1.21.1 は `FMLCommonSetupEvent`、26.2 は `ServerAboutToStartEvent`）で `CrossForgeRuntime.checkRecipeResults()` を呼ぶ。
 > - Capability の問い合わせと凍結は、ターゲットに依存しないので `crossforge-runtime-common` に移した。
 > - 1.12.2 の `CrossItemStack.damage` は、残り 0 になった時点で壊す処理を足している。`ItemStack#damageItem` だけだと、現代版より 1 回多く使えてしまう。
-> - 26.2 のブロックのドロップと採掘道具はデータパックで決まる。ランタイムが `BlockDef` からルートテーブルと `mineable` タグを組み立て、メモリ上のデータパックとして渡す。優先順位は MOD やデータパックより低いので、上書きできる。
+> - 1.21.1 の `CrossItemStack.damage` は、0 を渡されたら何もしない。`ItemStack#hurtAndBreak` は 0 でも上限に達しているかを調べ、使い切ったアイテムを壊すため。
+> - neoforge-1.21.1 の backend は、SPI を変えずに 26.2 の backend を写して作った。写す先は 26.2 と同じで、右クリックの戻り値（`InteractionResultHolder` と `ItemInteractionResult`）と名前（`ResourceLocation`）が違う。
+> - 1.21.1 と 26.2 のブロックのドロップと採掘道具はデータパックで決まる。ランタイムが `BlockDef` からルートテーブルと `mineable` タグを組み立て、メモリ上のデータパックとして渡す。優先順位は MOD やデータパックより低いので、上書きできる。
 > - 1.12.2 の爆発耐性は、設定値の 0.6 倍が使われる。`BlockDef` の値と同じ強さになるように換算している。
 > - CF2203（ラッパーの保持の警告）は `crossforge-runtime-common` の `EventScope` が、ラッパーを動的プロキシで包んで調べる。backend はイベントを `CrossForgeRuntime.useItem` と `useBlock` に渡すだけでよい。
 
