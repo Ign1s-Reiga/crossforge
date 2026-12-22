@@ -32,7 +32,7 @@ tasks.run<JavaExec> {
 }
 
 // ランタイムは独立したビルドなので、先に publish していないと配布物に入れられない
-val runtimeJars = listOf("forge-1.12.2", "neoforge-26.2").map { target ->
+val runtimeJars = listOf("forge-1.12.2", "neoforge-1.21.1", "neoforge-26.2").map { target ->
     localRepository.map { it.file("net/reiga7953/crossforge-runtime-$target/${project.version}/crossforge-runtime-$target-${project.version}.jar") }
 }
 
