@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 
 /** 登録したメッセージの表。送るときに ID を先頭に付け、受け取ったら ID で振り分ける。 */
 final class MessageTable {
-    /** 1.12.2 と現代版は、どちらもクライアントから 32767 バイトまでしか送れない。ID と FML の情報の分を引いておく。 */
+    /** クライアントからは 32767 バイトまでしか送れない。ID と通信の情報の分を引いておく。 */
     private static final int MAX_BYTES = 30000;
 
     private final CrossForgeBackend backend;

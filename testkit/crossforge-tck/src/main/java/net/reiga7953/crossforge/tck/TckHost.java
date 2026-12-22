@@ -73,9 +73,8 @@ public interface TckHost {
      *
      * @param kind ITEM、GROUP、SOUND のどれか
      * @param id   このターゲットでの ID
-     * @param meta このターゲットで指定するメタデータ値。指定しなければ null
      */
-    boolean hasContent(String kind, String id, Integer meta);
+    boolean hasContent(String kind, String id);
 
     /** 利き手のスタックを、ワールドに保存される入れ物の指定した位置へしまう。 */
     void store(int slot);

@@ -1,4 +1,8 @@
-# 公開する表には使えない機能を載せないので、片方だけで使える場合の検査にはこの表を使う
+# 公開する表には、ターゲットによって差のある機能が無い。差がある場合の検査にはこの表を使う
 ["modern.sample"]
-"forge-1.12.2" = { status = "unsupported" }
+"neoforge-1.21.1" = { status = "unsupported" }
+"neoforge-26.2" = { status = "native" }
+
+["item.use.consume"]
+"neoforge-1.21.1" = { status = "limited", notes = ["UseResult.CONSUME は SUCCESS と同じ扱いになる（検査のための架空の差）"] }
 "neoforge-26.2" = { status = "native" }

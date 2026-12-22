@@ -9,10 +9,6 @@ license = "MIT"
 api = "2.0"
 modules = ["core", "registry"]
 
-[targets."forge-1.12.2"]
-forge = "14.23.5.2847"
-mcp = "stable_39"
-
 [targets."neoforge-1.21.1"]
 neoforge = "21.1.268"
 

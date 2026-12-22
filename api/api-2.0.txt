@@ -176,7 +176,6 @@ public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.
 public static final net.reiga7953.crossforge.api.CapabilityStatus net.reiga7953.crossforge.api.CapabilityStatus.UNSUPPORTED
 public static final net.reiga7953.crossforge.api.Side net.reiga7953.crossforge.api.Side.CLIENT
 public static final net.reiga7953.crossforge.api.Side net.reiga7953.crossforge.api.Side.DEDICATED_SERVER
-public static final net.reiga7953.crossforge.api.Target net.reiga7953.crossforge.api.Target.FORGE_1_12_2
 public static final net.reiga7953.crossforge.api.Target net.reiga7953.crossforge.api.Target.NEOFORGE_26_2
 public static final net.reiga7953.crossforge.api.event.Hand net.reiga7953.crossforge.api.event.Hand.MAIN_HAND
 public static final net.reiga7953.crossforge.api.event.Hand net.reiga7953.crossforge.api.event.Hand.OFF_HAND

@@ -36,7 +36,6 @@ public final class BlockDef {
 
     /**
      * 硬さと爆発耐性。指定しなければ石と同じ 1.5 と 6.0。
-     * どちらも現代版の数値で指定する。1.12.2 の setResistance とは単位が違い、ランタイムが換算する。
      */
     public BlockDef strength(float hardness, float resistance) {
         if (!(hardness >= 0 && hardness <= Float.MAX_VALUE) || !(resistance >= 0 && resistance <= Float.MAX_VALUE)) {

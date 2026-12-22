@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommonCodeTest {
-    private static final List<String> TARGETS = List.of(Target.FORGE_1_12_2.id(), Target.NEOFORGE_26_2.id());
+    private static final List<String> TARGETS = List.of("neoforge-1.21.1", Target.NEOFORGE_26_2.id());
 
     @TempDir
     Path classes;
@@ -116,7 +116,7 @@ class CommonCodeTest {
     @Test
     void warnsAboutKnownDifferencesUnlessTheModChecks() throws IOException {
         CommonCode code = scan(Consuming.class);
-        CapabilityDb db = CapabilityDb.load("2.0").orElseThrow();
+        CapabilityDb db = CapabilityDb.load("0.0").orElseThrow();
         List<Diagnostic> warnings = CapabilityCheck.check(db, TARGETS, code.required(), code.guarded());
         assertEquals(List.of("CF1202"), warnings.stream().map(Diagnostic::code).toList());
         assertTrue(warnings.get(0).message().contains("CONSUME"), warnings.toString());
@@ -141,7 +141,7 @@ class CommonCodeTest {
         List<Diagnostic> errors = CapabilityCheck.check(db, TARGETS, required, Set.of());
         assertEquals(1, errors.size());
         assertEquals("CF1201", errors.get(0).code());
-        assertTrue(errors.get(0).message().contains("forge-1.12.2"));
+        assertTrue(errors.get(0).message().contains("neoforge-1.21.1"));
         assertEquals(List.of(), CapabilityCheck.check(db, TARGETS, required, Set.of("modern.sample")));
         // 表に無い名前は、書き忘れとしてどのターゲットでも止める
         assertEquals(2, CapabilityCheck.check(db, TARGETS, Map.of("no.such", "x"), Set.of()).size());

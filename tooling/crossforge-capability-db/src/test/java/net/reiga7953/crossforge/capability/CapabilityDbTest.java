@@ -20,20 +20,20 @@ class CapabilityDbTest {
 
     @Test
     void readsStatusAndNotes() {
-        CapabilityDb.Entry consume = db.find("item.use.consume", "forge-1.12.2");
-        assertEquals(CapabilityStatus.LIMITED, consume.status());
-        assertEquals(1, consume.notes().size());
+        CapabilityDb.Entry consume = db.find("item.use.consume", Target.NEOFORGE_26_2.id());
+        assertEquals(CapabilityStatus.NATIVE, consume.status());
+        assertEquals(0, consume.notes().size());
     }
 
-    /** 使えないターゲットがあってよいのは modern.* だけ。列の書き忘れも unsupported になるので、ここで見つかる。 */
+    /** API 2 の機能は、すべてのターゲットで使える。列の書き忘れも unsupported になるので、ここで見つかる。 */
     @Test
     void everyRowIsUsableOnEveryTarget() {
-        assertEquals(Set.of(Target.FORGE_1_12_2.id(), "neoforge-1.21.1", Target.NEOFORGE_26_2.id()), db.targets());
+        assertEquals(Set.of("neoforge-1.21.1", Target.NEOFORGE_26_2.id()), db.targets());
         for (String capability : db.capabilities()) {
             assertFalse(db.description(capability).isEmpty(), capability);
             for (String target : db.targets()) {
                 CapabilityDb.Entry entry = db.find(capability, target);
-                assertTrue(entry.status().isUsable() || capability.startsWith("modern."), capability + " / " + target);
+                assertTrue(entry.status().isUsable(), capability + " / " + target);
                 // CF1202 と公開用の文書は、差の内容を表示する
                 assertEquals(entry.status() == CapabilityStatus.LIMITED, !entry.notes().isEmpty(), capability + " / " + target);
             }
@@ -48,7 +48,8 @@ class CapabilityDbTest {
 
     @Test
     void unknownNamesAreUnsupported() {
-        assertEquals(CapabilityStatus.UNSUPPORTED, db.find("no.such", "forge-1.12.2").status());
+        assertEquals(CapabilityStatus.UNSUPPORTED, db.find("no.such", Target.NEOFORGE_26_2.id()).status());
+        assertEquals(CapabilityStatus.UNSUPPORTED, db.find("item.use", "forge-1.12.2").status());
         assertEquals(CapabilityStatus.UNSUPPORTED, db.find("item.use", "forge-1.7.10").status());
         assertTrue(CapabilityDb.load("9.9").isEmpty());
         assertTrue(CapabilityDb.load("1.99").isEmpty());

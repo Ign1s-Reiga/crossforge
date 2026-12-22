@@ -19,12 +19,12 @@ record Generation(ModProject project, String target, Map<String, String> setting
                   ContentDb content, ToolVersions versions, String repository, GeneratedFiles files,
                   List<Diagnostic> diagnostics) {
 
-    /** ターゲットの Minecraft のバージョン。例: 1.12.2 */
+    /** ターゲットの Minecraft のバージョン。例: 26.2 */
     String minecraftVersion() {
         return target.substring(target.indexOf('-') + 1);
     }
 
-    /** ターゲットのコンパイルに使う JDK。カタログの別名は、ターゲット名から記号を除いたもの（java-forge1122）。 */
+    /** ターゲットのコンパイルに使う JDK。カタログの別名は、ターゲット名から記号を除いたもの（java-neoforge262）。 */
     String javaVersion() {
         return versions.get("java." + target.replaceAll("[-.]", ""));
     }

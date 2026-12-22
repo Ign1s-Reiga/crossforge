@@ -45,11 +45,11 @@ class ProjectGeneratorTest {
 
     /** 期待値は src/test/resources/golden。出力を変えたら、差分を確認して期待値も直す。 */
     @ParameterizedTest
-    @ValueSource(strings = {"forge-1.12.2", "neoforge-1.21.1", "neoforge-26.2"})
+    @ValueSource(strings = {"neoforge-1.21.1", "neoforge-26.2"})
     void matchesGoldenFiles(String target) throws Exception {
         assertEquals(List.of(), generate());
         Path generated = root.resolve(".crossforge/targets").resolve(target).resolve("generated");
-        for (String texture : target.startsWith("forge") ? List.of("items/hammer", "blocks/bell") : List.of("item/hammer", "block/bell")) {
+        for (String texture : List.of("item/hammer", "block/bell")) {
             Files.delete(generated.resolve("resources/assets/testmod/textures/" + texture + ".png"));
         }
         String range = Generation.runtimeRange(new ToolVersions().get("crossforge"), "2.0");
@@ -77,8 +77,6 @@ class ProjectGeneratorTest {
     @Test
     void buildScriptsUseCatalogVersionsAndSettings() throws Exception {
         generate();
-        String forge = Files.readString(root.resolve(".crossforge/targets/forge-1.12.2/build.gradle.kts"));
-        assertTrue(forge.contains("JavaLanguageVersion.of(8)") && forge.contains("mcpMappingVersion.set(\"39\")") && forge.contains(":dev\")"), forge);
         String neoforge = Files.readString(root.resolve(".crossforge/targets/neoforge-26.2/build.gradle.kts"));
         assertTrue(neoforge.contains("JavaLanguageVersion.of(25)") && neoforge.contains("version = \"26.2.0.95\""), neoforge);
         assertTrue(neoforge.contains("maven(\"file:///repo\\$x/\")"), neoforge);
@@ -166,18 +164,6 @@ class ProjectGeneratorTest {
     }
 
     @Test
-    void reportsContentMissingFromOneTarget() throws Exception {
-        String recipe = Files.readString(root.resolve(RECIPE));
-        write(RECIPE, recipe.replace("cf:stick", "cf:copper_ingot"));
-        List<Diagnostic> errors = assertThrows(DiagnosticException.class, this::generate).diagnostics();
-        assertEquals(1, errors.size(), errors.toString());
-        assertTrue(errors.get(0).message().contains("forge-1.12.2 に存在しません"), errors.toString());
-        // 鉱石辞書は、ほかの MOD が登録していれば使えるので、止めずに知らせる
-        write(RECIPE, recipe.replace("cf:stick", "cf:ingots/copper"));
-        assertEquals(List.of("CF1305"), generate().stream().map(Diagnostic::code).toList());
-    }
-
-    @Test
     void warnsAboutMissingTextures() throws Exception {
         Files.delete(root.resolve("src/common/resources/crossforge/textures/item/hammer.png"));
         // ハンマーと、同じテクスチャを使う plain のアイテムモデル
@@ -186,9 +172,8 @@ class ProjectGeneratorTest {
 
     @Test
     void rejectsUnsupportedConfiguration() throws Exception {
-        assertEquals("CF1001", errorAfterReplacing("forge-1.12.2", "forge-1.7.10"));
-        assertEquals("CF1002", errorAfterReplacing("14.23.5.2847", "14.23.5.2860"));
-        assertEquals("CF1002", errorAfterReplacing("mcp =", "mapping ="));
+        // API 2 は 1.12.2 を扱わない
+        assertEquals("CF1001", errorAfterReplacing("\"neoforge-1.21.1\"", "\"forge-1.12.2\""));
         assertEquals("CF1002", errorAfterReplacing("\"registry\"", "\"rendering\""));
         // API 1 の MOD は、API 2 のモジュールを使えない
         assertEquals("CF1002", errorAfterReplacing("api = \"2.0\"", "api = \"1.1\""));
@@ -203,7 +188,7 @@ class ProjectGeneratorTest {
         generator.generateIde(project);
         generator.generateIde(project);
         assertTrue(Files.readString(root.resolve("settings.gradle.kts")).contains("includeBuild(\".crossforge/targets/neoforge-26.2\")"));
-        assertTrue(Files.exists(root.resolve(".idea/runConfigurations/crossforge_forge_1_12_2_Server.xml")));
+        assertTrue(Files.exists(root.resolve(".idea/runConfigurations/crossforge_neoforge_26_2_Server.xml")));
         write("settings.gradle.kts", "// mine");
         assertEquals("CF1005", assertThrows(DiagnosticException.class, () -> generator.generateIde(project)).diagnostics().get(0).code());
         assertEquals("// mine", Files.readString(root.resolve("settings.gradle.kts")));
@@ -233,7 +218,7 @@ class ProjectGeneratorTest {
     void neverDeletesThroughLinks() throws Exception {
         generate();
         write("outside/precious.txt", "keep");
-        link(root.resolve(".crossforge/targets/forge-1.12.2/generated/resources/linked"), root.resolve("outside"));
+        link(root.resolve(".crossforge/targets/neoforge-26.2/generated/resources/linked"), root.resolve("outside"));
         assertEquals("CF1006", assertThrows(DiagnosticException.class, this::generate).diagnostics().get(0).code());
         assertEquals("keep", Files.readString(root.resolve("outside/precious.txt")));
     }

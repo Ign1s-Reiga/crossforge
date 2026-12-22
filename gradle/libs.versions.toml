@@ -5,19 +5,14 @@
 # JDK。Gradle 自体を動かす開発用の JDK（25）は gradle-daemon-jvm.properties で指定する
 java-common = "8"
 java-tooling = "17"
-java-forge1122 = "8"
 java-neoforge1211 = "21"
 java-neoforge262 = "25"
 
 # ターゲット
-minecraft-forge1122 = "1.12.2"
-# RetroFuturaGradle が固定している Forge の版。プラグインを上げたら合わせて直す
-forge1122 = "14.23.5.2847"
 neoforge1211 = "21.1.268"
 neoforge262 = "26.2.0.95"
 
 # ビルドプラグイン
-retrofuturagradle = "2.0.6"
 moddevgradle = "2.0.150"
 # settings.gradle.kts はカタログを参照できないため、そちらにも同じ版を書いている
 foojay = "1.0.0"
@@ -39,5 +34,4 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 
 [plugins]
-retrofuturagradle = { id = "com.gtnewhorizons.retrofuturagradle", version.ref = "retrofuturagradle" }
 moddevgradle = { id = "net.neoforged.moddev", version.ref = "moddevgradle" }
