@@ -17,7 +17,7 @@ fun module(dir: String, name: String) {
     project(":$name").projectDir = file("$dir/$name")
 }
 
-// MOD が依存する API。Java 8、Minecraft 依存なし
+// MOD が依存する API。Java 21、Minecraft 依存なし
 module("api", "crossforge2-core")
 module("api", "crossforge2-item-data")
 module("api", "crossforge2-events")
@@ -26,10 +26,10 @@ module("api", "crossforge2-content")
 module("api", "crossforge2-networking")
 module("api", "crossforge2-modern")
 
-// backend が実装する契約。Java 8、Minecraft 依存なし
+// backend が実装する契約。Java 21、Minecraft 依存なし
 module("spi", "crossforge2-spi")
 
-// 両 backend 共通のランタイム実装。Java 8、Minecraft 依存なし
+// 全 backend 共通のランタイム実装。Java 21、Minecraft 依存なし
 module("runtime", "crossforge2-runtime-common")
 
 // ビルド時だけ動くツール

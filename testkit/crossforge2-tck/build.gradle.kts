@@ -5,7 +5,7 @@ dependencies {
     contentExporter(project(":crossforge-content-db"))
 }
 
-// コンテンツID対応表を Java 8 から読める形にして同梱し、全行を実際のゲームと照合する
+// コンテンツID対応表を、依存なしで読める形にして同梱し、全行を実際のゲームと照合する
 val exportContent = tasks.register<JavaExec>("exportContent") {
     val output = layout.buildDirectory.dir("generated/content")
     classpath = contentExporter

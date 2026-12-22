@@ -14,7 +14,7 @@ subprojects {
     apply(plugin = "java-library")
     apply(plugin = "maven-publish")
 
-    // ビルド時ツールだけは新しい Java で書いてよい。それ以外（API、SPI、共通ランタイム、TCK）は Java 8 に固定する
+    // ビルド時ツールと、ゲームに入るもの（API、SPI、共通ランタイム、TCK）で版を分けられるようにしてある。いまはどちらも 21
     val javaVersion = if (projectDir.parentFile.name == "tooling") catalog.versions.java.tooling else catalog.versions.java.common
 
     extensions.configure<JavaPluginExtension> {
@@ -34,7 +34,7 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
-        // JDK 8 の既定の文字コードは OS に依存する
+        // 既定の文字コードを OS に依存させない
         systemProperty("file.encoding", "UTF-8")
     }
 
