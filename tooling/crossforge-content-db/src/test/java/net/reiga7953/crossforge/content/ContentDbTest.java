@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContentDbTest {
     private static final String FORGE = "forge-1.12.2";
+    private static final String NEOFORGE_1211 = "neoforge-1.21.1";
     private static final String NEOFORGE = "neoforge-26.2";
     private static final Set<Kind> MATERIALS = EnumSet.of(Kind.ITEM, Kind.GROUP);
 
@@ -55,7 +56,7 @@ class ContentDbTest {
         db.tables().forEach((kind, table) -> table.keySet().forEach(id -> {
             TomlTable row = table.getTable(List.of(id));
             assertTrue(id.matches("cf:[a-z0-9_./]+"), id);
-            assertEquals(Set.of(FORGE, NEOFORGE), row.keySet(), id);
+            assertEquals(Set.of(FORGE, NEOFORGE_1211, NEOFORGE), row.keySet(), id);
             for (String target : row.keySet()) {
                 TomlTable cell = row.getTable(List.of(target));
                 assertTrue(cell.contains("unsupported") || cell.keySet().stream().anyMatch(Set.of("item", "oredict", "tag", "sound")::contains),
