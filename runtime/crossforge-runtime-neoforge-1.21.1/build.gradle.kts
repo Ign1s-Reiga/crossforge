@@ -4,6 +4,7 @@ plugins {
 }
 
 extra["target"] = "neoforge-1.21.1"
+extra["optionalTckResults"] = listOf("modern.json")
 apply(from = "../runtime.gradle.kts")
 
 java {
@@ -13,6 +14,29 @@ java {
 // 1.20.5 以降の NeoForge は、開発時の名前がそのまま実行時の名前なので、JAR の変換は要らない
 neoForge {
     version = libs.versions.neoforge1211.get()
+    runs {
+        // 開発中のクラスは載せず、利用者と同じように mods フォルダの JAR だけを読み込ませる
+        for (name in listOf("tckFirstRun", "tckAfterRestart", "tckNetworkServer")) {
+            create(name) {
+                server()
+                gameDirectory = layout.buildDirectory.dir("tck/server")
+                loadedMods = setOf()
+                systemProperty("crossforge.strict", (name == "tckAfterRestart").toString())
+            }
+        }
+        create("tckNetworkClient") {
+            client()
+            gameDirectory = layout.buildDirectory.dir("tck/client")
+            loadedMods = setOf()
+            programArguments.addAll("--username", "TckPlayer", "--quickPlayMultiplayer", "127.0.0.1:25599")
+        }
+    }
+}
+
+for (name in listOf("prepareTck", "prepareTckClient")) {
+    tasks.named<Sync>(name) {
+        into("mods") { from(tasks.jar, tasks.named("tckJar")) }
+    }
 }
 
 publishing {
