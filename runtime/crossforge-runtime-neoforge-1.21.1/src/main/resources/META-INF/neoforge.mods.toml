@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "crossforge"
+version = "${version}"
+displayName = "CrossForge"
+description = "CrossForge 製 MOD の前提MOD"
+
+[[dependencies.crossforge]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,21.2)"
+ordering = "NONE"
+side = "BOTH"
