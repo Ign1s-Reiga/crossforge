@@ -69,7 +69,7 @@ import net.reiga7953.crossforge2.api.registry.ItemDef;
 
 `COLORED_BLOCKS`、`NATURAL_BLOCKS`、`SPAWN_EGGS` も使えるようになりました。アイテムの既定のタブは `INGREDIENTS` です（API 1 の `MISC` と同じ場所）。
 
-**ターゲットの定数。** `Target.FORGE_1_12_2` はありません。ターゲットで処理を分けていた箇所は、`ctx.target()` を `Target.NEOFORGE_1_21_1` か `Target.NEOFORGE_26_2` と比べます。
+**ターゲットの定数。** `Target.FORGE_1_12_2` はありません。ターゲットで処理を分けていた箇所は、`ctx.target()` を `Target.NEOFORGE_1_21_1` や `Target.NEOFORGE_26_2` と比べます。API 2 には Forge 1.19 の `Target.FORGE_1_19_2` と `Target.FORGE_1_19_4` もあります。
 
 **値の型。** `Id`、`Position`、`BlockPosition`、`Target` は record になりました。`of` や `parse` での作り方と、`namespace()` や `x()` などの読み方は変わりません。
 
@@ -90,7 +90,7 @@ Attachments attachments = ctx.module(Attachments.class);
 
 ### 6. 新しく使えるものを使う（任意）
 
-- 共通コードを Java 21 で書けます。record、sealed、switch 式などが使えます。
+- 共通コードを Java 17 で書けます。record、sealed、switch 式などが使えます。
 - ブロックの音（`sound`）、合う道具（`tool`）、道具が無いとドロップしないか（`requiresTool`）、必要な道具の等級（`toolTier`）を、1 つずつ指定できます。`BlockDef.create(BlockMaterial.STONE)` のような書き方も、これまでどおり使えます。
 - `UseResult.CONSUME` は、どのターゲットでも腕を振りません。API 1 の 1.12.2 では `SUCCESS` と同じ扱いでした。
 

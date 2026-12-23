@@ -1,6 +1,6 @@
 # CrossForge で MOD を作る
 
-CrossForge 2 は、1 つの共通ソースから NeoForge 1.21.1 用と NeoForge 26.2 用の MOD を別々に生成します。この文書では、最初の MOD を作って両方のゲームに入れるところまでを説明します。
+CrossForge 2 は、1 つの共通ソースから、Forge 1.19.2、Forge 1.19.4、NeoForge 1.21.1、NeoForge 26.2 用の MOD を別々に生成します。この文書では、最初の MOD を作って NeoForge の 2 つのゲームに入れるところまでを説明します。Forge 1.19 のターゲットも、同じ手順で足せます。
 
 > この版は API 2 の開発版（`2.0.0-alpha`）です。API の形は、2.0.0 を出すまでに変わることがあります。Forge 1.12.2 向けの MOD は、CrossForge 1.x（API 1）で作ります。API 1 で作った MOD を移す手順は [migration.md](migration.md) にあります。
 
@@ -9,8 +9,8 @@ CrossForge 2 は、1 つの共通ソースから NeoForge 1.21.1 用と NeoForge
 
 ## 必要なもの
 
-- JDK 21 以上。`java -version` で確かめます。CrossForge を動かすためのもので、コンパイルに使う JDK 21 と 25 は、無ければ自動で取得します。
-- インターネット接続。最初のビルドで、Gradle、JDK、Minecraft、NeoForge を取得します。
+- JDK 21 以上。`java -version` で確かめます。CrossForge を動かすためのもので、コンパイルに使う JDK 17、21、25 は、無ければ自動で取得します。
+- インターネット接続。最初のビルドで、Gradle、JDK、Minecraft、Forge か NeoForge を取得します。
 - 空き容量 5 GB ほど。
 
 最初のビルドは、ゲームの取得と準備のために数分かかります。2 回目からは数秒です。
@@ -49,7 +49,7 @@ neoforge = "21.1.268"
 neoforge = "26.2.0.95"
 ```
 
-`[targets."..."]` に書いたターゲットの分だけ JAR ができます。片方だけを書けば、その JAR だけを作ります。
+`[targets."..."]` に書いたターゲットの分だけ JAR ができます。一部だけを書けば、その JAR だけを作ります。Minecraft 1.19 には Forge のターゲットがあり、`[targets."forge-1.19.2"]` に `forge = "43.5.2"`、`[targets."forge-1.19.4"]` に `forge = "45.4.5"` のように Forge の版を書きます。
 
 **`src/common/java/com/example/mymod/MyMod.java`**
 
@@ -162,12 +162,14 @@ cd .crossforge/targets/neoforge-26.2
 ./gradlew runClient
 ```
 
-`neoforge-1.21.1` も同じです。`-Dcrossforge.strict=true` を付けると、API の誤った使い方の警告が例外になり、見つけやすくなります。
+ほかのターゲットも同じです。`-Dcrossforge.strict=true` を付けると、API の誤った使い方の警告が例外になり、見つけやすくなります。
 
 普段遊んでいる環境で試すときは、同じバージョンの 2 つのファイルを `mods` フォルダに入れます。
 
 | ゲーム | 入れるもの |
 | --- | --- |
+| Forge 1.19.2 | `runtime/crossforge2-runtime-forge-1.19.2-*.jar` と `mymod-1.0.0-forge-1.19.2.jar` |
+| Forge 1.19.4 | `runtime/crossforge2-runtime-forge-1.19.4-*.jar` と `mymod-1.0.0-forge-1.19.4.jar` |
 | NeoForge 1.21.1 | `runtime/crossforge2-runtime-neoforge-1.21.1-*.jar` と `mymod-1.0.0-neoforge-1.21.1.jar` |
 | NeoForge 26.2 | `runtime/crossforge2-runtime-neoforge-26.2-*.jar` と `mymod-1.0.0-neoforge-26.2.jar` |
 

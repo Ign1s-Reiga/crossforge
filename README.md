@@ -2,34 +2,36 @@
 
 単一の共通ソースから、Minecraft のバージョンごとに別々の MOD の JAR を生成するフレームワークです。
 
-`main` は API 2（CrossForge 2）の開発版 `2.0.0-alpha.1` です。ターゲットは次の 2 つです。
+`main` は API 2（CrossForge 2）の開発版 `2.0.0-alpha.1` です。ターゲットは次の 4 つです。
 
+- Forge 1.19.2
+- Forge 1.19.4
 - NeoForge 1.21.1
 - NeoForge 26.2
 
 Forge 1.12.2 を含む API 1（CrossForge 1.x）は `1.1.0` で固定しました。`v1.1.x` のタグから不具合の修正だけを続けます（API 2.0 の正式版から 12 か月）。API 2 の決定と設計は [docs/24-api-2.md](docs/24-api-2.md) にあります。
 
-MOD 作者は CrossForge の API だけで共通コードを書きます。共通コードは Minecraft に依存しない Java 21 のライブラリとして 1 回だけコンパイルされ、同じクラスファイルが両方の JAR に入ります。Minecraft との接点は、ターゲットごとの前提MOD（ランタイム）が持ちます。API 2 の前提MODは MOD ID が `crossforge2` で、API 1 の前提MODと並べて入れられます。
+MOD 作者は CrossForge の API だけで共通コードを書きます。共通コードは Minecraft に依存しない Java 17 のライブラリとして 1 回だけコンパイルされ、同じクラスファイルがすべての JAR に入ります。Minecraft との接点は、ターゲットごとの前提MOD（ランタイム）が持ちます。API 2 の前提MODは MOD ID が `crossforge2` で、API 1 の前提MODと並べて入れられます。
 
 MOD を作る人は [docs/guide/README.md](docs/guide/README.md) から読んでください。以下は、CrossForge 自体を開発する人向けの説明です。
 
 ## 現在の状態
 
-アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名、通信、プレイヤーに保存するデータが両方のターゲットで動きます。レシピと音声では、両方のバージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
+アイテム、単純なブロック、レシピ、右クリック、耐久、ItemStack のデータ、音声の別名、通信、プレイヤーに保存するデータがすべてのターゲットで動きます。レシピと音声では、各バージョンにあるバニラの要素を `cf:stick` のような中立IDで指定できます。公開はまだしていません。
 
 | 部分 | 状態 |
 | --- | --- |
 | API 2.0（core、item-data、events、registry、content、networking、modern） | 実装済み。開発版なので形は変わりうる。いまの形は `api/api-2.0.txt` に記録してある |
-| ランタイム（neoforge-1.21.1、neoforge-26.2） | 実装済み。どちらも適合性テストに合格 |
+| ランタイム（forge-1.19.2、forge-1.19.4、neoforge-1.21.1、neoforge-26.2） | 実装済み。すべて適合性テストに合格 |
 | CLI | `build`、`sync`、`ide`、`xref` は実装済み |
 | 生成器、検査器 | 実装済み。ターゲット固有のソースには未対応 |
-| 適合性テスト（TCK） | dedicated server と、通信には実際のクライアントを使って自動実行。API 1 との混在と、API 1 で保存したデータの引き継ぎも `tckCompat` で確かめる。CI は未整備 |
+| 適合性テスト（TCK） | dedicated server と、通信には実際のクライアントを使って自動実行。Forge 1.19 のサーバーは Forge のインストーラーで作り、配るのと同じ JAR で動かす。API 1 との混在と、API 1 で保存したデータの引き継ぎも `tckCompat` で確かめる（NeoForge のターゲットだけ）。CI は未整備 |
 
 ## フォルダ構成
 
 ```text
 crossforge/
-├─ api/                 MOD が依存する API。Java 21、Minecraft 依存なし
+├─ api/                 MOD が依存する API。Java 17、Minecraft 依存なし
 │  ├─ crossforge2-core
 │  ├─ crossforge2-item-data
 │  ├─ crossforge2-events
@@ -42,6 +44,9 @@ crossforge/
 ├─ runtime/
 │  ├─ crossforge2-runtime-common
 │  ├─ runtime.gradle.kts                   ターゲット別ランタイムの共通設定
+│  ├─ forge-server.gradle.kts              Forge 1.19 の適合性テストのサーバー
+│  ├─ crossforge2-runtime-forge-1.19.2     独立した Gradle ビルド
+│  ├─ crossforge2-runtime-forge-1.19.4     独立した Gradle ビルド
 │  ├─ crossforge2-runtime-neoforge-1.21.1  独立した Gradle ビルド
 │  └─ crossforge2-runtime-neoforge-26.2    独立した Gradle ビルド
 ├─ tooling/             ビルド時だけ動くツールとデータ。ゲームに入らないので名前は crossforge-* のまま
@@ -67,13 +72,15 @@ crossforge2-core ← crossforge2-item-data ← crossforge2-events ← crossforge
 
 ## ビルド
 
-Gradle は JDK 25 で動かします。コンパイルに使う JDK（21、25）は Gradle の toolchain が選び、無ければ取得します。依存とプラグインの版は `gradle/libs.versions.toml` にまとめています。
+Gradle は JDK 25 で動かします。コンパイルに使う JDK（17、21、25）は Gradle の toolchain が選び、無ければ取得します。依存とプラグインの版は `gradle/libs.versions.toml` にまとめています。
 
 ```bash
 # ツールと共通ランタイム
 ./gradlew build
 
 # ターゲット別ランタイム
+./gradlew -p runtime/crossforge2-runtime-forge-1.19.2 publish
+./gradlew -p runtime/crossforge2-runtime-forge-1.19.4 publish
 ./gradlew -p runtime/crossforge2-runtime-neoforge-1.21.1 publish
 ./gradlew -p runtime/crossforge2-runtime-neoforge-26.2 publish
 
@@ -90,10 +97,14 @@ MOD 作者に渡す配布物は、上の手順のあとで作ります。`toolin
 適合性テストは開発用のサーバーを起動します。[Minecraft EULA](https://aka.ms/MinecraftEULA) に同意する場合だけ `-Peula=true` を付けてください。
 
 ```bash
+./gradlew -p runtime/crossforge2-runtime-forge-1.19.2 tck -Peula=true
+./gradlew -p runtime/crossforge2-runtime-forge-1.19.4 tck -Peula=true
 ./gradlew -p runtime/crossforge2-runtime-neoforge-1.21.1 tck -Peula=true
 ./gradlew -p runtime/crossforge2-runtime-neoforge-26.2 tck -Peula=true
 
 # 通信。ゲームのクライアントが開き、このPCのサーバーに接続して自動で終わる
+./gradlew -p runtime/crossforge2-runtime-forge-1.19.2 tckNetwork -Peula=true
+./gradlew -p runtime/crossforge2-runtime-forge-1.19.4 tckNetwork -Peula=true
 ./gradlew -p runtime/crossforge2-runtime-neoforge-1.21.1 tckNetwork -Peula=true
 ./gradlew -p runtime/crossforge2-runtime-neoforge-26.2 tckNetwork -Peula=true
 ```

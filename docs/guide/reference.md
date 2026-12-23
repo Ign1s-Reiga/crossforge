@@ -13,6 +13,8 @@ API 2.0（開発版）で書ける内容の一覧です。API 1 から変わっ�
 | `mod.license` | MOD のライセンス |
 | `crossforge.api` | 使う API の版。`"2.0"`。API 1（`"1.0"`、`"1.1"`）の MOD は CrossForge 1.x でビルドする |
 | `crossforge.modules` | 使う API モジュール。`core`、`item-data`、`events`、`registry`、`networking`、`modern` |
+| `targets."forge-1.19.2"` | `forge` に Forge の版を書く。例: `43.5.2` |
+| `targets."forge-1.19.4"` | `forge` に Forge の版を書く。例: `45.4.5` |
 | `targets."neoforge-1.21.1"` | `neoforge` に NeoForge の版を書く。例: `21.1.268` |
 | `targets."neoforge-26.2"` | `neoforge` に NeoForge の版を書く |
 
@@ -20,8 +22,8 @@ API 2.0（開発版）で書ける内容の一覧です。API 1 から変わっ�
 
 ## 共通コードの決まり
 
-- Java 21 の文法と標準ライブラリだけを使います。
-- Minecraft、NeoForge のクラスは使えません。リフレクションで名前を書いても、ビルドで止まります（CF1101）。
+- Java 17 の文法と標準ライブラリだけを使います。
+- Minecraft、Forge、NeoForge のクラスは使えません。リフレクションで名前を書いても、ビルドで止まります（CF1101）。
 - `use.stack()`、`use.player()`、`use.world()` で得たものは、そのイベントの中だけで使えます。フィールドに残さず、必要な値だけを取り出してください。
 - `onUse` の処理は、クライアント側とサーバー側の両方で呼ばれます。状態を変えるのは `use.isClientWorld()` が false のときだけにします。
 - API のインターフェースのうち、MOD が実装してよいのは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler`、`MessageHandler`、`MessageCodec` だけです。ほかは、あとの版でメソッドが増えることがあります。
@@ -209,7 +211,7 @@ if (!use.isClientWorld()) {
 
 | コマンド | すること |
 | --- | --- |
-| `crossforge build` | 検査し、両方の JAR を `build/crossforge/` に作る。`report.json` に、使った機能と警告も書く |
+| `crossforge build` | 検査し、ターゲットごとの JAR を `build/crossforge/` に作る。`report.json` に、使った機能と警告も書く |
 | `crossforge sync` | `crossforge.toml` とリソースから、`.crossforge/` を作り直す |
 | `crossforge ide` | IntelliJ IDEA 用のファイルを作る |
 | `crossforge xref <名前>` | 1.12.2 のクラスやメソッドが、26.2 ではどれに当たるかの候補を表示する |
