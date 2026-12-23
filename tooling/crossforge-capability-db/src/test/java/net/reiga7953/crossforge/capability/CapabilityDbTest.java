@@ -28,7 +28,7 @@ class CapabilityDbTest {
     /** API 2 の機能は、すべてのターゲットで使える。列の書き忘れも unsupported になるので、ここで見つかる。 */
     @Test
     void everyRowIsUsableOnEveryTarget() {
-        assertEquals(Set.of("neoforge-1.21.1", Target.NEOFORGE_26_2.id()), db.targets());
+        assertEquals(Set.of("forge-1.19.2", "forge-1.19.4", "neoforge-1.21.1", Target.NEOFORGE_26_2.id()), db.targets());
         for (String capability : db.capabilities()) {
             assertFalse(db.description(capability).isEmpty(), capability);
             for (String target : db.targets()) {
