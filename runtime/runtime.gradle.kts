@@ -44,6 +44,16 @@ listOf(main, tck).forEach { sourceSet ->
         val values = mapOf("version" to project.version.toString())
         inputs.properties(values)
         filesMatching(listOf("META-INF/neoforge.mods.toml", "META-INF/mods.toml")) { expand(values) }
+        // 依存の表の名前が modId と違うと、ローダーはエラーも出さずに、その versionRange を無視する
+        doLast {
+            for (toml in destinationDir.resolve("META-INF").listFiles { file -> file.name.endsWith("mods.toml") }!!) {
+                val text = toml.readText()
+                val modId = Regex("""\[\[mods]]\s+modId = "(\w+)"""").find(text)!!.groupValues[1]
+                Regex("""\[\[dependencies\.(\w+)]]""").findAll(text).map { it.groupValues[1] }.firstOrNull { it != modId }?.let {
+                    throw GradleException("${toml.name} の [[dependencies.$it]] が、この MOD の ID の $modId と違います。[[dependencies.$modId]] に直してください")
+                }
+            }
+        }
     }
 }
 
