@@ -3,8 +3,8 @@
 
 [versions]
 # JDK。Gradle 自体を動かす開発用の JDK（25）は gradle-daemon-jvm.properties で指定する
-# 共通コードは、対象のうち最も古い neoforge-1.21.1 の JDK に合わせる。ツールは API の型を読むので、同じ版以上にする
-java-common = "21"
+# 共通コードは、対象のうち最も古いターゲット（forge-1.19.x）の JDK に合わせる。ツールは API の型を読むので、同じ版以上にする
+java-common = "17"
 java-tooling = "21"
 java-neoforge1211 = "21"
 java-neoforge262 = "25"
