@@ -6,10 +6,12 @@
 # 共通コードは、対象のうち最も古いターゲット（forge-1.19.x）の JDK に合わせる。ツールは API の型を読むので、同じ版以上にする
 java-common = "17"
 java-tooling = "21"
+java-forge1192 = "17"
 java-neoforge1211 = "21"
 java-neoforge262 = "25"
 
 # ターゲット
+forge1192 = "1.19.2-43.5.2"
 neoforge1211 = "21.1.268"
 neoforge262 = "26.2.0.95"
 
@@ -36,3 +38,5 @@ junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 
 [plugins]
 moddevgradle = { id = "net.neoforged.moddev", version.ref = "moddevgradle" }
+# 1.17 から 1.20.1 の Forge。ModDevGradle に入っている
+moddevgradle-legacyforge = { id = "net.neoforged.moddev.legacyforge", version.ref = "moddevgradle" }
