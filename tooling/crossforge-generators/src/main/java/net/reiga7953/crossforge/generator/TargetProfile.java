@@ -12,6 +12,20 @@ import java.util.Optional;
  */
 record TargetProfile(Target target, List<Generator> generators) {
     static final List<TargetProfile> ALL = List.of(
+            new TargetProfile(Target.FORGE_1_19_2, List.of(
+                    new PlatformBuild(new LegacyForge()),
+                    new ForgeMod(43, 9, 10),
+                    Lang.JSON,
+                    new Models(false),
+                    new Sounds(),
+                    Recipes.FORGE_1_19)),
+            new TargetProfile(Target.FORGE_1_19_4, List.of(
+                    new PlatformBuild(new LegacyForge()),
+                    new ForgeMod(45, 13, 12),
+                    Lang.JSON,
+                    new Models(false),
+                    new Sounds(),
+                    Recipes.FORGE_1_19)),
             new TargetProfile(Target.NEOFORGE_1_21_1, List.of(
                     new PlatformBuild(new ModDevGradle()),
                     new NeoForgeMod(),

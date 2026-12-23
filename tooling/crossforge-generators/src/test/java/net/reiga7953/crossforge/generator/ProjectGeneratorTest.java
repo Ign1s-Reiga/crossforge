@@ -45,7 +45,7 @@ class ProjectGeneratorTest {
 
     /** 期待値は src/test/resources/golden。出力を変えたら、差分を確認して期待値も直す。 */
     @ParameterizedTest
-    @ValueSource(strings = {"neoforge-1.21.1", "neoforge-26.2"})
+    @ValueSource(strings = {"forge-1.19.2", "forge-1.19.4", "neoforge-1.21.1", "neoforge-26.2"})
     void matchesGoldenFiles(String target) throws Exception {
         assertEquals(List.of(), generate());
         Path generated = root.resolve(".crossforge/targets").resolve(target).resolve("generated");
@@ -77,6 +77,10 @@ class ProjectGeneratorTest {
     @Test
     void buildScriptsUseCatalogVersionsAndSettings() throws Exception {
         generate();
+        String forge = Files.readString(root.resolve(".crossforge/targets/forge-1.19.2/build.gradle.kts"));
+        assertTrue(forge.contains("net.neoforged.moddev.legacyforge") && forge.contains("version = \"1.19.2-43.5.2\"")
+                && forge.contains("JavaLanguageVersion.of(17)") && forge.contains("crossforge2-runtime-forge-1.19.2:") && forge.contains(":dev\")")
+                && forge.contains("\"reobfJar\""), forge);
         String neoforge = Files.readString(root.resolve(".crossforge/targets/neoforge-26.2/build.gradle.kts"));
         assertTrue(neoforge.contains("JavaLanguageVersion.of(25)") && neoforge.contains("version = \"26.2.0.95\""), neoforge);
         assertTrue(neoforge.contains("maven(\"file:///repo\\$x/\")"), neoforge);
