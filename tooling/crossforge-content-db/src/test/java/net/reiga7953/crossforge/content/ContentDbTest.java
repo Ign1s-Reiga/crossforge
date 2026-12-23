@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContentDbTest {
+    private static final String FORGE_1192 = "forge-1.19.2";
+    private static final String FORGE_1194 = "forge-1.19.4";
     private static final String NEOFORGE_1211 = "neoforge-1.21.1";
     private static final String NEOFORGE = "neoforge-26.2";
     private static final Set<Kind> MATERIALS = EnumSet.of(Kind.ITEM, Kind.GROUP);
@@ -25,6 +27,9 @@ class ContentDbTest {
         assertEquals(new ContentDb.ItemRef("minecraft:oak_planks"), db.item("cf:oak_planks", NEOFORGE).orElseThrow());
         assertEquals(new ContentDb.ItemRef("minecraft:oak_planks"), db.item("cf:oak_planks", NEOFORGE_1211).orElseThrow());
         assertEquals(new ContentDb.GroupRef("c:ingots/iron"), db.group("cf:ingots/iron", NEOFORGE).orElseThrow());
+        assertEquals(new ContentDb.GroupRef("forge:ingots/iron"), db.group("cf:ingots/iron", FORGE_1192).orElseThrow());
+        assertEquals(new ContentDb.ItemRef("minecraft:grass"), db.item("cf:short_grass", FORGE_1194).orElseThrow());
+        assertTrue(db.group("cf:crops/cactus", FORGE_1192).isEmpty());
         assertEquals("minecraft:block.note_block.bell", db.sound("cf:block.note_block.bell", NEOFORGE_1211).orElseThrow());
     }
 
@@ -52,7 +57,7 @@ class ContentDbTest {
         db.tables().forEach((kind, table) -> table.keySet().forEach(id -> {
             TomlTable row = table.getTable(List.of(id));
             assertTrue(id.matches("cf:[a-z0-9_./]+"), id);
-            assertEquals(Set.of(NEOFORGE_1211, NEOFORGE), row.keySet(), id);
+            assertEquals(Set.of(FORGE_1192, FORGE_1194, NEOFORGE_1211, NEOFORGE), row.keySet(), id);
             for (String target : row.keySet()) {
                 TomlTable cell = row.getTable(List.of(target));
                 assertTrue(cell.contains("unsupported") || cell.keySet().stream().anyMatch(Set.of("item", "tag", "sound")::contains),
