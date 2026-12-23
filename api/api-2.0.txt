@@ -268,3 +268,5 @@ public static net.reiga7953.crossforge2.api.world.BlockPosition net.reiga7953.cr
 public static net.reiga7953.crossforge2.api.world.Position net.reiga7953.crossforge2.api.world.Position.of(double,double,double)
 public static net.reiga7953.crossforge2.api.world.SoundCategory net.reiga7953.crossforge2.api.world.SoundCategory.valueOf(java.lang.String)
 public static net.reiga7953.crossforge2.api.world.SoundCategory[] net.reiga7953.crossforge2.api.world.SoundCategory.values()
+public static final net.reiga7953.crossforge2.api.Target net.reiga7953.crossforge2.api.Target.FORGE_1_19_2
+public static final net.reiga7953.crossforge2.api.Target net.reiga7953.crossforge2.api.Target.FORGE_1_19_4
