@@ -6,10 +6,10 @@ import java.io.UncheckedIOException;
 import java.util.Properties;
 
 /** gradle/libs.versions.toml の版。別名の区切りは "." になる（java-common は java.common）。 */
-final class ToolVersions {
+public final class ToolVersions {
     private final Properties versions = new Properties();
 
-    ToolVersions() {
+    public ToolVersions() {
         try (InputStream in = ToolVersions.class.getResourceAsStream("/crossforge/generators/versions.properties")) {
             versions.load(in);
         } catch (IOException e) {
@@ -17,7 +17,7 @@ final class ToolVersions {
         }
     }
 
-    String get(String name) {
+    public String get(String name) {
         String version = versions.getProperty(name);
         if (version == null) {
             throw new IllegalArgumentException("バージョンカタログに " + name + " がありません");

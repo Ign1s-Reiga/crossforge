@@ -1,5 +1,6 @@
 package net.reiga7953.crossforge.cli;
 
+import net.reiga7953.crossforge.generator.ToolVersions;
 import net.reiga7953.crossforge.project.Diagnostic;
 import net.reiga7953.crossforge.project.DiagnosticException;
 import net.reiga7953.crossforge.project.ModProject;
@@ -71,7 +72,7 @@ final class GradleRunner {
             diagnostics.add(file != null && file.startsWith(project.work())
                     ? Diagnostic.error("CF1501", "生成したコードをコンパイルできません: " + error.group(3), location, "生成したコード: " + file + ":" + error.group(2))
                     : Diagnostic.error("CF1501", "コンパイルできません: " + error.group(3), place.replace('\\', '/') + ":" + error.group(2),
-                            "共通コードは Java 21 と CrossForge の API だけで書きます。使う API モジュールは crossforge.toml の modules に並べます"));
+                            "共通コードは Java " + new ToolVersions().get("java.common") + " と CrossForge の API だけで書きます。使う API モジュールは crossforge.toml の modules に並べます"));
         }
         if (!diagnostics.isEmpty()) {
             diagnostics.add(Diagnostic.error("CF1501", summary, log.toString(), "上のコンパイルエラーを直します"));
