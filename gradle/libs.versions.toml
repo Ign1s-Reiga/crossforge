@@ -7,11 +7,13 @@
 java-common = "17"
 java-tooling = "21"
 java-forge1192 = "17"
+java-forge1194 = "17"
 java-neoforge1211 = "21"
 java-neoforge262 = "25"
 
 # ターゲット
 forge1192 = "1.19.2-43.5.2"
+forge1194 = "1.19.4-45.4.5"
 neoforge1211 = "21.1.268"
 neoforge262 = "26.2.0.95"
 
