@@ -4,6 +4,8 @@ import net.reiga7953.crossforge.project.Diagnostic;
 import net.reiga7953.crossforge.project.ModProject;
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +28,14 @@ class GradleRunnerTest {
         List<Diagnostic> diagnostics = explain("> Task :compileJava FAILED\r\n" + error + "* What went wrong:\r\n  " + error);
         assertEquals(List.of("src/common/java/com/example/ExampleMod.java:40", "build.log"), diagnostics.stream().map(Diagnostic::location).toList());
         assertTrue(diagnostics.get(0).message().endsWith("シンボルを見つけられません"), diagnostics.toString());
+    }
+
+    @Test
+    void readsOutputInUtf8OrTheNativeEncoding() {
+        Charset japaneseWindows = Charset.forName("windows-31j");
+        String error = "ExampleMod.java:40: エラー: シンボルを見つけられません";
+        assertEquals(error, GradleRunner.decode(error.getBytes(StandardCharsets.UTF_8), japaneseWindows));
+        assertEquals(error, GradleRunner.decode(error.getBytes(japaneseWindows), japaneseWindows));
     }
 
     @Test

@@ -8,7 +8,10 @@ import net.reiga7953.crossforge.project.ModProject;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -54,10 +57,18 @@ final class GradleRunner {
         }
         int exitCode = process.waitFor();
         if (exitCode != 0) {
-            // Gradle の出力は OS の文字コードになる。化けた文字があっても、診断は止めない
-            String output = new String(Files.readAllBytes(log), Charset.forName(System.getProperty("native.encoding")));
+            String output = decode(Files.readAllBytes(log), Charset.forName(System.getProperty("native.encoding")));
             throw new DiagnosticException(explain(project, build.getFileName() + " の Gradle ビルドが失敗しました（終了コード " + exitCode + "）",
                     output, log, location));
+        }
+    }
+
+    /** Gradle の出力は、環境によって UTF-8 か OS の文字コードになる。化けた文字があっても、診断は止めない。 */
+    static String decode(byte[] output, Charset nativeEncoding) {
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(output)).toString();
+        } catch (CharacterCodingException e) {
+            return new String(output, nativeEncoding);
         }
     }
 
