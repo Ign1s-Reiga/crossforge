@@ -2,7 +2,7 @@
 
 単一の共通ソースから、Minecraft のバージョンごとに別々の MOD の JAR を生成するフレームワークです。
 
-`main` は API 2（CrossForge 2）の開発版 `2.0.0-alpha.1` です。ターゲットは次の 4 つです。
+`main` は API 2（CrossForge 2）の開発版 `2.0.0-alpha.2` です。ターゲットは次の 4 つです。
 
 - Forge 1.19.2
 - Forge 1.19.4

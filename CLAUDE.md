@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CrossForge は、単一の共通ソースから Minecraft のバージョンごとに別々の MOD の JAR を生成するフレームワーク。`main` は API 2（CrossForge 2、`2.0.0-alpha.1`）の開発の系列で、ターゲットは `forge-1.19.2`、`forge-1.19.4`、`neoforge-1.21.1`、`neoforge-26.2`。API 1（`forge-1.12.2` を含む 3 ターゲット）は `1.1.0` で固定し、`v1.1.x` のタグから修正だけを続ける（LTS は API 2.0 の正式版から 12 か月）。API 2 の決定と設計は [24 章](docs/24-api-2.md)。状態を持つブロックとターゲット固有実装は未実装。
+CrossForge は、単一の共通ソースから Minecraft のバージョンごとに別々の MOD の JAR を生成するフレームワーク。`main` は API 2（CrossForge 2、`2.0.0-alpha.2`）の開発の系列で、ターゲットは `forge-1.19.2`、`forge-1.19.4`、`neoforge-1.21.1`、`neoforge-26.2`。API 1（`forge-1.12.2` を含む 3 ターゲット）は `1.1.0` で固定し、`v1.1.x` のタグから修正だけを続ける（LTS は API 2.0 の正式版から 12 か月）。API 2 の決定と設計は [24 章](docs/24-api-2.md)。状態を持つブロックとターゲット固有実装は未実装。
 
 ## コマンド
 
