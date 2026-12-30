@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** クラフトとかまどのレシピ。機械のレシピは {@link MachineRecipes} に渡す。素材は中立ID（cf:...）か、この MOD のアイテムで指定する。定数の名前は targets.toml の rules.recipe の値と対応する。 */
 enum Recipes implements Generator {
@@ -473,6 +474,23 @@ enum Recipes implements Generator {
         } catch (ArithmeticException e) {
             return 0;
         }
+    }
+
+    /** 素材に総称を使っているか。候補の 1 つだけが総称でも、使っているとする。 */
+    static boolean usesGroup(JsonObject json, String modId, ContentDb content) {
+        boolean machine = MachineRecipes.isMachine(json, modId);
+        JsonElement written = json.get(machine ? "ingredients" : switch (json.get("type").getAsString()) {
+            case "crossforge:shaped" -> "key";
+            case "crossforge:shapeless" -> "ingredients";
+            default -> "ingredient";
+        });
+        return (written instanceof JsonObject key ? key.asMap().values().stream() : elements(written))
+                .flatMap(ingredient -> elements(machine && ingredient instanceof JsonObject stack ? stack.get("item") : ingredient))
+                .anyMatch(id -> id instanceof JsonPrimitive text && content.knows(text.getAsString(), Set.of(ContentDb.Kind.GROUP)));
+    }
+
+    private static Stream<JsonElement> elements(JsonElement written) {
+        return written instanceof JsonArray array ? array.asList().stream() : Stream.ofNullable(written);
     }
 
     static Optional<ItemRef> item(Generation gen, String id) {

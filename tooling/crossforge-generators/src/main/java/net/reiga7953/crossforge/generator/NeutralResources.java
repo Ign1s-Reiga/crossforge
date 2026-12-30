@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import net.reiga7953.crossforge.content.ContentDb;
 import net.reiga7953.crossforge.project.Diagnostic;
 import net.reiga7953.crossforge.project.DiagnosticException;
 import net.reiga7953.crossforge.project.ModProject;
@@ -183,12 +184,16 @@ public final class NeutralResources {
      */
     public Map<String, String> requiredCapabilities(String modId) throws IOException {
         Map<String, String> required = new TreeMap<>();
+        ContentDb content = new ContentDb();
         for (Kind kind : Kind.values()) {
             for (Resource used : all(kind)) {
                 String capability = kind != Kind.RECIPE ? kind.capability : MachineRecipes.isMachine(used.json(), modId) ? "recipe.machine"
                         : used.json().get("type").getAsString().equals("crossforge:smelting") ? "content.recipe.smelting" : kind.capability;
                 if (capability != null) {
                     required.putIfAbsent(capability, used.location());
+                }
+                if (kind == Kind.RECIPE && Recipes.usesGroup(used.json(), modId, content)) {
+                    required.putIfAbsent("content.recipe.group", used.location());
                 }
             }
         }

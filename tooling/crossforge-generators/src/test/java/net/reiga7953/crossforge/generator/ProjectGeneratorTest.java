@@ -706,6 +706,7 @@ class ProjectGeneratorTest {
                 Map.entry("content.model.block", "src/common/resources/crossforge/models/block/bell.json"),
                 Map.entry("content.model.item", "src/common/resources/crossforge/models/item/hammer.json"),
                 Map.entry("content.recipe.crafting", "src/common/resources/crossforge/recipes/alloy.json"),
+                Map.entry("content.recipe.group", "src/common/resources/crossforge/recipes/alloy.json"),
                 Map.entry("content.recipe.smelting", "src/common/resources/crossforge/recipes/charcoal.json"),
                 Map.entry("recipe.machine", MACHINE_RECIPE),
                 Map.entry("worldgen.ore", "src/common/resources/crossforge/ores/mixed_vein.json"),
@@ -716,6 +717,30 @@ class ProjectGeneratorTest {
         Files.delete(root.resolve(RECIPE));
         Files.delete(root.resolve("src/common/resources/crossforge/recipes/alloy.json"));
         assertFalse(requiredCapabilities().containsKey("content.recipe.crafting"));
+    }
+
+    @Test
+    void tellsWhichRecipesUseGroups() throws Exception {
+        String folder = "src/common/resources/crossforge/recipes/";
+        for (String name : List.of("alloy", "charcoal", "hammer", "tin_ingot", "crushing/iron")) {
+            Files.delete(root.resolve(folder + name + ".json"));
+        }
+        String shaped = "\"type\": \"crossforge:shaped\", \"pattern\": [\"I\"], \"key\": { \"I\": %s }, \"result\": { \"item\": \"testmod:hammer\" }";
+        String machine = "\"type\": \"testmod:crusher\", \"ingredients\": [{ \"item\": %s }], \"results\": [{ \"item\": \"cf:stick\" }], \"duration\": 200";
+        for (String recipe : List.of(shaped, machine,
+                "\"type\": \"crossforge:shapeless\", \"ingredients\": [\"cf:stick\", %s], \"result\": { \"item\": \"testmod:hammer\" }",
+                "\"type\": \"crossforge:smelting\", \"ingredient\": %s, \"result\": { \"item\": \"testmod:hammer\" }")) {
+            for (String group : List.of("\"cf:ingots/tin\"", "\"cf:logs\"", "[\"cf:iron_ingot\", \"cf:ingots/tin\"]")) {
+                write(RECIPE, "{ " + recipe.formatted(group) + " }");
+                assertEquals(List.of(), generateOne());
+                assertEquals(RECIPE, requiredCapabilities().get("content.recipe.group"), recipe + group);
+            }
+            for (String item : List.of("\"cf:iron_ingot\"", "\"testmod:ingots/tin\"", "[\"cf:iron_ingot\", \"cf:stick\"]")) {
+                write(RECIPE, "{ " + recipe.formatted(item) + " }");
+                assertEquals(List.of(), generateOne());
+                assertFalse(requiredCapabilities().containsKey("content.recipe.group"), recipe + item);
+            }
+        }
     }
 
     @Test
