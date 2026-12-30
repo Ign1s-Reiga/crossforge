@@ -1,0 +1,10 @@
+{
+  "clang": {
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event"
+      }
+    ]
+  }
+}

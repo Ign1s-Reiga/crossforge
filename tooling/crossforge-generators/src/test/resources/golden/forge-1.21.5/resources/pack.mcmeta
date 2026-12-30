@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "description": "Test Mod",
+    "pack_format": 55,
+    "forge:resource_pack_format": 55,
+    "forge:data_pack_format": 71
+  }
+}

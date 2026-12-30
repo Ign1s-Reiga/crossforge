@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "testmod:electric_furnace_on"
+    }
+  }
+}

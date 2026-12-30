@@ -1,0 +1,9 @@
+{
+  "dungeon": "minecraft:chests/simple_dungeon, stars 1, filled true",
+  "dungeonAgain": "minecraft:chests/simple_dungeon, stars 1, filled true",
+  "sameSeed": true,
+  "otherDungeon": "minecraft:chests/simple_dungeon, stars 1, filled true",
+  "otherSeed": false,
+  "bonus": "minecraft:chests/spawn_bonus_chest, stars 0, filled true",
+  "fishing": ", stars 0, filled true"
+}

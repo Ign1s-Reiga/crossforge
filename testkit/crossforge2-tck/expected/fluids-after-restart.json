@@ -1,0 +1,4 @@
+{
+  "fluid.kept": "lava 1234 | water 999, lava 4000, empty 0, mode 1",
+  "kept.untouched": "0 left, label=none energy=0 | 0 | lava 77 | empty"
+}

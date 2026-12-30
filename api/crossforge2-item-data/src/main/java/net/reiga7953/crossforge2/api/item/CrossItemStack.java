@@ -15,6 +15,10 @@ public interface CrossItemStack {
 
     boolean isEmpty();
 
+    /** 個数を減らす。今の個数以上を渡すと空になる。0 以下では何もしない。 */
+    @Requires("item.shrink")
+    void shrink(int amount);
+
     /** 未設定ならキーの既定値を返す。 */
     @Requires("itemdata.default-on-item")
     <T> T get(DataKey<T> key);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "#c:dusts/copper",
+    "#c:dusts/copper",
+    "minecraft:birch_planks",
+    "testmod:hammer"
+  ],
+  "result": {
+    "id": "testmod:alloy",
+    "count": 3
+  }
+}

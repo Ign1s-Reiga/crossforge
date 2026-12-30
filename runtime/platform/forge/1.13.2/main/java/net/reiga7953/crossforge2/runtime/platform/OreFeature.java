@@ -1,0 +1,57 @@
+package net.reiga7953.crossforge2.runtime.platform;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Biomes;
+import net.minecraft.init.Blocks;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IWorld;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraft.world.gen.IChunkGenSettings;
+import net.minecraft.world.gen.GenerationStage;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.IFeatureConfig;
+import net.minecraft.world.gen.feature.NoFeatureConfig;
+import net.minecraft.world.gen.placement.IPlacementConfig;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DeferredWorkQueue;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
+
+import java.util.Random;
+
+/** すべての MOD の鉱石を書く地物。置く場所の条件が無いので、チャンク 1 つにつき 1 回、チャンクの角の位置で呼ばれる。 */
+final class OreFeature extends Feature<NoFeatureConfig> {
+    static void listen(IEventBus modBus) {
+        OreFeature feature = new OreFeature();
+        // バイオームはコードの中にある。このイベントは MOD ごとに並列に呼ばれるので、メインスレッドに移す
+        modBus.addListener((FMLCommonSetupEvent event) -> DeferredWorkQueue.runLater(() -> {
+            for (Biome biome : ForgeRegistries.BIOMES) {
+                Biome.Category category = biome.getCategory();
+                // 分類が NONE でも外さない。1.17.1 までの石の海岸と、分類を付けていない MOD のバイオームも NONE になる
+                if (category != Biome.Category.NETHER && category != Biome.Category.THEEND && biome != Biomes.THE_VOID) {
+                    biome.addFeature(GenerationStage.Decoration.UNDERGROUND_ORES, Biome.createCompositeFeature(
+                            feature, IFeatureConfig.NO_FEATURE_CONFIG, Biome.PASSTHROUGH, IPlacementConfig.NO_PLACEMENT_CONFIG));
+                }
+            }
+        }));
+    }
+
+    /** 1.16.2 からのタグ base_stone_overworld と同じ。 */
+    static boolean isStone(IBlockState state) {
+        Block block = state.getBlock();
+        return block == Blocks.STONE || block == Blocks.GRANITE || block == Blocks.DIORITE || block == Blocks.ANDESITE;
+    }
+
+    static boolean isGrass(IBlockState state) {
+        return state.getBlock() == Blocks.GRASS_BLOCK;
+    }
+
+    @Override
+    public boolean func_212245_a(IWorld level, IChunkGenerator<? extends IChunkGenSettings> generator, Random random, BlockPos origin, NoFeatureConfig config) {
+        CrossForgeRuntime.get().generateOres(new OreWriter(level), level.getSeed(), origin.getX() >> 4, origin.getZ() >> 4);
+        return true;
+    }
+}

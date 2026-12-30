@@ -4,6 +4,7 @@ import net.reiga7953.crossforge2.api.CapabilityStatus;
 import net.reiga7953.crossforge2.api.Handle;
 import net.reiga7953.crossforge2.api.Id;
 import net.reiga7953.crossforge2.api.ModContext;
+import net.reiga7953.crossforge2.api.ModInitializer;
 import net.reiga7953.crossforge2.api.Side;
 import net.reiga7953.crossforge2.api.Target;
 import net.reiga7953.crossforge2.api.event.Hand;
@@ -18,11 +19,16 @@ import net.reiga7953.crossforge2.api.registry.CrossBlock;
 import net.reiga7953.crossforge2.api.registry.CrossItem;
 import net.reiga7953.crossforge2.api.registry.ItemDef;
 import net.reiga7953.crossforge2.api.registry.Registrar;
+import net.reiga7953.crossforge2.api.world.BlockPosition;
+import net.reiga7953.crossforge2.api.world.BlockProperty;
+import net.reiga7953.crossforge2.api.world.CrossBlockState;
 import net.reiga7953.crossforge2.api.world.CrossPlayer;
 import net.reiga7953.crossforge2.api.world.CrossSound;
 import net.reiga7953.crossforge2.api.world.CrossWorld;
+import net.reiga7953.crossforge2.api.world.Direction;
 import net.reiga7953.crossforge2.api.world.Position;
 import net.reiga7953.crossforge2.api.world.SoundCategory;
+import net.reiga7953.crossforge2.spi.ChunkWriter;
 import net.reiga7953.crossforge2.spi.CrossForgeBackend;
 import net.reiga7953.crossforge2.spi.NetworkBackend;
 import net.reiga7953.crossforge2.spi.RegistryBackend;
@@ -32,6 +38,8 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -211,6 +219,115 @@ class CrossForgeRuntimeTest {
         }, null, null, Hand.MAIN_HAND, world);
     }
 
+    /** アイテムを登録しないブロックは、アイテムのタグもドロップも持たない。同じ名前のアイテムは、別に登録できる。 */
+    @Test
+    void registersBlocksWithoutItems() {
+        BlockDef hidden = BlockDef.create(BlockMaterial.STONE).withoutItem().tags("cf:ores/tin");
+        runtime.initialize("examplemod", "2.0", ctx -> {
+            ctx.module(Registrar.class).block("bundle", hidden);
+            ctx.module(Registrar.class).item("bundle", ItemDef.create());
+        });
+        assertEquals("{}", runtime.itemTags().toString());
+        BlockDataFiles files = runtime.dataFiles(Map.of(Id.of("examplemod", "bundle"), hidden), "loot_table", "tags/block", "tags/item");
+        assertEquals(List.of(), files.list("examplemod", "loot_table"));
+        assertEquals(List.of("tags/block/ores/tin.json"), files.list("c", "tags/block"));
+        assertEquals(1, files.list("minecraft", "tags/block").size(), "速く掘れる道具は、アイテムが無くても要る");
+    }
+
+    @Test
+    void resolvesTagsForTheTarget() {
+        ItemDef tin = ItemDef.create().tags("cf:ingots/tin", "cf:ingots/tin").tags("cf:logs");
+        runtime.initialize("examplemod", "2.0", ctx -> {
+            Registrar r = ctx.module(Registrar.class);
+            r.item("tin_ingot", tin);
+            r.block("tin_ore", BlockDef.create(BlockMaterial.STONE).tags("cf:ores/tin"));
+        });
+        assertEquals("{c:ingots/tin=[examplemod:tin_ingot], c:ores/tin=[examplemod:tin_ore], minecraft:logs=[examplemod:tin_ingot]}",
+                runtime.itemTags().toString());
+        BlockDataFiles files = runtime.dataFiles(Map.of(), "loot_table", "tags/block", "tags/item");
+        assertEquals(List.of("tags/block/ores/tin.json"), files.list("c", "tags/block"));
+        assertEquals(List.of("tags/item/ingots/tin.json", "tags/item/ores/tin.json"), files.list("c", "tags/item"));
+        assertEquals(List.of("cf:ingots/tin", "cf:logs"), backend.items.get(0).tags());
+        for (String unknown : new String[] {"cf:ingot/tin", "cf:stick", "cf:ingots/a/b"}) {
+            assertEquals("CF2107", assertThrows(CrossForgeException.class, () -> new CrossForgeRuntime(backend, false).initialize("examplemod", "2.0",
+                    ctx -> ctx.module(Registrar.class).item("x", ItemDef.create().tags(unknown)))).code(), unknown);
+        }
+        for (String broken : new String[] {"c:ingots/tin", "ingots/tin", "cf:ingots/", "cf:ingots/*", null}) {
+            assertThrows(IllegalArgumentException.class, () -> ItemDef.create().tags(broken));
+        }
+    }
+
+    @Test
+    void convertsOreDictionaryNames() {
+        assertEquals("ingotTin", new GroupTable(Target.of("forge", "1.12.2")).resolve("cf:ingots/tin"));
+        assertEquals("dustRedAlloy", new GroupTable(Target.of("forge", "1.12.2")).resolve("cf:dusts/red_alloy"));
+        assertEquals("stickWood", new GroupTable(Target.of("forge", "1.12.2")).resolve("cf:rods/wooden"));
+        // 表に「使えない」と書いてある
+        assertEquals("CF2107", assertThrows(CrossForgeException.class,
+                () -> new GroupTable(Target.FORGE_1_19_2).resolve("cf:storage_blocks/slime")).code());
+    }
+
+    @Test
+    void checksTheLightOfEveryState() {
+        BlockProperty<Integer> level = BlockProperty.integer("level", 0, 3);
+        BlockProperty<Boolean> active = BlockProperty.bool("active");
+        runtime.initialize("examplemod", "2.0", ctx -> ctx.module(Registrar.class).block("lamp",
+                BlockDef.create(BlockMaterial.STONE).property(level).property(active).light(state -> state.get(active) ? state.get(level) * 5 : 0)));
+        CrossForgeException e = assertThrows(CrossForgeException.class, () -> new CrossForgeRuntime(backend, false).initialize("examplemod", "2.0",
+                ctx -> ctx.module(Registrar.class).block("lamp",
+                        BlockDef.create(BlockMaterial.STONE).property(level).property(active).light(state -> state.get(active) ? state.get(level) * 6 : 0))));
+        assertEquals("CF2106", e.code());
+        assertTrue(e.getMessage().contains("18"), e.getMessage());
+    }
+
+    /** 一覧は src/test/resources の META-INF/crossforge/ にある。 */
+    @Test
+    void readsTheOresAndSmeltingOfTheMod() {
+        ModInitializer mod = ctx -> ctx.module(Registrar.class).block("tin_ore", BlockDef.create(BlockMaterial.STONE));
+        runtime.initialize("oretest", "2.0", mod);
+        assertEquals("[SmeltingRecipe[recipe=oretest:tin_ingot, ingredients=[ore:oretin, minecraft:coal/1], result=oretest:tin_ingot, experience=0.7]]",
+                runtime.smeltingRecipes().toString());
+        backend.blocks.get(0).bind(new SimpleBlock(Id.of("oretest", "tin_ore"), SimpleBlockState.initial(Id.of("oretest", "tin_ore"), List.of())));
+        List<CrossBlockState> placed = generateOres();
+        assertTrue(placed.size() > 40 && placed.get(0).block().equals(Id.of("oretest", "tin_ore")), placed.toString());
+        int blobs = placed.size();
+
+        runtime.initialize("veintest", "2.0", mod);
+        backend.blocks.get(1).bind(new SimpleBlock(Id.of("veintest", "tin_ore"), SimpleBlockState.initial(Id.of("veintest", "tin_ore"), List.of())));
+        placed = generateOres();
+        assertTrue(placed.size() > blobs + 40 && placed.get(placed.size() - 1).block().equals(Id.of("veintest", "tin_ore")), placed.toString());
+
+        int ores = placed.size();
+        runtime.initialize("patchtest", "2.0", ctx -> ctx.module(Registrar.class).block("tuft", BlockDef.create(BlockMaterial.PLANT)));
+        backend.blocks.get(2).bind(new SimpleBlock(Id.of("patchtest", "tuft"), SimpleBlockState.initial(Id.of("patchtest", "tuft"), List.of())));
+        assertEquals(8, generateOres().size() - ores, "草の上の草花");
+
+        for (String broken : new String[] {"brokenores", "unknownore", "brokenvein", "unknownvein", "brokenpatch"}) {
+            assertEquals("CF2108", assertThrows(CrossForgeException.class, () -> runtime.initialize(broken, "2.0", mod)).code(), broken);
+        }
+    }
+
+    private List<CrossBlockState> generateOres() {
+        List<CrossBlockState> placed = new ArrayList<>();
+        runtime.generateOres(new ChunkWriter() {
+            @Override
+            public boolean isStone(int x, int y, int z) {
+                return true;
+            }
+
+            @Override
+            public boolean isOpenGrass(int x, int y, int z) {
+                return y == 64;
+            }
+
+            @Override
+            public void set(int x, int y, int z, CrossBlockState state) {
+                placed.add(state);
+            }
+        }, 1, 0, 0);
+        return placed;
+    }
+
     @Test
     void handleBindsOnce() {
         DeferredHandle<String> handle = new DeferredHandle<>(Id.of("examplemod", "x"));
@@ -220,7 +337,7 @@ class CrossForgeRuntimeTest {
         assertThrows(IllegalStateException.class, () -> handle.bind("again"));
     }
 
-    static final class FakeWorld implements CrossWorld {
+    static final class FakeWorld extends UnusedWorld {
         @Override
         public boolean isClient() {
             return true;
@@ -230,12 +347,33 @@ class CrossForgeRuntimeTest {
         public void playSound(Position pos, Handle<CrossSound> sound, SoundCategory category, float volume, float pitch) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public Optional<CrossBlockState> blockState(BlockPosition pos) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean setBlockState(BlockPosition pos, CrossBlockState state) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public int redstonePower(BlockPosition pos) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public int redstonePower(BlockPosition pos, Direction side) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     static final class FakeBackend implements CrossForgeBackend, RegistryBackend, NetworkBackend {
         final List<String> calls = new ArrayList<>();
         final List<String> warnings = new ArrayList<>();
         final List<ItemDef> items = new ArrayList<>();
+        final List<DeferredHandle<CrossBlock>> blocks = new ArrayList<>();
         boolean development;
         Side side = Side.DEDICATED_SERVER;
         /** 送る側のメインスレッドから呼ばれたことにするか。 */
@@ -331,7 +469,8 @@ class CrossForgeRuntimeTest {
         @Override
         public Handle<CrossBlock> registerBlock(Id id, BlockDef def) {
             calls.add("block " + id);
-            return new DeferredHandle<>(id);
+            blocks.add(new DeferredHandle<>(id));
+            return blocks.get(blocks.size() - 1);
         }
 
         @Override

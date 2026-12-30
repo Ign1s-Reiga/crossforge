@@ -1,30 +1,26 @@
 # ルート、ランタイム、生成される MOD のビルドが共通で参照する版の一覧。
-# MOD のビルドには crossforge-generators がこのファイルの値を埋め込む。
+# MOD のビルドには crossforge-generators がこのファイルの値を埋め込む。ターゲットごとの版と JDK は targets.toml にある。
 
 [versions]
 # JDK。Gradle 自体を動かす開発用の JDK（25）は gradle-daemon-jvm.properties で指定する
 # 共通コードは、対象のうち最も古いターゲット（forge-1.19.x）の JDK に合わせる。ツールは API の型を読むので、同じ版以上にする
 java-common = "17"
 java-tooling = "21"
-java-forge1192 = "17"
-java-forge1194 = "17"
-java-neoforge1211 = "21"
-java-neoforge262 = "25"
-
-# ターゲット
-forge1192 = "1.19.2-43.5.2"
-forge1194 = "1.19.4-45.4.5"
-neoforge1211 = "21.1.268"
-neoforge262 = "26.2.0.95"
 
 # ビルドプラグイン
 moddevgradle = "2.0.150"
-# settings.gradle.kts はカタログを参照できないため、そちらにも同じ版を書いている
+neogradle = "7.1.39"
+forgegradle = "7.0.42"
+forge-renamer = "1.2.0"
+# settings.gradle.kts と runtime/settings.gradle.kts はカタログを参照できないため、そちらにも同じ版を書いている
 foojay = "1.0.0"
 
 # ツール
 asm = "9.11.1"
 gson = "2.15.0"
+# Java 17 より古いターゲット向けに、共通コードを下げる道具。前提MODに入る補助クラスの版でもある（設計書 25 章の 4 節）
+jvmdowngrader = "2.0.1"
+# runtime/settings.gradle.kts にも同じ版を書いている
 tomlj = "2.2.0"
 
 # テスト
@@ -32,7 +28,10 @@ junit = "5.14.5"
 
 [libraries]
 asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+asm-commons = { module = "org.ow2.asm:asm-commons", version.ref = "asm" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+jvmdowngrader = { module = "xyz.wagyourtail.jvmdowngrader:jvmdowngrader", version.ref = "jvmdowngrader" }
+jvmdowngrader-stubs = { module = "xyz.wagyourtail.jvmdowngrader:jvmdowngrader-java-api", version.ref = "jvmdowngrader" }
 tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
@@ -40,5 +39,8 @@ junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 
 [plugins]
 moddevgradle = { id = "net.neoforged.moddev", version.ref = "moddevgradle" }
-# 1.17 から 1.20.1 の Forge。ModDevGradle に入っている
 moddevgradle-legacyforge = { id = "net.neoforged.moddev.legacyforge", version.ref = "moddevgradle" }
+neogradle = { id = "net.neoforged.gradle.userdev", version.ref = "neogradle" }
+forgegradle = { id = "net.minecraftforge.gradle", version.ref = "forgegradle" }
+# JAR の名前を実行時の名前に変換する。ForgeGradle と一緒に使う
+forge-renamer = { id = "net.minecraftforge.renamer", version.ref = "forge-renamer" }

@@ -1,0 +1,6 @@
+{
+  "rotate": { "horizontal": "facing" },
+  "models": [
+    { "model": "testmod:iron_chest" }
+  ]
+}

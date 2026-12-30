@@ -1,5 +1,6 @@
 package net.reiga7953.crossforge.capability;
 
+import net.reiga7953.crossforge.project.Targets;
 import net.reiga7953.crossforge2.api.CapabilityStatus;
 import org.tomlj.Toml;
 import org.tomlj.TomlArray;
@@ -12,15 +13,15 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.TreeSet;
 
-/** Capability Matrix（設計書 13 章）。ターゲットは表の列なので、増えてもこのクラスは変わらない。 */
+/** Capability Matrix（設計書 13 章）。行の中のキーは、ターゲットの範囲（{@link Targets#pick}）。 */
 public final class CapabilityDb {
     public record Entry(CapabilityStatus status, List<String> notes) {
     }
@@ -58,11 +59,17 @@ public final class CapabilityDb {
             throw new IllegalStateException("Capability Matrix を読み込めません: " + toml.errors());
         }
         for (Map.Entry<String, Object> row : toml.entrySet()) {
-            Map<String, Entry> targets = new TreeMap<>();
+            Map<String, TomlTable> cells = new HashMap<>();
             for (Map.Entry<String, Object> cell : ((TomlTable) row.getValue()).entrySet()) {
                 if (cell.getValue() instanceof TomlTable table) {
-                    targets.put(cell.getKey(), new Entry(status(table.getString("status")), notes(table.getArray("notes"))));
+                    cells.put(cell.getKey(), table);
                 }
+            }
+            Map<String, Entry> targets = new HashMap<>();
+            for (String target : Targets.ids()) {
+                TomlTable cell = Targets.pick(cells, target)
+                        .orElseThrow(() -> new IllegalStateException("Capability " + row.getKey() + " に " + target + " の状態がありません"));
+                targets.put(target, new Entry(status(cell.getString("status")), notes(cell.getArray("notes"))));
             }
             entries.put(row.getKey(), targets);
             descriptions.put(row.getKey(), ((TomlTable) row.getValue()).getString("description", () -> ""));
@@ -92,14 +99,7 @@ public final class CapabilityDb {
         return descriptions.getOrDefault(capability, "");
     }
 
-    /** 表のどこかに列があるターゲット。 */
-    public Set<String> targets() {
-        Set<String> targets = new TreeSet<>();
-        entries.values().forEach(row -> targets.addAll(row.keySet()));
-        return targets;
-    }
-
-    /** 表に無い組み合わせは unsupported として扱う。 */
+    /** 表に無い名前は unsupported として扱う。行にターゲットの書き忘れがあれば、読み込むときに止まる。 */
     public Entry find(String capability, String targetId) {
         return entries.getOrDefault(capability, Map.of())
                 .getOrDefault(targetId, new Entry(CapabilityStatus.UNSUPPORTED, List.of()));
@@ -112,12 +112,13 @@ public final class CapabilityDb {
 
     /**
      * ランタイムに同梱する形へ書き出す。ランタイムは TOML の読み込みに依存しないので、ターゲットごとの properties にする。
+     * 1.12.2 では全 MOD の資源が 1 つの場所に見えるので、API 1 の前提MOD（crossforge/capabilities/）とフォルダを分ける。
      * 引数: API バージョン、出力先のリソースフォルダ
      */
     public static void main(String[] args) throws IOException {
         CapabilityDb db = load(args[0]).orElseThrow(() -> new IllegalArgumentException("API " + args[0] + " の表がありません"));
-        Path dir = Files.createDirectories(Path.of(args[1], "crossforge", "capabilities"));
-        for (String target : db.targets()) {
+        Path dir = Files.createDirectories(Path.of(args[1], "crossforge2", "capabilities"));
+        for (String target : Targets.ids()) {
             StringBuilder text = new StringBuilder("api=").append(args[0]).append('\n');
             for (String capability : db.capabilities()) {
                 text.append(capability).append('=').append(db.find(capability, target).status()).append('\n');

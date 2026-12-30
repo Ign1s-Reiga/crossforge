@@ -14,7 +14,7 @@ final class CapabilityTable implements Capabilities {
     private final Properties table = new Properties();
 
     CapabilityTable(Target target) {
-        String resource = "/crossforge/capabilities/" + target + ".properties";
+        String resource = "/crossforge2/capabilities/" + target + ".properties";
         try (InputStream in = CapabilityTable.class.getResourceAsStream(resource)) {
             if (in == null) {
                 throw new CrossForgeException("CF2003", "ターゲット " + target + " の Capability Matrix が同梱されていません",

@@ -1,0 +1,8 @@
+{
+  "mob": "testmod:fowl",
+  "habitat": "mountains",
+  "weight": 8,
+  "min": 2,
+  "max": 4,
+  "rarity": 10
+}

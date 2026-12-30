@@ -1,0 +1,6 @@
+{
+  "type": "crossforge:boxes",
+  "boxes": [
+    { "from": [7, 12, 8], "to": [9, 14, 10], "texture": "testmod:metal_top" }
+  ]
+}

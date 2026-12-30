@@ -14,7 +14,7 @@ import java.util.List;
 public final class Main {
     private static final String USAGE = """
             使い方: crossforge <コマンド> [--project <MOD のフォルダ>]
-              build   共通コードをコンパイルし、ターゲットごとの JAR を生成する
+              build   共通コードをコンパイルし、ターゲットごとの JAR を生成する。--target <ターゲット> で、作るものを 1 つに絞れる
               sync    crossforge.toml と中立リソースから .crossforge/ を生成し直す
               ide     IntelliJ IDEA 用の集約ビルドと実行構成を生成する
               xref    1.12.2 のクラスやメソッドが 26.2 ではどれかの候補を表示する。例: crossforge xref ItemStack#damageItem
@@ -38,15 +38,20 @@ public final class Main {
             return xref(args);
         }
         Path root = Path.of("");
-        if (args.length == 3 && args[1].equals("--project")) {
-            root = Path.of(args[2]);
-        } else if (args.length != 1) {
-            System.err.println(USAGE);
-            return 2;
+        String target = null;
+        for (int i = 1; i < args.length; i += 2) {
+            if (i + 1 < args.length && args[i].equals("--project")) {
+                root = Path.of(args[i + 1]);
+            } else if (i + 1 < args.length && args[i].equals("--target") && args[0].equals("build")) {
+                target = args[i + 1];
+            } else {
+                System.err.println(USAGE);
+                return 2;
+            }
         }
         root = root.toAbsolutePath().normalize();
         try {
-            ProjectBuild build = new ProjectBuild(root, repository());
+            ProjectBuild build = new ProjectBuild(root, repository(), target);
             switch (args[0]) {
                 case "build" -> print(root, build.build());
                 case "sync" -> print(root, build.sync());

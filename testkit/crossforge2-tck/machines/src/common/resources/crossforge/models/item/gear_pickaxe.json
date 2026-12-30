@@ -1,0 +1,4 @@
+{
+  "type": "crossforge:handheld",
+  "layers": ["tckmachines:gear_grip", "tckmachines:gear_head", "tckmachines:gear_gem"]
+}

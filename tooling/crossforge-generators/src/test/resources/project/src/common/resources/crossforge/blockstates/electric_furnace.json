@@ -1,0 +1,7 @@
+{
+  "rotate": { "horizontal": "facing" },
+  "models": [
+    { "when": { "active": "false" }, "model": "testmod:electric_furnace" },
+    { "when": { "active": "true" }, "model": "testmod:electric_furnace_on" }
+  ]
+}

@@ -1,8 +1,9 @@
 {
-  "attachment.default": "20 / none / false",
-  "attachment.set": "-5 / 日本語 / true",
-  "attachment.stored": "{value:-5} {value:\"日本語\"} {value:1b}",
-  "attachment.saved": "-5 / 日本語 / true",
-  "attachment.respawned": "20 / 日本語 / false",
-  "attachment.removed": "20 / none / false"
+  "attachment.default": "20 / 0 / none / false",
+  "attachment.set": "-5 / -5000000000 / 日本語 / true",
+  "attachment.stored": "{value:-5} {value:-5000000000L} {value:\"日本語\"} {value:1b}",
+  "attachment.saved": "-5 / -5000000000 / 日本語 / true",
+  "attachment.returned": "-5 / -5000000000 / 日本語 / true",
+  "attachment.respawned": "20 / 0 / 日本語 / false",
+  "attachment.removed": "20 / 0 / none / false"
 }

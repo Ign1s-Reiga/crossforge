@@ -1,0 +1,16 @@
+{
+  "texture_size": [64, 32],
+  "textures": ["faces", "clay"],
+  "shadow": 0.3,
+  "parts": [
+    { "pivot": [0, 7, 0], "boxes": [{ "from": [-3, -3, -4], "to": [3, 3, 4], "uv": [0, 0] }] },
+    { "pivot": [0, 9, -4], "motion": "look", "boxes": [
+      { "from": [-2, -1, -2], "to": [2, 5, 1], "uv": [0, 14] },
+      { "from": [-2, 1, -4], "to": [2, 3, -2], "uv": [14, 14] }
+    ] },
+    { "pivot": [1.5, 4, 0.5], "motion": "walk", "phase": 0, "boxes": [{ "from": [-0.5, -4, 0], "to": [0.5, 0, 1], "uv": [28, 0] }] },
+    { "pivot": [-1.5, 4, 0.5], "motion": "walk", "phase": 0.5, "boxes": [{ "from": [-0.5, -4, 0], "to": [0.5, 0, 1], "uv": [28, 0] }] },
+    { "pivot": [3, 9, 0], "motion": "flap", "boxes": [{ "from": [0, -4, -3], "to": [1, 0, 3], "uv": [28, 14] }] },
+    { "pivot": [-3, 9, 0], "motion": "flap", "boxes": [{ "from": [-1, -4, -3], "to": [0, 0, 3], "uv": [28, 14] }] }
+  ]
+}

@@ -14,6 +14,9 @@ subprojects {
     apply(plugin = "java-library")
     apply(plugin = "maven-publish")
 
+    // runtime/ のビルドから使うときは、出力をターゲットごとに分ける。違うターゲットを同時に動かすと、同じフォルダを書き合ってコンパイルが止まる
+    gradle.parent?.let { runtime -> layout.buildDirectory = rootDir.resolve("runtime/build/${runtime.extra["target"]}/modules/$name") }
+
     // ビルド時ツールと、ゲームに入るもの（API、SPI、共通ランタイム、TCK）で版を分けられるようにしてある。いまはどちらも 21
     val javaVersion = if (projectDir.parentFile.name == "tooling") catalog.versions.java.tooling else catalog.versions.java.common
 
@@ -55,11 +58,12 @@ subprojects {
         publications {
             create<MavenPublication>("maven") {
                 from(components["java"])
+                val library = projectDir.parentFile.name == "lib"
                 pom {
                     licenses {
                         license {
-                            name = "MIT License"
-                            url = "https://opensource.org/license/mit"
+                            name = if (library) "LGPL-2.1" else "MIT License"
+                            url = if (library) "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html" else "https://opensource.org/license/mit"
                         }
                     }
                 }
@@ -67,6 +71,8 @@ subprojects {
         }
     }
 }
+
+apply(from = "gradle/downgrade.gradle.kts")
 
 // API の全モジュールをまとめた Javadoc
 tasks.register<Javadoc>("apiDocs") {

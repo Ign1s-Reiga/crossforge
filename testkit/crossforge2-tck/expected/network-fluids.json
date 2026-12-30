@@ -1,0 +1,16 @@
+{
+  "client.mixer.values": "[1, 500, 2, 500, 0, 0] 0",
+  "client.mixer.outside": "[1, 500, 2, 500, 0, 0] 0",
+  "client.mixer.sample.set": "33:minecraft:stone x3 | minecraft:diamond x5 | 0",
+  "server.mixer.sample.set": "minecraft:diamond | 41 slots |  | carried minecraft:diamond x5 | inv1:minecraft:stone x3",
+  "client.mixer.sample.unknown": "33:minecraft:stone x3 | minecraft:diamond x5 | 0",
+  "server.mixer.sample.unknown": "minecraft:diamond | 41 slots |  | carried minecraft:diamond x5 | inv1:minecraft:stone x3",
+  "client.mixer.sample.shift": "0:minecraft:stone x3 32:minecraft:diamond x5 | minecraft:air x0 | 0",
+  "server.mixer.sample.shift": "minecraft:diamond | 41 slots | 0:minecraft:stone x3 | carried nothing | inv0:minecraft:diamond x5",
+  "client.mixer.sample.cleared": "0:minecraft:stone x3 32:minecraft:diamond x5 | minecraft:air x0 | 0",
+  "server.mixer.sample.cleared": " | 41 slots | 0:minecraft:stone x3 | carried nothing | inv0:minecraft:diamond x5",
+  "client.mixer.sample.second": "0:minecraft:stone x3 | minecraft:diamond x5 | 0",
+  "server.mixer.sample.second": " | 41 slots | 0:minecraft:stone x3 | carried minecraft:diamond x5 | ",
+  "client.mixer.bucket": "[]",
+  "server.mixer.bucket": "inv0:minecraft:bucket x1 | water 500, lava 1500"
+}

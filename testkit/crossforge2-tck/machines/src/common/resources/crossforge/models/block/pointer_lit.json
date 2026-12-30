@@ -1,0 +1,7 @@
+{
+  "type": "crossforge:cube",
+  "texture": "tckmachines:side",
+  "textures": {
+    "north": "tckmachines:front_lit"
+  }
+}

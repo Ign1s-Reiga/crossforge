@@ -58,6 +58,40 @@ class ProjectBuildTest {
     }
 
     @Test
+    void keepsTheOutputOfOtherTargetsWhenOnlyOneIsBuilt() throws Exception {
+        write(root.resolve(JAR));
+        write(root.resolve("build/crossforge/examplemod-1.0-forge-1.21.1.jar"));
+        write(root.resolve("build/crossforge/examplemod-1.0-neoforge-1.21.1.jar"));
+        assertEquals("CF1002", code("neoforge-26.2"));
+        assertFalse(Files.exists(root.resolve(JAR)));
+        assertTrue(Files.exists(root.resolve("build/crossforge/examplemod-1.0-forge-1.21.1.jar")));
+        assertTrue(Files.exists(root.resolve("build/crossforge/examplemod-1.0-neoforge-1.21.1.jar")));
+    }
+
+    /** 知らない名前も、この MOD に無いターゲットも、何も消さずに断る。 */
+    @Test
+    void refusesATargetThatCannotBeBuilt() throws Exception {
+        write(root.resolve(JAR));
+        assertEquals("CF1001", code("neoforge-0.1"));
+        assertEquals("CF1001", code("forge-1.21.1"));
+        assertTrue(Files.exists(root.resolve(JAR)));
+    }
+
+    /** 前提の MOD の JAR が無ければ、Gradle を起動する前に、ビルドのしかたを示して止める。 */
+    @Test
+    void asksToBuildTheModsItDependsOn() throws Exception {
+        writeProject("2.0");
+        Path other = Files.createDirectories(temp.resolve("other"));
+        Files.writeString(other.resolve("crossforge.toml"), Files.readString(root.resolve("crossforge.toml")).replace("examplemod", "othermod"));
+        Files.writeString(root.resolve("crossforge.toml"), Files.readString(root.resolve("crossforge.toml"))
+                + "[dependencies.othermod]\nproject = \"../other\"\nversion = \"[1.0,)\"\n");
+        var error = assertThrows(DiagnosticException.class, () -> new ProjectBuild(root, "file:///repo/", null).build()).diagnostics().get(0);
+        assertEquals("CF1008 crossforge.toml:12", error.code() + " " + error.location());
+        assertTrue(error.help().get(0).endsWith("--project " + other.toRealPath() + " --target neoforge-26.2"), error.toString());
+        assertFalse(Files.exists(root.resolve(".crossforge/logs/common.log")));
+    }
+
+    @Test
     void stopsAtAFolderWithTheNameOfAnOutput() throws Exception {
         Files.createDirectories(root.resolve("build/crossforge/report.json"));
         assertEquals("CF1005", code());
@@ -114,7 +148,11 @@ class ProjectBuildTest {
     }
 
     private String code() {
-        return assertThrows(DiagnosticException.class, () -> new ProjectBuild(root, "file:///repo/").build()).diagnostics().get(0).code();
+        return code(null);
+    }
+
+    private String code(String target) {
+        return assertThrows(DiagnosticException.class, () -> new ProjectBuild(root, "file:///repo/", target).build()).diagnostics().get(0).code();
     }
 
     private static void write(Path file) throws Exception {

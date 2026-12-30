@@ -3,11 +3,13 @@ package net.reiga7953.crossforge2.api.item;
 import net.reiga7953.crossforge2.api.Requires;
 
 /**
- * ItemStack に保存できる値の型。両ターゲットで同じ意味を持つ型だけを載せる。
+ * ItemStack、プレイヤー、ブロックエンティティに保存できる値の型。すべてのターゲットで同じ意味を持つ型だけを載せる。
  */
 public final class DataType<T> {
     @Requires("itemdata.int")
     public static final DataType<Integer> INT = new DataType<>("int", Integer.class);
+    @Requires("itemdata.long")
+    public static final DataType<Long> LONG = new DataType<>("long", Long.class);
     /** UTF-8 で 32767 バイトまで。それより長い値は、両ターゲットで安全に保存と同期ができない。 */
     @Requires("itemdata.string")
     public static final DataType<String> STRING = new DataType<>("string", String.class);

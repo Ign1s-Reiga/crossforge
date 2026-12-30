@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "crossforge2_tck",
+    "name": "CrossForge 2 TCK",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "useDependencyInformation": true,
+    "requiredMods": ["crossforge2", "${testedMod}"],
+    "dependencies": ["crossforge2", "${testedMod}", "tckmachines", "carryover"]
+  }
+]

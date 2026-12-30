@@ -1,8 +1,8 @@
 # 公開する表には、ターゲットによって差のある機能が無い。差がある場合の検査にはこの表を使う
 ["modern.sample"]
-"neoforge-1.21.1" = { status = "unsupported" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "unsupported" }
+"26.1+" = { status = "native" }
 
 ["item.use.consume"]
-"neoforge-1.21.1" = { status = "limited", notes = ["UseResult.CONSUME は SUCCESS と同じ扱いになる（検査のための架空の差）"] }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "limited", notes = ["UseResult.CONSUME は SUCCESS と同じ扱いになる（検査のための架空の差）"] }
+"26.1+" = { status = "native" }

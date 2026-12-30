@@ -5,6 +5,7 @@ import net.reiga7953.crossforge.project.DiagnosticException;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * ターゲットの Gradle ビルド。骨組みは全ターゲットで同じで、Minecraft を用意するプラグインの部分だけが違う。
@@ -27,11 +28,11 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
         /** プラグインの設定。設定値が使えなければ {@link DiagnosticException} を投げる。 */
         String configuration(Generation gen);
 
-        /** 実行時の名前空間になった JAR を作るタスク。 */
+        /** 実行時の名前空間になった JAR。Kotlin の式で書く。 */
         String productionJar();
 
-        /** ランタイムの JAR のうち、開発環境の名前空間に合うものの classifier。無ければ空文字。 */
-        String runtimeClassifier();
+        /** 開発環境でゲームを動かすときに使うランタイム。配布する JAR の座標を受け取り、dependencies に書く文を返す。 */
+        String runtimeDependency(String notation);
     }
 
     /** 必須の設定値。無ければ CF1002 で止める。 */
@@ -55,7 +56,6 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
                 throw invalid(gen, key + " という設定はありません", "使える設定: " + String.join(", ", toolchain.settings()));
             }
         }
-        String classifier = toolchain.runtimeClassifier();
         gen.files().write("settings.gradle.kts", Templates.fill("""
                 // crossforge が生成したファイル。手で編集しない
                 pluginManagement {
@@ -98,7 +98,7 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
                 {{configuration}}
                 // 共通コードは common のビルドが作ったクラスファイルをそのまま使う。ここでは再コンパイルも変換もしない
                 val commonClasses = files("../../common/{{commonClasses}}") {
-                    builtBy(gradle.includedBuild("common").task(":classes"))
+                    builtBy(gradle.includedBuild("common").task(":{{commonTask}}"))
                 }
 
                 sourceSets.main {
@@ -110,15 +110,15 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
                 dependencies {
                     compileOnly(commonClasses)
                     compileOnly("net.reiga7953:crossforge2-runtime-common:{{crossforge}}")
-                    runtimeOnly("net.reiga7953:crossforge2-runtime-{{target}}:{{crossforge}}{{classifier}}")
+                    {{runtime}}{{mods}}
                 }
 
-                // 配布する JAR。{{productionJar}} が共通コードまで書き換えても、ここで元のクラスファイルに戻す
+                // 配布する JAR。名前の変換が共通コードまで書き換えても、ここで元のクラスファイルに戻す
                 val modJar = tasks.register<Jar>("modJar") {
                     destinationDirectory.set(layout.buildDirectory.dir("{{modJarFolder}}"))
                     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
                     from(commonClasses)
-                    from(zipTree(tasks.named<org.gradle.jvm.tasks.Jar>("{{productionJar}}").flatMap { it.archiveFile }))
+                    from(zipTree({{productionJar}}))
                 }
 
                 tasks.assemble {
@@ -145,11 +145,14 @@ record PlatformBuild(Toolchain toolchain) implements Generator {
                 "java", gen.javaVersion(),
                 "repository", Templates.kotlin(gen.repository()),
                 "configuration", toolchain.configuration(gen),
-                "commonClasses", CommonBuild.CLASSES,
+                "commonClasses", CommonBuild.classes(gen.downgraded()),
+                "commonTask", CommonBuild.task(gen.downgraded()),
                 "crossforge", gen.versions().get("crossforge"),
-                "target", gen.target(),
+                "runtime", toolchain.runtimeDependency("net.reiga7953:crossforge2-runtime-" + gen.target() + ":" + gen.versions().get("crossforge")),
+                // Minecraft の名前を含まないので、名前を変換するターゲットでも、配布する JAR をそのまま使える
+                "mods", gen.project().dependencies().values().stream()
+                        .map(dependency -> "\n    runtimeOnly(files(\"../../../" + dependency.jar(gen.target()) + "\"))").collect(Collectors.joining()),
                 "productionJar", toolchain.productionJar(),
-                "modJarFolder", MOD_JAR_FOLDER,
-                "classifier", classifier.isEmpty() ? "" : ":" + classifier));
+                "modJarFolder", MOD_JAR_FOLDER));
     }
 }

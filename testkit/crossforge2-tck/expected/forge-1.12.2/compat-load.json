@@ -1,0 +1,8 @@
+{
+  "carried.mana": "missing",
+  "carried.restored": true,
+  "carried.uses": "1",
+  "carried.sounds": ["carryover:ping"],
+  "carried.usesAfter": "2",
+  "carried.manaAfter": "{value:7}"
+}

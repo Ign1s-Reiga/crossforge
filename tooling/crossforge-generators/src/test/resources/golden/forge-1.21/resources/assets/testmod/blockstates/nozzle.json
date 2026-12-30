@@ -1,0 +1,116 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle"
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle_gauge"
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle_gauge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle_gauge",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle_gauge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "facing": "down"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle_gauge",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "facing": "up"
+      },
+      "apply": {
+        "model": "testmod:block/nozzle_gauge",
+        "x": 270
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ API 1（CrossForge 1.x）で作った MOD を、API 2（CrossForge 2）に移す
 
 ## 始める前に決めること
 
-**1.12.2 向けの MOD を出し続けるか。** API 2 は 1.12.2 を扱いません。1.12.2 の利用者にも版を出し続けるなら、API 1 のプロジェクトを残します。
+**いつ移すか。** API 2 は、API 1 のターゲットをすべて含みます。1.12.2 の利用者にも、API 2 で作った版を出せます。API 2 の正式版を待つ間は、API 1 のプロジェクトを残せます。
 
 - API 1 のプロジェクトでは、API 2.0 の正式版から 12 か月の間、前提MODの不具合とセキュリティの修正を受けられます。
 - API 1 と API 2 では、パッケージが違います。同じ共通ソースを両方でビルドすることはできません。両方を出すときは、バージョン管理のブランチなどで分けます。
@@ -24,7 +24,8 @@ API 2 の配布物を展開し、その `bin/crossforge` を使います。動�
 api = "2.0"                 # "1.0" や "1.1" から
 modules = ["core", "item-data", "events", "registry", "content"]
 
-# [targets."forge-1.12.2"] は消す
+[targets."forge-1.12.2"]
+forge = "14.23.5.2860"      # mcp と toolchain は消す
 
 [targets."neoforge-1.21.1"]
 neoforge = "21.1.268"
@@ -33,8 +34,8 @@ neoforge = "21.1.268"
 neoforge = "26.2.0.95"
 ```
 
-- `forge-1.12.2` が残っていると、ビルドは CF1001 で止まります。
-- モジュールの名前は変わりません。`networking` と `modern` も同じ名前で使えます。
+- `forge-1.12.2` では、`mcp` と `toolchain` の行を消し、`forge` を新しくします。API 1 では `14.23.5.2847` しか書けませんでした。
+- モジュールの名前は変わりません。`networking` や `modern` を使っている MOD は、`modules` にそのまま残します（手順 5 の例の `Attachments` は `modern` にあります）。
 
 ### 3. `import` を書き換える
 
@@ -69,9 +70,11 @@ import net.reiga7953.crossforge2.api.registry.ItemDef;
 
 `COLORED_BLOCKS`、`NATURAL_BLOCKS`、`SPAWN_EGGS` も使えるようになりました。アイテムの既定のタブは `INGREDIENTS` です（API 1 の `MISC` と同じ場所）。
 
-**ターゲットの定数。** `Target.FORGE_1_12_2` はありません。ターゲットで処理を分けていた箇所は、`ctx.target()` を `Target.NEOFORGE_1_21_1` や `Target.NEOFORGE_26_2` と比べます。API 2 には Forge 1.19 の `Target.FORGE_1_19_2` と `Target.FORGE_1_19_4` もあります。
+**ターゲットの定数。** `Target.FORGE_1_12_2` はありません。`Target.of("forge", "1.12.2")` と書きます。Forge 1.16.5 は `Target.of("forge", "1.16.5")` です。ターゲットで処理を分けていた箇所は、`ctx.target()` を、これらや `Target.NEOFORGE_1_21_1`、`Target.NEOFORGE_26_2` と比べます。API 2 には Forge 1.19 の `Target.FORGE_1_19_2` と `Target.FORGE_1_19_4` もあります。
 
 **値の型。** `Id`、`Position`、`BlockPosition`、`Target` は record になりました。`of` や `parse` での作り方と、`namespace()` や `x()` などの読み方は変わりません。
+
+**1.12.2 の `itemId()`。** 番号で種類を分けているアイテムは、`minecraft:planks/2` のように番号が付くようになりました。API 1 は、どの種類でも `minecraft:planks` を返していました。
 
 ### 5. 要らなくなった確かめ方を消す（任意）
 
@@ -92,7 +95,6 @@ Attachments attachments = ctx.module(Attachments.class);
 
 - 共通コードを Java 17 で書けます。record、sealed、switch 式などが使えます。
 - ブロックの音（`sound`）、合う道具（`tool`）、道具が無いとドロップしないか（`requiresTool`）、必要な道具の等級（`toolTier`）を、1 つずつ指定できます。`BlockDef.create(BlockMaterial.STONE)` のような書き方も、これまでどおり使えます。
-- `UseResult.CONSUME` は、どのターゲットでも腕を振りません。API 1 の 1.12.2 では `SUCCESS` と同じ扱いでした。
 
 ### 7. ビルドして確かめる
 
@@ -100,7 +102,7 @@ Attachments attachments = ctx.module(Attachments.class);
 <API 2 の配布物>/bin/crossforge build
 ```
 
-`build/crossforge/` に `neoforge-1.21.1` と `neoforge-26.2` の JAR ができます。ゲームでは、API 1 のワールドをそのまま開いて、アイテムのデータとプレイヤーのデータが残っていることを確かめます。
+`build/crossforge/` に、`crossforge.toml` に書いたターゲットごとの JAR ができます。ゲームでは、API 1 のワールドをそのまま開いて、アイテムのデータとプレイヤーのデータが残っていることを確かめます。
 
 ## 保存したデータを引き継ぐための条件
 
@@ -121,9 +123,8 @@ Attachments attachments = ctx.module(Attachments.class);
 ## 確かめる項目
 
 - [ ] `crossforge.toml` の `api` が `"2.0"` になっている
-- [ ] `forge-1.12.2` のターゲットを消した
+- [ ] `forge-1.12.2` のターゲットから `mcp` と `toolchain` を消した
 - [ ] `import` をすべて `net.reiga7953.crossforge2.api` に替えた
 - [ ] クリエイティブタブの区分を直した
 - [ ] 登録の名前、`DataKey` と Data Attachment の名前と型、MOD ID を変えていない
 - [ ] API 1 のワールドを開いて、データが残っていることを確かめた
-- [ ] 1.12.2 の版も出し続けるなら、API 1 のプロジェクトを別に残した

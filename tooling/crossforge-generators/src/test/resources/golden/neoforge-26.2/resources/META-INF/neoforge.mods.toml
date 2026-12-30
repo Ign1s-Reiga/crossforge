@@ -21,3 +21,10 @@ type = "required"
 versionRange = "[26.2,26.3)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.testmod]]
+modId = "othermod"
+type = "required"
+versionRange = "[1.1,2.0)"
+ordering = "AFTER"
+side = "BOTH"

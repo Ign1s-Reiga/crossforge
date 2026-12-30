@@ -1,0 +1,7 @@
+{
+  "rotate": { "direction": "facing" },
+  "models": [
+    { "model": "testmod:nozzle" },
+    { "when": { "level": "3" }, "model": "testmod:nozzle_gauge" }
+  ]
+}

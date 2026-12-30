@@ -1,0 +1,13 @@
+{
+  "states.changed": [],
+  "chest": "label=日本語 energy=5000000000 percent=70 closed=true | 0:minecraft:stone x40 3:crossforge2_tck:probe#1 x2",
+  "chest.state": "tckmachines:chest[facing=east,lit=true]",
+  "machine.loads": "loads=2",
+  "conduits.changed": [],
+  "energy.kept": "4999999999",
+  "recipe.kept": "0:minecraft:sand x1 | progress=50 duration=200 recipe=minecraft:glass | 0 | tckmachines:electric_furnace[active=false,facing=north]",
+  "recipe.kept.almost": "0:minecraft:sand x1 | progress=199 duration=200 recipe=minecraft:glass | 20 | tckmachines:electric_furnace[active=true,facing=north]",
+  "recipe.kept.finished": "1:minecraft:glass x1 | progress=0 duration=200 recipe=minecraft:glass | 0 | tckmachines:electric_furnace[active=true,facing=north]",
+  "signal": "strength=7 lit dark",
+  "pipe": "tckmachines:pipe[down=false,up=false,north=false,south=false,west=false,east=true]"
+}

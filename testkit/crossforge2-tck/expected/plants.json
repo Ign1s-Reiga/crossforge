@@ -1,0 +1,13 @@
+{
+  "soil": ["grass_block tckmachines:sprout left 1", "dirt tckmachines:sprout left 1", "stone minecraft:air left 2", "sand minecraft:air left 2"],
+  "shape": "[] hides=false suffocates=false",
+  "soilGone.dropped": "true tckmachines:sprout x1",
+  "copied": "true tckmachines:sprout",
+  "copied.dropped": "true tckmachines:sprout x1",
+  "washed.dropped": "true tckmachines:sprout x1",
+  "pushed.dropped": "true tckmachines:sprout x1",
+  "patch.expected": 222,
+  "patch.elsewhere": 0,
+  "patch.most": true,
+  "kept": "tckmachines:bloom label=kept"
+}

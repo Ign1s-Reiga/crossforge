@@ -1,0 +1,7 @@
+{
+  "server.shoot": "true",
+  "client.item": "tckmachines:pellet",
+  "client.moved": "true",
+  "server.close": true,
+  "client.gone": "true"
+}

@@ -23,14 +23,18 @@ public final class Carryover implements ModInitializer {
     public void onInitialize(ModContext ctx) {
         Registrar r = ctx.module(Registrar.class);
         DataKey<Integer> uses = r.dataKey("uses", DataType.INT, 0);
-        PlayerAttachment<Integer> mana = ctx.module(Attachments.class).player("mana", AttachmentDef.create(DataType.INT, 0));
+        // API 1 の forge-1.12.2 には Data Attachment が無い
+        PlayerAttachment<Integer> mana = ctx.capabilities().isUsable("modern.data-attachment")
+                ? ctx.module(Attachments.class).player("mana", AttachmentDef.create(DataType.INT, 0)) : null;
         Handle<CrossSound> ping = r.sound("ping");
         r.item("token", ItemDef.create().maxStackSize(1).onUse(use -> {
             if (use.isClientWorld()) {
                 return UseResult.SUCCESS;
             }
             use.stack().set(uses, use.stack().get(uses) + 1);
-            mana.set(use.player(), mana.get(use.player()) + 7);
+            if (mana != null) {
+                mana.set(use.player(), mana.get(use.player()) + 7);
+            }
             use.world().playSound(use.player().position(), ping, SoundCategory.PLAYERS, 1.0f, 1.0f);
             return UseResult.SUCCESS;
         }));

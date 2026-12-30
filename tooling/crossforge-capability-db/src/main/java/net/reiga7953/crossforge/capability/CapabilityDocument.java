@@ -1,5 +1,7 @@
 package net.reiga7953.crossforge.capability;
 
+import net.reiga7953.crossforge.project.Targets;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,7 +31,7 @@ final class CapabilityDocument {
     }
 
     static String write(String apiVersion, CapabilityDb db) {
-        List<String> targets = List.copyOf(db.targets());
+        List<String> targets = Targets.ids();
         StringBuilder text = new StringBuilder(HEADER.formatted(apiVersion));
         text.append("| Capability | 機能 | API | ").append(String.join(" | ", targets)).append(" |\n");
         text.append("| --- | --- | --- |").append(" --- |".repeat(targets.size())).append('\n');

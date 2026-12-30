@@ -1,0 +1,19 @@
+{
+  "rotate": {
+    "horizontal": "facing"
+  },
+  "models": [
+    {
+      "when": {
+        "lit": "false"
+      },
+      "model": "tckmachines:chest"
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "model": "tckmachines:pointer_lit"
+    }
+  ]
+}

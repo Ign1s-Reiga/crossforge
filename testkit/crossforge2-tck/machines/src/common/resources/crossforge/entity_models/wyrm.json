@@ -1,0 +1,15 @@
+{
+  "texture_size": [64, 32],
+  "textures": ["clay"],
+  "shadow": 0.5,
+  "parts": [
+    { "pivot": [0, 6, 0], "boxes": [{ "from": [-3, -3, -7], "to": [3, 3, 7], "uv": [0, 0] }] },
+    { "pivot": [0, 8, -7], "motion": "look", "boxes": [{ "from": [-2, -1, -4], "to": [2, 3, 1], "uv": [0, 14] }] },
+    { "pivot": [2, 4, -4], "motion": "walk", "phase": 0, "boxes": [{ "from": [-1, -4, -1], "to": [1, 0, 1], "uv": [28, 0] }] },
+    { "pivot": [-2, 4, -4], "motion": "walk", "phase": 0.5, "boxes": [{ "from": [-1, -4, -1], "to": [1, 0, 1], "uv": [28, 0] }] },
+    { "pivot": [2, 4, 5], "motion": "walk", "phase": 0.5, "boxes": [{ "from": [-1, -4, -1], "to": [1, 0, 1], "uv": [28, 0] }] },
+    { "pivot": [-2, 4, 5], "motion": "walk", "phase": 0, "boxes": [{ "from": [-1, -4, -1], "to": [1, 0, 1], "uv": [28, 0] }] },
+    { "pivot": [3, 9, -3], "motion": "wing", "boxes": [{ "from": [0, 0, -1], "to": [10, 1, 5], "uv": [28, 14] }] },
+    { "pivot": [-3, 9, -3], "motion": "wing", "boxes": [{ "from": [-10, 0, -1], "to": [0, 1, 5], "uv": [28, 14] }] }
+  ]
+}

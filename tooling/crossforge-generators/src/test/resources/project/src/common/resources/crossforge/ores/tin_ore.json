@@ -1,0 +1,8 @@
+{
+  "type": "crossforge:blob",
+  "block": "testmod:tin_ore",
+  "size": 8,
+  "count": 10,
+  "min_y": 0,
+  "max_y": 63
+}

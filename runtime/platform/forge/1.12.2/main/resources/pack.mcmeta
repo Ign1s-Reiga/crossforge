@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "CrossForge 2 runtime",
+    "pack_format": ${resourceFormat}
+  }
+}

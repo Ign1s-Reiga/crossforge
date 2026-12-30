@@ -16,9 +16,24 @@ public interface Registrar {
     @Requires("registry.item")
     Handle<CrossItem> item(String path, ItemDef def);
 
-    /** ブロックと、それを置くための同じ ID のアイテムを登録する。 */
+    /**
+     * バニラのアイテム。何も登録しない。例: {@code vanillaItem("cf:birch_planks")}
+     * 使えるのは、対応表（{@code items.toml}）にあり、このターゲットにもあるもの。ほかの名前は CF2107 で止まるので、起動時に取得しておく。
+     * 一部のターゲットに無いのは、{@code cf:copper_ingot}（1.17 から）のように、表に {@code unsupported} と書いてあるもの。
+     */
+    @Requires("item.create")
+    Handle<CrossItem> vanillaItem(String cfId);
+
+    /** ブロックと、それを置くための同じ ID のアイテムを登録する。{@link BlockDef#withoutItem} なら、ブロックだけを登録する。 */
     @Requires("registry.block.simple")
     Handle<CrossBlock> block(String path, BlockDef def);
+
+    /**
+     * バニラのブロック。何も登録しない。例: {@code vanillaBlock("cf:stone_bricks")}
+     * 使えるのは、対応表（{@code blocks.toml}）にあり、どのターゲットにもあるもの。ほかの名前は、起動時に CF2107 で止まる。
+     */
+    @Requires("registry.vanilla-block")
+    Handle<CrossBlock> vanillaBlock(String cfId);
 
     /** 音声を登録する。鳴らす内容は中立リソースの sounds/ に書く。 */
     @Requires("registry.sound")

@@ -3,9 +3,11 @@ package net.reiga7953.crossforge.generator;
 import net.reiga7953.crossforge.content.ContentDb;
 import net.reiga7953.crossforge.project.Diagnostic;
 import net.reiga7953.crossforge.project.ModProject;
+import net.reiga7953.crossforge.project.Targets;
 
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -24,9 +26,14 @@ record Generation(ModProject project, String target, Map<String, String> setting
         return target.substring(target.indexOf('-') + 1);
     }
 
-    /** ターゲットのコンパイルに使う JDK。カタログの別名は、ターゲット名から記号を除いたもの（java-neoforge262）。 */
+    /** ターゲットのコンパイルに使う JDK。 */
     String javaVersion() {
-        return versions.get("java." + target.replaceAll("[-.]", ""));
+        return Targets.rule("java", target).toString();
+    }
+
+    /** JAR に入れる共通コードの組。 */
+    OptionalInt downgraded() {
+        return CommonBuild.downgraded(target, versions);
     }
 
     /** 前提MODとして受け付けるランタイムの範囲。 */
@@ -46,6 +53,11 @@ record Generation(ModProject project, String target, Map<String, String> setting
 
     String data(String path) {
         return "generated/resources/data/" + project.id() + "/" + path;
+    }
+
+    /** CrossForge のランタイムが読む一覧。 */
+    String metaInf(String path) {
+        return "generated/resources/META-INF/crossforge/" + project.id() + "/" + path;
     }
 
     /** 生成する @Mod クラスのパッケージ。 */

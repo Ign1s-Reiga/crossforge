@@ -1,0 +1,18 @@
+{
+  "type": "crossforge:boxes",
+  "boxes": [
+    {
+      "from": [
+        6,
+        6,
+        0
+      ],
+      "to": [
+        10,
+        10,
+        6
+      ],
+      "texture": "tckmachines:side"
+    }
+  ]
+}

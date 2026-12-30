@@ -26,3 +26,6 @@ crash-reports/
 # OS
 .DS_Store
 Thumbs.db
+
+# この PC だけで使う検査用の MOD を置くフォルダ
+/mods/

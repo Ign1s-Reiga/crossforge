@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "minecraft:birch_planks",
+  "result": {
+    "id": "minecraft:charcoal"
+  },
+  "experience": 0,
+  "cookingtime": 200
+}

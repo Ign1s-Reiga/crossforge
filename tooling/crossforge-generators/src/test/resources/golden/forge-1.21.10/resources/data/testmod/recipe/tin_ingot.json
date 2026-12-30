@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": "#forge:ores/tin",
+  "result": {
+    "id": "testmod:tin_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

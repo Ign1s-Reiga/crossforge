@@ -1,0 +1,5 @@
+{
+  "type": "crossforge:shapeless",
+  "ingredients": ["cf:dusts/copper", "cf:dusts/copper", "cf:birch_planks", "testmod:hammer"],
+  "result": { "item": "testmod:alloy", "count": 3 }
+}

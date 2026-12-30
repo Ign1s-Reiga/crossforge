@@ -1,0 +1,10 @@
+{
+  "items": [
+    { "item": "cf:logs", "values": { "soft": 8 } },
+    { "item": "cf:birch_log", "values": { "soft": 9, "bright": 2 } },
+    { "item": ["cf:sand", "cf:red_sand"], "values": { "bright": 1 } }
+  ],
+  "living": [
+    { "living": "cf:zombified_piglin", "values": { "soft": 3 } }
+  ]
+}

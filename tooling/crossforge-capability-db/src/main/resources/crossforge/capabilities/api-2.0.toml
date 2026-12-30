@@ -1,184 +1,567 @@
 # Capability Matrix（API 2.0）。設計書 13 章の表の機械可読版。
 # status: native / adapted / emulated / limited / unsupported / target-specific
-# API 2.0 で使える機能だけを載せる。まだ API の無い機能を載せると、ランタイムが「使える」と答えてしまう。
+# 状態のキーはターゲットの範囲（"forge 1.19.2-1.19.4"、"1.20.5+" など。gradle/targets.toml と同じ書き方）。"*" は、ほかの範囲に合わないターゲットすべて。
+# どのターゲットにも合う状態が要る。書き忘れると、表を読み込むときに止まる。
+# API 2.0 にある機能だけを載せる。まだ API の無い機能を載せると、ランタイムが「使える」と答えてしまう。
 # 2.1 以降の版で増えた機能は、その版のファイルに増えた分だけを書く。API 1 の表は、1.x の系列（v1.1.x のタグ）にある。
 # 変えたら ./gradlew :crossforge-capability-db:writeMatrix で docs/guide/capability-matrix.md を作り直す。
 
 ["core.entrypoint"]
 since = "2.0"
 description = "MOD の初期化"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
 
 ["core.side"]
 since = "2.0"
 description = "物理的な実行側の判定"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["registry.item"]
 since = "2.0"
 description = "アイテムの登録"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["registry.block.simple"]
 since = "2.0"
 description = "状態を持たない立方体のブロックの登録"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["registry.block.properties"]
 since = "2.0"
 description = "ブロックの音、合う道具、道具が無いとドロップしないか、必要な道具の等級の個別指定"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["registry.sound"]
 since = "2.0"
 description = "音声の登録と、バニラの音声の別名"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["item.durability"]
 since = "2.0"
 description = "アイテムの耐久"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
+
+["item.damaged-by-crafting"]
+since = "2.0"
+description = "クラフトに使うと、消えずに耐久が減る道具"
+# 2 つを合わせる修理を止める設定が Forge に無い版では、ランタイムがバニラの修理のレシピを差し替える
+"*" = { status = "native" }
+"forge 1.20.6+" = { status = "adapted" }
 
 ["item.use"]
 since = "2.0"
 description = "アイテムの右クリック"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["item.use.consume"]
 since = "2.0"
 description = "使用の結果 `UseResult.CONSUME`"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
+"1.12.2-1.14.4" = { status = "limited", notes = ["UseResult.CONSUME は SUCCESS と同じ扱いになり、腕を振る"] }
+
+["player.actions"]
+since = "2.0"
+description = "書き換えてよい場所かの判定、見ているブロック、速さ、テレポート、画面の下の文字、ブロックを置くこと"
+"*" = { status = "native" }
 
 ["block.interact"]
 since = "2.0"
 description = "ブロックの右クリック"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["itemdata.int"]
 since = "2.0"
 description = "ItemStack への整数の保存"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
 
 ["itemdata.string"]
 since = "2.0"
 description = "ItemStack への文字列の保存"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
 
 ["itemdata.bool"]
 since = "2.0"
 description = "ItemStack への真偽値の保存"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
 
 ["itemdata.default-on-item"]
 since = "2.0"
 description = "保存していない値の既定値"
-# 1.19 の ItemStack は NBT に保存するので、保存していない値の既定値はランタイムが読むときに補う
-"forge-1.19.2" = { status = "emulated", cost = "read-path" }
-"forge-1.19.4" = { status = "emulated", cost = "read-path" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+# 1.20.4 までの ItemStack は NBT に保存するので、保存していない値の既定値はランタイムが読むときに補う
+"*" = { status = "emulated", cost = "read-path" }
+"1.20.5+" = { status = "native" }
 
 ["content.lang"]
 since = "2.0"
 description = "翻訳"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
 
 ["content.model.item"]
 since = "2.0"
 description = "アイテムのモデル"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
 
 ["content.model.block"]
 since = "2.0"
-description = "ブロックのモデル（1 枚のテクスチャの立方体）"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+description = "ブロックのモデル（1 枚の画像か、面ごとに違う画像の立方体、箱の組み合わせ）"
+"*" = { status = "adapted" }
 
 ["content.recipe.crafting"]
 since = "2.0"
-description = "定形のクラフトレシピ"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+description = "定形と不定形のクラフトレシピ"
+"*" = { status = "adapted" }
+
+["content.recipe.smelting"]
+since = "2.0"
+description = "かまどのレシピ"
+# 1.12.2 にはデータファイルが無いので、ランタイムが一覧を読んで登録する
+"*" = { status = "adapted" }
 
 ["content.recipe.group"]
 since = "2.0"
 description = "レシピの素材に使う、素材の総称"
-"forge-1.19.2" = { status = "adapted" }
-"forge-1.19.4" = { status = "adapted" }
-"neoforge-1.21.1" = { status = "adapted" }
-"neoforge-26.2" = { status = "adapted" }
+"*" = { status = "adapted" }
 
 ["sound.play"]
 since = "2.0"
 description = "音声の再生"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 ["networking.message"]
 since = "2.0"
 description = "サーバーとクライアントの間のメッセージ"
-"forge-1.19.2" = { status = "native" }
-"forge-1.19.4" = { status = "native" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+"*" = { status = "native" }
 
 # modern.* は、API 1 では現代版だけの機能だった。移行しやすいよう、名前は API 1 と同じにしてある。
 ["modern.data-attachment"]
 since = "2.0"
 description = "プレイヤーに保存するデータ（Data Attachment）"
-# 1.19 には Data Attachment が無いので、ランタイムが Forge のエンティティのデータに保存し、死んだときの引き継ぎも補う
-"forge-1.19.2" = { status = "emulated" }
-"forge-1.19.4" = { status = "emulated" }
-"neoforge-1.21.1" = { status = "native" }
-"neoforge-26.2" = { status = "native" }
+# Forge には Data Attachment が無いので、ランタイムが Forge のエンティティのデータに保存し、死んだときの引き継ぎも補う
+"*" = { status = "emulated" }
+# NeoForge 1.20.3 には消すメソッドが無いので、消す操作は既定値を書き込む。読む値は同じだが、MOD が既定値を変えても、前の既定値が残る
+"neoforge 1.20.4+" = { status = "native" }
+
+# ---- 機械を作るための API（設計書 26 章）
+
+["item.shrink"]
+since = "2.0"
+description = "アイテムの個数を減らす"
+"*" = { status = "native" }
+
+["item.create"]
+since = "2.0"
+description = "MOD とバニラのアイテムの、新しいスタックを作ること"
+"*" = { status = "native" }
+
+["itemdata.long"]
+since = "2.0"
+description = "ItemStack などへの、64 ビットの整数の保存"
+"*" = { status = "adapted" }
+
+["block.state"]
+since = "2.0"
+description = "ブロックの状態と、置いたときの向き"
+"*" = { status = "native" }
+# メタデータの 16 通りに入らない状態は、ブロックエンティティに保存する
+"1.12.2" = { status = "adapted" }
+
+["block.light"]
+since = "2.0"
+description = "ブロックの状態ごとの明るさ"
+"*" = { status = "native" }
+
+["block.shape"]
+since = "2.0"
+description = "立方体でないブロックの、当たり判定と枠"
+"*" = { status = "native" }
+
+["block.plant"]
+since = "2.0"
+description = "土の上にだけ置ける、ぶつからない草花のブロック"
+"*" = { status = "native" }
+
+["registry.vanilla-block"]
+since = "2.0"
+description = "対応表にあるバニラのブロックとの照合"
+# 1.12.2 は、登録名と、種類を表す状態で見分ける
+"*" = { status = "adapted" }
+
+["registry.tag"]
+since = "2.0"
+description = "アイテムとブロックに、素材の総称を付けること"
+"*" = { status = "adapted" }
+
+["registry.fluid"]
+since = "2.0"
+description = "独自の液体の登録"
+"*" = { status = "native" }
+"1.13.2-1.14.3" = { status = "limited", notes = ["この版の Forge には液体を登録するしくみが無い。CrossForge で作った MOD どうしでだけ使える"] }
+
+["world.redstone"]
+since = "2.0"
+description = "受けているレッドストーンの強さ"
+"*" = { status = "native" }
+
+["worldgen.ore"]
+since = "2.0"
+description = "オーバーワールドの石の中の、鉱石の塊と鉱脈"
+# どのターゲットでも同じ位置になるように、バニラの鉱石の仕組みを使わない
+"*" = { status = "adapted" }
+
+["worldgen.plant"]
+since = "2.0"
+description = "オーバーワールドの草ブロックの上の、草花の群れ"
+# 鉱石と同じ理由で、バニラの仕組みを使わない
+"*" = { status = "adapted" }
+
+["blockentity.data"]
+since = "2.0"
+description = "ブロックに付けるデータの保存"
+"*" = { status = "native" }
+# 種類ごとの登録名を持てないので、1 つの種類にまとめ、どの定義かを NBT に書く
+"1.12.2" = { status = "adapted" }
+
+["blockentity.tick"]
+since = "2.0"
+description = "ブロックエンティティの毎 tick の処理と、読み込みや隣の変化の通知"
+"*" = { status = "native" }
+"1.12.2" = { status = "adapted" }
+
+["blockentity.items"]
+since = "2.0"
+description = "ブロックのインベントリ"
+"*" = { status = "native" }
+
+["blockentity.replace"]
+since = "2.0"
+description = "中身を保ったまま、別のブロックに替えること"
+"*" = { status = "native" }
+
+["blockentity.placed"]
+since = "2.0"
+description = "ブロックをプレイヤーが置いたときの処理"
+"*" = { status = "native" }
+
+["blockentity.redstone-output"]
+since = "2.0"
+description = "面ごとに出す、レッドストーンの信号"
+"*" = { status = "native" }
+
+["blockentity.sync"]
+since = "2.0"
+description = "ブロックに付けたデータを、近くのクライアントに送ること"
+"*" = { status = "native" }
+
+["transfer.items"]
+since = "2.0"
+description = "ホッパーやほかの MOD との、アイテムの出し入れ"
+# 1.21.9 からの口はトランザクションの形なので、ランタイムが写しを取って元に戻す
+"*" = { status = "native" }
+"neoforge 1.21.9+" = { status = "adapted" }
+
+["transfer.items.read"]
+since = "2.0"
+description = "隣の在庫の中身を、動かさずに数えること"
+# 1.21.9 からの違いは transfer.items と同じ
+"*" = { status = "native" }
+"neoforge 1.21.9+" = { status = "adapted" }
+
+["screen.container"]
+since = "2.0"
+description = "枠、矢印、エネルギーの棒を並べた画面"
+"*" = { status = "native" }
+
+["transfer.energy"]
+since = "2.0"
+description = "ブロックに蓄えるエネルギーと、ほかの MOD との出し入れ"
+# 1.21.9 からの違いは transfer.items と同じ
+"*" = { status = "native" }
+"neoforge 1.21.9+" = { status = "adapted" }
+
+["transfer.fluid"]
+since = "2.0"
+description = "液体を入れるタンクと、ほかの MOD やバケツとの出し入れ"
+# 1.21.9 からの違いは transfer.items と同じ
+"*" = { status = "native" }
+# この版の Forge は液体の登録を外していて、FluidStack が液体の種類を持てない
+"1.13.2-1.14.3" = { status = "limited", notes = ["液体をやり取りできるのは、CrossForge で作った MOD のブロックとバケツだけ。ほかの MOD の配管やタンクとはつながらない"] }
+"neoforge 1.21.9+" = { status = "adapted" }
+
+["blockentity.kept-on-item"]
+since = "2.0"
+description = "壊したブロックの中身を、落ちたアイテムに残すこと"
+"*" = { status = "native" }
+
+["screen.controls"]
+since = "2.0"
+description = "画面のタンク、文字、ボタン、見本の枠、説明"
+"*" = { status = "native" }
+
+["screen.stock"]
+since = "2.0"
+description = "在庫の一覧から選び、数を決めて頼む画面の部品"
+"*" = { status = "native" }
+
+["recipe.machine"]
+since = "2.0"
+description = "MOD が決めた種類の、機械のレシピ"
+"*" = { status = "emulated" }
+
+["recipe.machine.datapack"]
+since = "2.0"
+description = "機械のレシピを、ワールドのデータパックで足したり変えたりすること"
+# 1.12.2 にはデータパックが無い。MOD の JAR のレシピだけを、起動時に読む
+"*" = { status = "native" }
+"1.12.2" = { status = "unsupported" }
+
+["recipe.smelting"]
+since = "2.0"
+description = "バニラのかまどのレシピ、焼いた結果、燃料の燃える時間"
+"*" = { status = "native" }
+
+# ---- 生き物、プレイヤー、効果（設計書 28 章）と、ワールドの情報（26 章 7 節）
+
+["entity.living"]
+since = "2.0"
+description = "範囲内の生き物と、鎧で減らないダメージ"
+"*" = { status = "native" }
+"neoforge 1.21" = { status = "limited", notes = ["この版の NeoForge の不具合で、無敵の時間に前より大きいダメージを受けると、差ではなく全部が減る"] }
+"neoforge 1.21.2" = { status = "limited", notes = ["この版の NeoForge の不具合で、無敵の時間に前より大きいダメージを受けると、差ではなく全部が減る"] }
+
+["entity.effect"]
+since = "2.0"
+description = "回復と、バニラのポーション効果"
+"*" = { status = "native" }
+
+["player.interval"]
+since = "2.0"
+description = "プレイヤー 1 人ずつの、決まった間隔の処理"
+"*" = { status = "adapted" }
+
+["entity.type"]
+since = "2.0"
+description = "生き物の種類の ID"
+# 名前の変わったバニラの生き物は、対応表（entities.toml）で 26.2 の名前に直す
+"*" = { status = "adapted" }
+
+["entity.item-use"]
+since = "2.0"
+description = "アイテムを持って、生き物を右クリックしたときの処理"
+"*" = { status = "native" }
+
+["entity.attacker"]
+since = "2.0"
+description = "最後にその生き物を傷つけた相手"
+"*" = { status = "native" }
+
+["entity.ignite"]
+since = "2.0"
+description = "生き物を燃やすこと"
+"*" = { status = "native" }
+
+# ---- 道具と武器、アイテムの色（設計書 38 章）
+
+["item.colors"]
+since = "2.0"
+description = "スタックのデータで決まる、アイテムの絵の色"
+"1.12.2-1.21.3" = { status = "native" }
+"1.21.4+" = { status = "adapted" }
+
+["gear.tool"]
+since = "2.0"
+description = "性能がデータで決まる道具と武器"
+"1.12.2-1.20.4" = { status = "native" }
+"forge 1.20.6" = { status = "adapted" }
+# この版の Forge には、耐久の減り方をアイテムが決める口が無い
+"forge 1.21" = { status = "limited", notes = ["プレイヤーが装備していない道具を、ほかの MOD が残りの耐久より多く減らすと、消える。ふつうに使う分では消えない"] }
+"forge 1.21.1+" = { status = "adapted" }
+"neoforge 1.20.5+" = { status = "adapted" }
+
+["gear.drops"]
+since = "2.0"
+description = "その道具で掘ったブロックが落とす物を変えること"
+# 落とす物のイベントも Global Loot Modifier も無いので、出たアイテムの中身を差し替える
+"1.14.2-1.14.3" = { status = "adapted" }
+"1.15-1.15.1" = { status = "adapted" }
+"*" = { status = "native" }
+
+# 独自の生き物（設計書 36 章）。1.15 の Forge は、MOD の描画を受け取る前に、全種類の描画があるかを調べるので、生き物を登録するとクライアントが起動しない
+
+# 装備の力、チェストの戦利品、エンチャント（設計書 43 章）
+["equipment.kind"]
+since = "2.0"
+description = "どの MOD の装備でも、剣、道具、防具の種類を見分けること"
+"*" = { status = "native" }
+
+["equipment.bonus"]
+since = "2.0"
+description = "装備している間だけ足す力。バニラの能力値の説明には出ない"
+"*" = { status = "adapted" }
+
+["equipment.tooltip"]
+since = "2.0"
+description = "どのアイテムの説明にも行を足すこと"
+"*" = { status = "native" }
+
+["equipment.strike"]
+since = "2.0"
+description = "利き手で当てた通知"
+"*" = { status = "native" }
+
+["equipment.breaking"]
+since = "2.0"
+description = "ブロックが壊れる直前の通知と、続けて掘ること"
+"*" = { status = "native" }
+
+["equipment.kill"]
+since = "2.0"
+description = "利き手で倒した通知、落とす物の移動、経験値"
+"*" = { status = "native" }
+
+["equipment.spawn"]
+since = "2.0"
+description = "敵が湧いた通知と、装備、力、名前の変更"
+"1.12.2" = { status = "limited", notes = ["付けた名前が、見る人の言語ではなく、サーバーの言語になる"] }
+"*" = { status = "native" }
+
+["enchantment"]
+since = "2.0"
+description = "Java で定義するエンチャント"
+"1.21+" = { status = "adapted" }
+"*" = { status = "native" }
+
+["loot.chest"]
+since = "2.0"
+description = "チェストの戦利品に足すこと"
+"1.12.2-1.16.4" = { status = "adapted" }
+"*" = { status = "native" }
+
+# 独自の生き物は、まだ一部のターゲットだけ（設計書 36 章の段 3）。対応したターゲットの行を足し、全部済んだら "*" だけに戻して、CapabilityDbTest の例外も消す
+["mob.register"]
+since = "2.0"
+description = "独自の生き物の登録、保存、出現"
+"forge 1.15" = { status = "unsupported" }
+"*" = { status = "native" }
+
+["mob.behavior"]
+since = "2.0"
+description = "独自の生き物の動き"
+"forge 1.15" = { status = "unsupported" }
+"*" = { status = "native" }
+
+["mob.breed"]
+since = "2.0"
+description = "エサと繁殖"
+"forge 1.15" = { status = "unsupported" }
+"*" = { status = "native" }
+
+["mob.model"]
+since = "2.0"
+description = "箱を並べた生き物のモデル"
+# 頂点は前提MODが計算する。バニラのモデルの仕組みは使わない
+"forge 1.15" = { status = "unsupported" }
+"*" = { status = "adapted" }
+
+["mob.spawn"]
+since = "2.0"
+description = "平原、山、雪原への自然の湧き"
+"forge 1.15" = { status = "unsupported" }
+"1.16.2" = { status = "limited", notes = ["チャンクを作るときの群れは出ません。時間がたって湧く分だけになります"] }
+"*" = { status = "native" }
+
+["mob.stages"]
+since = "2.0"
+description = "成長の段。体の大きさ、当たり判定、体力、影が変わる"
+# バニラの大きさの属性は 1.20.5 からなので使わず、どの版でも、体の大きさを返すメソッドを上書きする
+"forge 1.15" = { status = "unsupported" }
+"*" = { status = "adapted" }
+
+["mob.orders"]
+since = "2.0"
+description = "独自の生き物への、歩け、止まれの指示"
+"forge 1.15" = { status = "unsupported" }
+"*" = { status = "native" }
+
+["mob.combat"]
+since = "2.0"
+description = "独自の生き物が殴ること、攻撃してよい相手か、倒されたときに落とす物"
+"forge 1.15" = { status = "unsupported" }
+"neoforge 1.21" = { status = "limited", notes = ["この版の NeoForge の不具合で、無敵の時間に前より大きいダメージを受けると、差ではなく全部が減る"] }
+"neoforge 1.21.2" = { status = "limited", notes = ["この版の NeoForge の不具合で、無敵の時間に前より大きいダメージを受けると、差ではなく全部が減る"] }
+"*" = { status = "native" }
+
+["mob.ride"]
+since = "2.0"
+description = "独自の生き物に乗ることと、乗って飛ぶこと"
+"forge 1.15" = { status = "unsupported" }
+# 動きはサーバーが計算するので、通信の遅れの分だけ操作が遅れる。notes は limited の行にだけ書ける
+"*" = { status = "adapted" }
+
+["entity.dropped-items"]
+since = "2.0"
+description = "範囲内に落ちているアイテムの回収"
+"*" = { status = "native" }
+
+["particle.dust"]
+since = "2.0"
+description = "色の付いた粉の粒子"
+"*" = { status = "native" }
+# 個数を 1 以上にすると色を運べないので、1 粒ずつ送る
+"1.12.2" = { status = "adapted" }
+
+["render.beam"]
+since = "2.0"
+description = "ブロックから出す光線"
+"*" = { status = "adapted" }
+
+["world.fluid"]
+since = "2.0"
+description = "水源と溶岩源を置くことと、取り除くこと"
+"*" = { status = "native" }
+
+["world.sky"]
+since = "2.0"
+description = "時刻、空が見えるか、雨、ワールドの種"
+"*" = { status = "native" }
+
+["world.break"]
+since = "2.0"
+description = "ブロックを壊して、中身を落とす"
+"*" = { status = "native" }
+
+["world.grow"]
+since = "2.0"
+description = "骨粉と同じ効果"
+"*" = { status = "native" }
+
+["item.tooltip"]
+since = "2.0"
+description = "アイテムの説明"
+"*" = { status = "native" }
+
+["world-data.owner"]
+since = "2.0"
+description = "持ち主の UUID ごとの、ワールドに保存するデータ"
+"*" = { status = "native" }
+
+["world-data.chunk"]
+since = "2.0"
+description = "チャンクごとの、ワールドに保存するデータ"
+"*" = { status = "native" }
+
+["world.time"]
+since = "2.0"
+description = "ワールドが動いた tick の数"
+"*" = { status = "native" }
+
+["values.table"]
+since = "2.0"
+description = "アイテムと生き物ごとの値の表"
+# 機械のレシピと同じ道で読む。データパックで変えられるかは recipe.machine.datapack と同じ
+"*" = { status = "emulated" }
+
+["projectile"]
+since = "2.0"
+description = "まっすぐ飛ぶ弾の登録、保存、見た目"
+# 動きと当たりは前提MODが計算する
+"*" = { status = "adapted" }

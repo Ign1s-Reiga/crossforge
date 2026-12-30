@@ -1,0 +1,4 @@
+item.testmod.hammer.name=ハンマー
+tile.testmod.bell.name=ベル
+entity.testmod.fowl.name=ニワトリ
+message.testmod.hit=%s を叩いた

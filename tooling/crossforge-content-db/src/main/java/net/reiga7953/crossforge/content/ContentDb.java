@@ -1,5 +1,6 @@
 package net.reiga7953.crossforge.content;
 
+import net.reiga7953.crossforge.project.Targets;
 import org.tomlj.Toml;
 import org.tomlj.TomlParseResult;
 import org.tomlj.TomlTable;
@@ -12,35 +13,69 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
  * コンテンツID対応表（設計書 9 章）。中立ID "cf:..." から各ターゲットでの表現を引く。
- * ターゲットは表の列なので、増えてもこのクラスは変わらない。
+ * 行には、"cf:" をターゲットの名前空間に替えただけでは済まない範囲だけが書いてある。
  */
 public final class ContentDb {
     /** 表の種類。 */
     public enum Kind {
-        ITEM("items"), GROUP("groups"), SOUND("sounds");
+        ITEM("items", "item"), GROUP("groups", "tag"), SOUND("sounds", "sound"), BLOCK("blocks", "block"), EFFECT("effects", "effect"),
+        ENTITY("entities", "entity");
 
         private final String file;
+        private final String key;
 
-        Kind(String file) {
+        Kind(String file, String key) {
             this.file = file;
+            this.key = key;
         }
     }
 
-    public record ItemRef(String item) {
+    /** @param meta 種類を分けるメタデータ値。1.12.2 で種類の分かれているアイテムだけが持ち、ほかは null */
+    public record ItemRef(String item, Long meta) {
+        /** 種類まで含めた ID。CrossItemStack.itemId() と同じで、メタデータ値が 0 でなければ "minecraft:planks/4" のように付ける。 */
+        public String id() {
+            return meta == null || meta == 0 ? item : item + "/" + meta;
+        }
     }
 
-    /** 素材の総称。ターゲットでのタグの名前を持つ。 */
-    public record GroupRef(String tag) {
+    /**
+     * 素材の総称。ターゲットでのタグの名前を持つ。1.12.2 では鉱石辞書の名前。
+     *
+     * @param vanilla バニラに当てはまるアイテムがあるか。無ければ、ほかの MOD が登録したときだけ使える
+     */
+    public record GroupRef(String tag, boolean vanilla) {
+        /** 名前空間の付いた ID。鉱石辞書の名前は大文字を含むので、小文字にして "ore:ingotiron" と書く。 */
+        public String id() {
+            return tag.contains(":") ? tag : "ore:" + tag.toLowerCase(Locale.ROOT);
+        }
     }
+
+    /**
+     * バニラのブロック。
+     *
+     * @param states 同じ ID の別のブロックと区別する、状態の名前と値。1.12.2 で種類の分かれているブロックだけが持ち、ほかは空
+     */
+    public record BlockRef(String block, Map<String, String> states) {
+        /** ID と状態を空白で区切った 1 行。例: {@code minecraft:stonebrick variant=stonebrick} */
+        public String text() {
+            return states.entrySet().stream().map(state -> " " + state.getKey() + "=" + state.getValue()).sorted().collect(Collectors.joining("", block, ""));
+        }
+    }
+
+    /** {@link #family} に当てはめる総称。材料の名前は、Id のパスの 1 区切りと同じ形。 */
+    private static final Pattern FAMILY = Pattern.compile("cf:[a-z0-9_]+/[a-z0-9_]+");
 
     private final Map<Kind, TomlTable> tables = new EnumMap<>(Kind.class);
 
@@ -63,20 +98,64 @@ public final class ContentDb {
     }
 
     public Optional<ItemRef> item(String neutralId, String target) {
-        return find(Kind.ITEM, neutralId, target).map(t -> new ItemRef(t.getString("item")));
+        return find(Kind.ITEM, neutralId, target)
+                .map(id -> new ItemRef(id, cell(Kind.ITEM, neutralId, target).map(cell -> cell.getLong("meta")).orElse(null)));
     }
 
     public Optional<GroupRef> group(String neutralId, String target) {
-        return find(Kind.GROUP, neutralId, target).map(t -> new GroupRef(t.getString("tag")));
+        if (row(Kind.GROUP, neutralId) == null || neutralId.endsWith("*")) {
+            return family(neutralId).flatMap(family -> find(Kind.GROUP, family, target))
+                    .map(tag -> new GroupRef(tag.replace("*", tag.contains(":") ? material(neutralId) : camel(material(neutralId))), false));
+        }
+        return find(Kind.GROUP, neutralId, target)
+                .map(tag -> new GroupRef(tag, cell(Kind.GROUP, neutralId, target).map(cell -> cell.getBoolean("vanilla")).orElse(true)));
+    }
+
+    /** 表に無い材料の総称に当てはまる、"cf:ingots/*" のような行。無ければ空。 */
+    private Optional<String> family(String neutralId) {
+        return Optional.of(neutralId).filter(id -> FAMILY.matcher(id).matches())
+                .map(id -> id.substring(0, id.indexOf('/')) + "/*").filter(family -> row(Kind.GROUP, family) != null);
+    }
+
+    private static String material(String neutralId) {
+        return neutralId.substring(neutralId.indexOf('/') + 1);
+    }
+
+    /** red_alloy を、鉱石辞書の書き方の RedAlloy にする。 */
+    private static String camel(String name) {
+        return Stream.of(name.split("_")).filter(word -> !word.isEmpty())
+                .map(word -> word.substring(0, 1).toUpperCase(Locale.ROOT) + word.substring(1)).collect(Collectors.joining());
+    }
+
+    /** 総称の行の、ターゲットでの名前。"cf:ingots/*" の行なら、* を材料に替える前の形。 */
+    Optional<String> template(String neutralId, String target) {
+        return find(Kind.GROUP, neutralId, target);
     }
 
     public Optional<String> sound(String neutralId, String target) {
-        return find(Kind.SOUND, neutralId, target).map(t -> t.getString("sound"));
+        return find(Kind.SOUND, neutralId, target);
+    }
+
+    public Optional<String> effect(String neutralId, String target) {
+        return find(Kind.EFFECT, neutralId, target);
+    }
+
+    public Optional<String> entity(String neutralId, String target) {
+        return find(Kind.ENTITY, neutralId, target);
+    }
+
+    public Optional<BlockRef> block(String neutralId, String target) {
+        return find(Kind.BLOCK, neutralId, target).map(id -> {
+            Map<String, String> states = new TreeMap<>();
+            cell(Kind.BLOCK, neutralId, target).map(cell -> cell.getTable("states"))
+                    .ifPresent(table -> table.keySet().forEach(name -> states.put(name, table.getString(name))));
+            return new BlockRef(id, states);
+        });
     }
 
     /** ターゲットを問わず、表に行があるか。無い ID と、片方に無い ID の診断を分けるために使う。 */
     public boolean knows(String neutralId, Set<Kind> kinds) {
-        return kinds.stream().anyMatch(kind -> row(kind, neutralId) != null);
+        return kinds.stream().anyMatch(kind -> row(kind, neutralId) != null && !neutralId.endsWith("*")) || kinds.contains(Kind.GROUP) && family(neutralId).isPresent();
     }
 
     /**
@@ -86,7 +165,7 @@ public final class ContentDb {
     public Optional<String> suggest(String id, Set<Kind> kinds) {
         for (Kind kind : kinds) {
             Optional<String> exact = tables.get(kind).keySet().stream()
-                    .filter(neutralId -> cells(kind, neutralId).anyMatch(cell -> id.equals(name(kind, cell))))
+                    .filter(neutralId -> Targets.ids().stream().anyMatch(target -> find(kind, neutralId, target).filter(id::equals).isPresent()))
                     .findFirst();
             if (exact.isPresent()) {
                 return exact;
@@ -95,7 +174,7 @@ public final class ContentDb {
         String path = id.substring(id.indexOf(':') + 1);
         record Candidate(String neutralId, int distance) {
         }
-        return kinds.stream().flatMap(kind -> tables.get(kind).keySet().stream())
+        return kinds.stream().flatMap(kind -> tables.get(kind).keySet().stream()).filter(neutralId -> !neutralId.endsWith("*"))
                 .map(neutralId -> new Candidate(neutralId, distance(path, neutralId.substring(neutralId.indexOf(':') + 1))))
                 .filter(candidate -> candidate.distance() <= Math.max(1, path.length() / 4))
                 .min(Comparator.comparingInt(Candidate::distance)).map(Candidate::neutralId);
@@ -120,45 +199,53 @@ public final class ContentDb {
         return tables.get(kind).getTable(List.of(neutralId));
     }
 
-    private Stream<TomlTable> cells(Kind kind, String neutralId) {
-        TomlTable row = row(kind, neutralId);
-        return row.keySet().stream().map(target -> row.getTable(List.of(target)));
+    /** ターゲットに合う範囲に書いてあるもの。 */
+    private Optional<TomlTable> cell(Kind kind, String neutralId, String target) {
+        return Targets.pick(row(kind, neutralId).toMap(), target).map(TomlTable.class::cast);
     }
 
-    private Optional<TomlTable> find(Kind kind, String neutralId, String target) {
-        return Optional.ofNullable(row(kind, neutralId)).map(row -> row.getTable(List.of(target)))
-                .filter(cell -> !cell.getBoolean("unsupported", () -> false));
+    /** ターゲットでの ID。行が無いか、そのターゲットに無ければ空。 */
+    private Optional<String> find(Kind kind, String neutralId, String target) {
+        if (row(kind, neutralId) == null) {
+            return Optional.empty();
+        }
+        TomlTable cell = cell(kind, neutralId, target).orElse(null);
+        if (cell == null) {
+            Object namespace = kind == Kind.GROUP ? Targets.rule("tag-namespace", target) : "minecraft";
+            return Optional.of(namespace + neutralId.substring(neutralId.indexOf(':')));
+        }
+        if (cell.getBoolean("unsupported", () -> false)) {
+            return Optional.empty();
+        }
+        return Optional.of(cell.getString(cell.contains("oredict") ? "oredict" : kind.key, () -> {
+            throw new IllegalStateException(kind.file + ".toml の " + neutralId + " に " + kind.key + " も unsupported もありません");
+        }));
     }
 
-    /** ターゲットでの ID。そのターゲットに無ければ null。 */
-    private static String name(Kind kind, TomlTable cell) {
-        return switch (kind) {
-            case ITEM -> cell.getString("item");
-            case GROUP -> cell.getString("tag");
-            case SOUND -> cell.getString("sound");
-        };
-    }
-
+    /** すべての中立ID。テストで使う。 */
     Map<Kind, TomlTable> tables() {
         return tables;
     }
 
     /**
      * 適合性テストが実物と照合するための一覧を、ターゲットごとに書き出す。1 行は「種類、中立ID、ターゲットでの ID」のタブ区切り。
-     * 引数: 出力先のリソースフォルダ
+     * バニラに無いものは含めない。引数: 出力先のリソースフォルダ
      */
     public static void main(String[] args) throws IOException {
         ContentDb db = new ContentDb();
-        Map<String, StringBuilder> lists = new TreeMap<>();
-        db.tables.forEach((kind, table) -> table.keySet().forEach(neutralId -> {
-            TomlTable row = db.row(kind, neutralId);
-            row.keySet().forEach(target -> db.find(kind, neutralId, target)
-                    .ifPresent(cell -> lists.computeIfAbsent(target, t -> new StringBuilder())
-                            .append(String.join("\t", kind.name(), neutralId, name(kind, cell))).append('\n')));
-        }));
         Path dir = Files.createDirectories(Path.of(args[0], "crossforge", "content"));
-        for (Map.Entry<String, StringBuilder> list : lists.entrySet()) {
-            Files.writeString(dir.resolve(list.getKey() + ".tsv"), list.getValue());
+        for (String target : Targets.ids()) {
+            StringBuilder list = new StringBuilder();
+            db.tables.forEach((kind, table) -> table.keySet().forEach(neutralId -> (switch (kind) {
+                // 種類の分かれているアイテムは、0 でもメタデータ値を付ける。照合で、分かれていないアイテムと区別するため
+                case ITEM -> db.item(neutralId, target).map(item -> item.meta() == null ? item.item() : item.item() + "/" + item.meta());
+                case GROUP -> db.group(neutralId, target).filter(GroupRef::vanilla).map(GroupRef::tag);
+                case SOUND -> db.sound(neutralId, target);
+                case BLOCK -> db.block(neutralId, target).map(BlockRef::text);
+                case EFFECT -> db.effect(neutralId, target);
+                case ENTITY -> db.entity(neutralId, target);
+            }).ifPresent(id -> list.append(String.join("\t", kind.name(), neutralId, id)).append('\n'))));
+            Files.writeString(dir.resolve(target + ".tsv"), list);
         }
     }
 }

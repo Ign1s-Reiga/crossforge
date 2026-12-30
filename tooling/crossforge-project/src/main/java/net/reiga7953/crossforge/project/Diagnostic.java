@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -16,6 +17,8 @@ import java.util.stream.Stream;
  */
 public record Diagnostic(Severity severity, String code, String message, String location, List<String> help) {
     private static final Pattern LINE = Pattern.compile("(.+):(\\d+)");
+    /** {@link #text} の形。 */
+    private static final Pattern RENDERED = Pattern.compile("(?m)^(error|warning)\\[(CF\\d+)]: (.+)\\R  --> (.+)((?:\\R *(?:\\d+ )?\\|.*)*)((?:\\R   = .+)+)");
 
     public enum Severity {
         ERROR, WARNING
@@ -27,6 +30,12 @@ public record Diagnostic(Severity severity, String code, String message, String 
 
     public static Diagnostic warning(String code, String message, String location, String help, String... moreHelp) {
         return new Diagnostic(Severity.WARNING, code, message, location, list(help, moreHelp));
+    }
+
+    /** {@link #render} か {@link #toString} の出力が混ざった、別のプロセスの出力から読み戻す。 */
+    public static List<Diagnostic> parse(String output) {
+        return RENDERED.matcher(output).results().map(found -> new Diagnostic(Severity.valueOf(found.group(1).toUpperCase(Locale.ROOT)),
+                found.group(2), found.group(3), found.group(4), found.group(6).trim().lines().map(line -> line.trim().substring(2)).toList())).toList();
     }
 
     private static List<String> list(String first, String... more) {

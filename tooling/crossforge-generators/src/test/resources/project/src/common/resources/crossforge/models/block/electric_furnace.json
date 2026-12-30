@@ -1,0 +1,5 @@
+{
+  "type": "crossforge:cube",
+  "texture": "testmod:metal_side",
+  "textures": { "north": "testmod:electric_furnace_front", "up": "testmod:metal_top", "down": "testmod:metal_top" }
+}

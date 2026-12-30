@@ -1,0 +1,4 @@
+{
+  "type": "crossforge:handheld",
+  "layers": ["testmod:hammer", "testmod:hammer_head"]
+}

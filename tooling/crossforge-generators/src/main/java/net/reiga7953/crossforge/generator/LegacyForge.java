@@ -3,13 +3,13 @@ package net.reiga7953.crossforge.generator;
 import java.util.List;
 
 /**
- * ModDevGradle の legacyforge プラグイン（Forge 1.17 から 1.20.1）。開発時の名前と実行時の名前（SRG）が違うので、
- * 配るのは名前を変換した JAR。開発環境で動かすときは、ランタイムも開発時の名前の JAR（classifier が dev）を使う。
+ * ModDevGradle の legacyforge プラグイン（NeoForge 1.20.1）。開発時の名前と実行時の名前（SRG）が違うので、
+ * 配るのは名前を変換した JAR。開発環境で動かすときは、逆に、ランタイムの名前を開発時のものに戻す（modRuntimeOnly）。
  */
 record LegacyForge() implements PlatformBuild.Toolchain {
     @Override
     public List<String> settings() {
-        return List.of("forge");
+        return List.of("neoforge");
     }
 
     @Override
@@ -26,7 +26,7 @@ record LegacyForge() implements PlatformBuild.Toolchain {
     public String configuration(Generation gen) {
         return Templates.fill("""
                 legacyForge {
-                    version = "{{minecraft}}-{{forge}}"
+                    enable { neoForgeVersion = "{{minecraft}}-{{neoforge}}" }
                     runs {
                         create("client") { client() }
                         create("server") { server() }
@@ -37,17 +37,17 @@ record LegacyForge() implements PlatformBuild.Toolchain {
                 }
                 """,
                 "minecraft", gen.minecraftVersion(),
-                "forge", PlatformBuild.required(gen, "forge"),
+                "neoforge", PlatformBuild.required(gen, "neoforge"),
                 "id", gen.project().id());
     }
 
     @Override
     public String productionJar() {
-        return "reobfJar";
+        return "tasks.named<org.gradle.api.tasks.bundling.AbstractArchiveTask>(\"reobfJar\").flatMap { it.archiveFile }";
     }
 
     @Override
-    public String runtimeClassifier() {
-        return "dev";
+    public String runtimeDependency(String notation) {
+        return "\"modRuntimeOnly\"(\"" + notation + "\")";
     }
 }

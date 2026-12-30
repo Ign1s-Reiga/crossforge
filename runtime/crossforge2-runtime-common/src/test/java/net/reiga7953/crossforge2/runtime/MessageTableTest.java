@@ -6,6 +6,7 @@ import net.reiga7953.crossforge2.api.network.MessageReader;
 import net.reiga7953.crossforge2.api.network.MessageToClient;
 import net.reiga7953.crossforge2.api.network.MessageToServer;
 import net.reiga7953.crossforge2.api.network.Networking;
+import net.reiga7953.crossforge2.api.world.BlockPosition;
 import net.reiga7953.crossforge2.api.world.CrossPlayer;
 import net.reiga7953.crossforge2.api.world.CrossWorld;
 import net.reiga7953.crossforge2.api.world.Position;
@@ -124,7 +125,7 @@ class MessageTableTest {
         assertThrows(IllegalArgumentException.class, () -> toClient.sendToAll(new String(text) + "a"));
     }
 
-    static final class FakePlayer implements CrossPlayer {
+    static final class FakePlayer extends UnusedPlayer {
         @Override
         public UUID uuid() {
             return new UUID(0, 0);
@@ -138,6 +139,11 @@ class MessageTableTest {
         @Override
         public Position position() {
             return Position.of(0, 0, 0);
+        }
+
+        @Override
+        public boolean mayEdit(BlockPosition pos) {
+            return true;
         }
     }
 }

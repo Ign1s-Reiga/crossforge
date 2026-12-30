@@ -15,9 +15,13 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * 実際のクライアントを dedicated server につなぎ、メッセージを往復させる手順。
@@ -26,18 +30,60 @@ import java.util.Map;
 public final class TckNetwork {
     /** true のとき、サーバーはふだんの手順を実行せず、クライアントを待つ。 */
     public static final boolean ENABLED = Boolean.getBoolean("crossforge.tck.network");
-    /** クライアントを終了する処理。ターゲットごとのクライアント側が設定する。 */
-    public static Runnable quit;
 
     private static final Map<String, Object> SEEN = new LinkedHashMap<>();
+    /** {@link TckClientLiving} の結果。 */
+    private static final Map<String, Object> LIVING = new LinkedHashMap<>();
+    /** クライアント側だけで使う。{@link #opened} が届いたときに開いていた画面。 */
+    private static final List<String> OPENED = new ArrayList<>();
+    /** {@link TckClientNature} の結果。 */
+    private static final Map<String, Object> NATURE = new LinkedHashMap<>();
+    /** {@link TckClientMobs} の結果。 */
+    private static final Map<String, Object> MOBS = new LinkedHashMap<>();
+    /** {@link TckClientGear} の結果。 */
+    private static final Map<String, Object> GEAR = new LinkedHashMap<>();
+    /** {@link TckClientProjectiles} の結果。 */
+    private static final Map<String, Object> PROJECTILES = new LinkedHashMap<>();
+    /** {@link TckClientEquipment} の結果。 */
+    private static final Map<String, Object> EQUIPMENT = new LinkedHashMap<>();
     private static Thread mainThread;
+    /** サーバー側だけにある。 */
+    private static TckHost host;
+    /** クライアント側だけにある。 */
+    private static TckClient client;
+    /** クライアントの tick をまたぐ手順。始まる前と終わったあとは null。 */
+    private static TckSteps steps;
+    /** サーバーの返事が届いたら呼ぶ処理。 */
+    private static Runnable answered;
     private static MessageToServer<String> start;
     private static MessageToServer<String[]> report;
     private static MessageToServer<String> fail;
+    private static MessageToServer<String> screens;
+    private static MessageToServer<String> machines;
+    private static MessageToServer<String> ping;
+    private static MessageToServer<String> living;
+    private static MessageToServer<String[]> reportLiving;
+    private static MessageToServer<String> nature;
+    private static MessageToServer<String[]> reportNature;
+    private static MessageToServer<String> mobs;
+    private static MessageToServer<String[]> reportMobs;
+    private static MessageToServer<String> gear;
+    private static MessageToServer<String[]> reportGear;
+    private static MessageToServer<String> projectiles;
+    private static MessageToServer<String[]> reportProjectiles;
+    private static MessageToServer<String> equipment;
+    private static MessageToServer<String[]> reportEquipment;
+    private static MessageToServer<String> ride;
     private static MessageToServer<String> finish;
     private static MessageToClient<Sample> sample;
     private static MessageToClient<String> last;
+    private static MessageToClient<String> pong;
+    private static MessageToClient<String> opened;
     private static MessageToClient<String> bye;
+    /** サーバー側だけにある。次に抜けるクライアントは、つなぎ直す。 */
+    static boolean rejoins;
+    /** {@link TckClientMachines} が、サーバーの地形を待つのに使う。 */
+    static MessageToClient<String> settled;
 
     private TckNetwork() {
     }
@@ -45,13 +91,36 @@ public final class TckNetwork {
     static void register(Networking net) {
         MessageCodec<String> text = MessageCodec.of((value, out) -> out.writeString(value), MessageReader::readString);
         start = net.toServer("start", text, TckNetwork::onStart);
-        report = net.toServer("report", MessageCodec.of((value, out) -> {
+        MessageCodec<String[]> pair = MessageCodec.of((value, out) -> {
             out.writeString(value[0]);
             out.writeString(value[1]);
-        }, in -> new String[] {in.readString(), in.readString()}), (value, ctx) -> SEEN.put(value[0], value[1]));
+        }, in -> new String[] {in.readString(), in.readString()});
+        report = net.toServer("report", pair, (value, ctx) -> SEEN.put(value[0], value[1]));
+        reportLiving = net.toServer("report_living", pair, (value, ctx) -> LIVING.put(value[0], value[1]));
+        living = net.toServer("living", text, (value, ctx) -> TckClientLiving.answer(host, LIVING, value, ctx));
+        reportNature = net.toServer("report_nature", pair, (value, ctx) -> NATURE.put(value[0], value[1]));
+        nature = net.toServer("nature", text, (value, ctx) -> TckClientNature.answer(host, NATURE, value, ctx));
+        reportMobs = net.toServer("report_mobs", pair, (value, ctx) -> MOBS.put(value[0], value[1]));
+        mobs = net.toServer("mobs", text, (value, ctx) -> TckClientMobs.answer(host, NATURE, value, ctx));
+        reportGear = net.toServer("report_gear", pair, (value, ctx) -> GEAR.put(value[0], value[1]));
+        gear = net.toServer("gear", text, (value, ctx) -> TckClientGear.answer(host, GEAR, value, ctx));
+        reportProjectiles = net.toServer("report_projectiles", pair, (value, ctx) -> PROJECTILES.put(value[0], value[1]));
+        projectiles = net.toServer("projectiles", text, (value, ctx) -> TckClientProjectiles.answer(host, PROJECTILES, value, ctx));
+        reportEquipment = net.toServer("report_equipment", pair, (value, ctx) -> EQUIPMENT.put(value[0], value[1]));
+        equipment = net.toServer("equipment", text, (value, ctx) -> TckClientEquipment.answer(host, EQUIPMENT, value, ctx));
+        ride = net.toServer("ride", text, (value, ctx) -> TckClientRide.answer(host, MOBS, value, ctx));
         fail = net.toServer("fail", text, (value, ctx) -> {
             throw new IllegalStateException("適合性テストがわざと出した例外です: " + value);
         });
+        screens = net.toServer("screens", text, (value, ctx) -> {
+            if (TckSuite.FOUND != null) {
+                TckSuite.FOUND.on(host, SEEN).answer(value, ctx.player().name());
+            } else {
+                TckClientScreens.answer(host, SEEN, value, ctx);
+            }
+        });
+        machines = net.toServer("machines", text, (value, ctx) -> TckClientMachines.answer(host, SEEN, value, ctx));
+        ping = net.toServer("ping", text, (value, ctx) -> pong.send(ctx.player(), value));
         finish = net.toServer("finish", text, TckNetwork::onFinish);
         sample = net.toClient("sample", new SampleCodec(), (value, ctx) -> {
             report.send(new String[] {"client.context", describe(ctx)});
@@ -61,18 +130,44 @@ public final class TckNetwork {
             report.send(new String[] {"client.sendsFromOtherThread", codeOnOtherThread(() -> report.send(new String[] {"client.sentFromOtherThread", ""}))});
         });
         last = net.toClient("last", text, TckNetwork::onLast);
-        bye = net.toClient("bye", text, (value, ctx) -> quit.run());
+        pong = net.toClient("pong", text, (value, ctx) -> answered.run());
+        settled = net.toClient("settled", text, (value, ctx) -> TckClientMachines.settled = true);
+        opened = net.toClient("opened", text, (value, ctx) -> OPENED.add(client.screenTitle()));
+        bye = net.toClient("bye", text, (value, ctx) -> client.quit());
     }
 
-    /** クライアントのメインスレッドで、ワールドに入ったあとに 1 回呼ぶ。 */
-    public static void start() {
-        mainThread = Thread.currentThread();
-        start.send("go");
+    /** クライアントの tick ごとに、ワールドに入ってから呼ぶ。 */
+    public static void clientTick(Supplier<TckClient> game) {
+        if (client == null) {
+            client = game.get();
+            mainThread = Thread.currentThread();
+            if (TckSuite.FOUND != null) {
+                steps = clientSteps();
+                TckSuite.FOUND.client(steps, client, screens::send, TckNetwork::report);
+                steps.then(() -> finish.send("done"));
+            } else {
+                start.send("go");
+            }
+        }
+        // 画面が閉じるたびに、ゲームがつかみ直す
+        client.releaseMouse();
+        if (steps != null && steps.tick()) {
+            steps = null;
+        }
     }
 
-    /** サーバーのメインスレッドを覚えておく。 */
-    public static void serverStarted() {
+    /** サーバーのメインスレッドで、起動したときに呼ぶ。 */
+    public static void serverStarted(TckHost started) {
+        host = started;
+        TckScenario.stopSpawning(host);
         mainThread = Thread.currentThread();
+    }
+
+    /** クライアントが抜けたときに、サーバーのメインスレッドで呼ぶ。 @return サーバーを止めるか */
+    public static boolean ends() {
+        boolean ends = !rejoins;
+        rejoins = false;
+        return ends;
     }
 
     private static void onStart(String value, MessageContext ctx) {
@@ -93,7 +188,42 @@ public final class TckNetwork {
         char[] longest = new char[29000];
         Arrays.fill(longest, 'x');
         report.send(new String[] {"client.longest", new String(longest)});
-        finish.send("done");
+        steps = clientSteps();
+        TckClientScreens opener = new TckClientScreens(client, screens::send, TckNetwork::report);
+        opener.steps(steps);
+        TckClientMachines blocks = new TckClientMachines(client, opener, machines::send, TckNetwork::report);
+        blocks.steps(steps);
+        if (client.checksLiving()) {
+            new TckClientLiving(client, opener, living::send, (key, seen) -> reportLiving.send(new String[] {key, seen})).steps(steps);
+        }
+        new TckClientNature(client, opener, blocks, nature::send, (key, seen) -> reportNature.send(new String[] {key, seen})).steps(steps);
+        new TckClientMobs(client, blocks, mobs::send, (key, seen) -> reportMobs.send(new String[] {key, seen})).steps(steps);
+        new TckClientGear(client, opener, gear::send, (key, seen) -> reportGear.send(new String[] {key, seen})).steps(steps);
+        new TckClientProjectiles(client, projectiles::send, (key, seen) -> reportProjectiles.send(new String[] {key, seen})).steps(steps);
+        new TckClientEquipment(client, opener, equipment::send, (key, seen) -> reportEquipment.send(new String[] {key, seen})).steps(steps);
+        new TckClientRide(client, ride::send, (key, seen) -> reportMobs.send(new String[] {key, seen})).steps(steps);
+        steps.then(() -> finish.send("done"));
+    }
+
+    private static TckSteps clientSteps() {
+        return new TckSteps(then -> {
+            answered = then;
+            ping.send("");
+        });
+    }
+
+    /** サーバーで、画面を開いた直後に呼ぶ。 */
+    static void sendOpened(MessageContext ctx) {
+        opened.send(ctx.player(), "");
+    }
+
+    /** クライアントで、{@link #sendOpened} が届くたびに開いていた画面。 */
+    static String opened() {
+        return String.join(", ", OPENED);
+    }
+
+    private static void report(String key, String value) {
+        report.send(new String[] {key, value});
     }
 
     private static void onFinish(String value, MessageContext ctx) {
@@ -101,7 +231,18 @@ public final class TckNetwork {
         SEEN.put("server.finished", value);
         try {
             Path results = Files.createDirectories(Paths.get("tck-results"));
+            // 液体と画面の部品は、まだ使えないターゲットがあるので分ける
+            Map<String, Object> fluids = new LinkedHashMap<>(SEEN);
+            fluids.keySet().removeIf(key -> !key.contains(".mixer."));
+            SEEN.keySet().removeAll(fluids.keySet());
             TckScenario.write(results.resolve("network.json"), SEEN);
+            TckScenario.write(results.resolve("network-fluids.json"), fluids);
+            TckScenario.write(results.resolve("living-network.json"), LIVING);
+            TckScenario.write(results.resolve("nature-network.json"), NATURE);
+            TckScenario.write(results.resolve("mobs-network.json"), MOBS);
+            TckScenario.write(results.resolve("gear-network.json"), GEAR);
+            TckScenario.write(results.resolve("projectiles-network.json"), PROJECTILES);
+            TckScenario.write(results.resolve("equipment-network.json"), EQUIPMENT);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

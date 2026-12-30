@@ -11,12 +11,26 @@ import java.util.Arrays;
  * 窓口を動的プロキシで包むため、backend 側の実装は要らない。呼び出しが遅くなるので、開発中だけ使う。
  */
 final class EventScope implements AutoCloseable {
+    /** このスレッドで処理中の、検査する範囲。 */
+    private static final ThreadLocal<EventScope> CURRENT = new ThreadLocal<>();
+
     private final RuntimeWarnings warnings;
+    /** イベントの中で起きたイベントなら、外側の範囲。 */
+    private final EventScope outer = CURRENT.get();
     private volatile boolean closed;
 
-    /** @param warnings 検査しない場合は null */
+    /** @param warnings 検査しない場合は null。検査するなら、必ず同じスレッドで閉じる */
     EventScope(RuntimeWarnings warnings) {
         this.warnings = warnings;
+        if (warnings != null) {
+            CURRENT.set(this);
+        }
+    }
+
+    /** 処理中のイベントの範囲でだけ有効にする。検査していないか、イベントの外なら、そのまま返す。 */
+    static <T> T bindToCurrent(Class<T> type, T wrapper) {
+        EventScope current = CURRENT.get();
+        return current == null ? wrapper : current.bind(type, wrapper);
     }
 
     <T> T bind(Class<T> type, T wrapper) {
@@ -27,6 +41,9 @@ final class EventScope implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
+        if (warnings != null) {
+            CURRENT.set(outer);
+        }
     }
 
     /** backend が受け取れるのは自分で作った窓口だけなので、引数に渡すときはプロキシを外す。 */
@@ -38,6 +55,12 @@ final class EventScope implements AutoCloseable {
         return argument;
     }
 
+    /** 窓口を渡した範囲。検査していない窓口なら null。 */
+    static EventScope of(Object wrapper) {
+        InvocationHandler handler = Proxy.isProxyClass(wrapper.getClass()) ? Proxy.getInvocationHandler(wrapper) : null;
+        return handler instanceof Bound ? ((Bound) handler).scope() : null;
+    }
+
     private final class Bound implements InvocationHandler {
         private final Class<?> type;
         private final Object wrapper;
@@ -45,6 +68,10 @@ final class EventScope implements AutoCloseable {
         Bound(Class<?> type, Object wrapper) {
             this.type = type;
             this.wrapper = wrapper;
+        }
+
+        EventScope scope() {
+            return EventScope.this;
         }
 
         @Override

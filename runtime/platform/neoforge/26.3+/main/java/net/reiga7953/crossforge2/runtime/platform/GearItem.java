@@ -1,0 +1,23 @@
+package net.reiga7953.crossforge2.runtime.platform;
+
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.reiga7953.crossforge2.api.registry.ItemDef;
+import net.reiga7953.crossforge2.spi.GearCore;
+
+import java.util.function.Consumer;
+
+/** 性能がデータで決まる道具と武器。 */
+final class GearItem extends ComponentGear {
+    /** 作業台と砥石で、2 つを合わせて直せないようにする。 */
+    GearItem(Properties properties, ItemDef def, GearCore core) {
+        super(properties.setNoCombineRepair(), def, core);
+    }
+
+    /** @return ゲームに減らさせる分。いつも 0 */
+    @Override
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T user, Consumer<ItemStack> onBroken) {
+        wear(stack, amount, user);
+        return 0;
+    }
+}

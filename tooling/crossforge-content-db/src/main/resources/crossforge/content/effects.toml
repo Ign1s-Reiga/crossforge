@@ -1,0 +1,11 @@
+# コンテンツID対応表（ポーション効果）。Entities.vanillaEffect に渡せるもの。
+#
+# - 中立ID、{} の意味、範囲の書き方は items.toml と同じ。
+# - 載せるのは、どのターゲットにもあるもの。すぐに効く instant_health と instant_damage は載せない（CrossLiving の heal と damage を使う）。
+
+"cf:haste" = {}
+"cf:resistance" = {}
+"cf:slowness" = {}
+"cf:speed" = {}
+"cf:strength" = {}
+"cf:weakness" = {}

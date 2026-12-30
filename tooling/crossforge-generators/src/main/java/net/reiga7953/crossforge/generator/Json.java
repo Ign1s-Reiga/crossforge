@@ -36,6 +36,16 @@ final class Json {
         return value.getAsString();
     }
 
+    /** supported に無い項目を、書き間違いとして記録する。 */
+    static void onlyKeys(Generation gen, NeutralResources.Resource resource, JsonObject json, String code, String... supported) {
+        for (String key : json.keySet()) {
+            if (!List.of(supported).contains(key)) {
+                gen.diagnostics().add(Diagnostic.error(code, "項目 \"" + key + "\" には対応していません", resource.at(key),
+                        "使える項目: " + String.join(", ", supported)));
+            }
+        }
+    }
+
     /** "type" が対応しているものかを調べる。違えば CF1303 を記録する。 */
     static boolean hasType(Generation gen, NeutralResources.Resource resource, JsonObject json, String... supported) {
         String type = string(gen, resource, json, "type");

@@ -1,0 +1,87 @@
+# コンテンツID対応表（ブロック）。Registrar.vanillaBlock に渡せるもの。構造の判定（BlockMatch.block）に使う。
+#
+# - 中立ID、{} の意味、範囲の書き方は items.toml と同じ。
+# - states は、1.12.2 で登録名を分け合っているブロックにだけ書く。種類を決める状態の名前と値で、判定はここまで比べる。
+# - 載せるのは、どのターゲットにもあり、ID と states だけで決まる建材と鉱石、ブロックを取り除くときに置く空気。水と溶岩は載せない（CrossWorld.placeFluid を使う）。
+# - cf:air は、置くためだけのもの。空気かどうかは BlockMatch.air() で調べる（cave_air と void_air にも合う）。
+
+"cf:acacia_log" = { "1.12.2" = { block = "minecraft:log2", states = { variant = "acacia" } } }
+"cf:acacia_planks" = { "1.12.2" = { block = "minecraft:planks", states = { variant = "acacia" } } }
+"cf:air" = {}
+"cf:andesite" = { "1.12.2" = { block = "minecraft:stone", states = { variant = "andesite" } } }
+"cf:bedrock" = {}
+"cf:birch_log" = { "1.12.2" = { block = "minecraft:log", states = { variant = "birch" } } }
+"cf:birch_planks" = { "1.12.2" = { block = "minecraft:planks", states = { variant = "birch" } } }
+"cf:bone_block" = {}
+"cf:bookshelf" = {}
+"cf:bricks" = { "1.12.2" = { block = "minecraft:brick_block" } }
+"cf:chiseled_quartz_block" = { "1.12.2" = { block = "minecraft:quartz_block", states = { variant = "chiseled" } } }
+"cf:chiseled_sandstone" = { "1.12.2" = { block = "minecraft:sandstone", states = { type = "chiseled_sandstone" } } }
+"cf:chiseled_stone_bricks" = { "1.12.2" = { block = "minecraft:stonebrick", states = { variant = "chiseled_stonebrick" } } }
+"cf:clay" = {}
+"cf:coal_block" = {}
+"cf:coal_ore" = {}
+"cf:coarse_dirt" = { "1.12.2" = { block = "minecraft:dirt", states = { variant = "coarse_dirt" } } }
+"cf:cobblestone" = {}
+"cf:cracked_stone_bricks" = { "1.12.2" = { block = "minecraft:stonebrick", states = { variant = "cracked_stonebrick" } } }
+"cf:crafting_table" = {}
+"cf:cut_sandstone" = { "1.12.2" = { block = "minecraft:sandstone", states = { type = "smooth_sandstone" } } }
+"cf:dark_oak_log" = { "1.12.2" = { block = "minecraft:log2", states = { variant = "dark_oak" } } }
+"cf:dark_oak_planks" = { "1.12.2" = { block = "minecraft:planks", states = { variant = "dark_oak" } } }
+"cf:dark_prismarine" = { "1.12.2" = { block = "minecraft:prismarine", states = { variant = "dark_prismarine" } } }
+"cf:diamond_block" = {}
+"cf:diamond_ore" = {}
+"cf:diorite" = { "1.12.2" = { block = "minecraft:stone", states = { variant = "diorite" } } }
+"cf:dirt" = { "1.12.2" = { block = "minecraft:dirt", states = { variant = "dirt" } } }
+"cf:emerald_block" = {}
+"cf:emerald_ore" = {}
+"cf:end_stone" = {}
+"cf:end_stone_bricks" = { "1.12.2" = { block = "minecraft:end_bricks" } }
+"cf:glass" = {}
+"cf:glowstone" = {}
+"cf:gold_block" = {}
+"cf:gold_ore" = {}
+"cf:granite" = { "1.12.2" = { block = "minecraft:stone", states = { variant = "granite" } } }
+"cf:grass_block" = { "1.12.2" = { block = "minecraft:grass" } }
+"cf:gravel" = {}
+"cf:ice" = {}
+"cf:iron_bars" = {}
+"cf:iron_block" = {}
+"cf:iron_ore" = {}
+"cf:jungle_log" = { "1.12.2" = { block = "minecraft:log", states = { variant = "jungle" } } }
+"cf:jungle_planks" = { "1.12.2" = { block = "minecraft:planks", states = { variant = "jungle" } } }
+"cf:lapis_block" = {}
+"cf:lapis_ore" = {}
+"cf:magma_block" = { "1.12.2" = { block = "minecraft:magma" } }
+"cf:mossy_cobblestone" = {}
+"cf:mossy_stone_bricks" = { "1.12.2" = { block = "minecraft:stonebrick", states = { variant = "mossy_stonebrick" } } }
+"cf:nether_bricks" = { "1.12.2" = { block = "minecraft:nether_brick" } }
+"cf:netherrack" = {}
+"cf:oak_log" = { "1.12.2" = { block = "minecraft:log", states = { variant = "oak" } } }
+"cf:oak_planks" = { "1.12.2" = { block = "minecraft:planks", states = { variant = "oak" } } }
+"cf:obsidian" = {}
+"cf:packed_ice" = {}
+"cf:podzol" = { "1.12.2" = { block = "minecraft:dirt", states = { variant = "podzol" } } }
+"cf:polished_andesite" = { "1.12.2" = { block = "minecraft:stone", states = { variant = "smooth_andesite" } } }
+"cf:polished_diorite" = { "1.12.2" = { block = "minecraft:stone", states = { variant = "smooth_diorite" } } }
+"cf:polished_granite" = { "1.12.2" = { block = "minecraft:stone", states = { variant = "smooth_granite" } } }
+"cf:prismarine" = { "1.12.2" = { block = "minecraft:prismarine", states = { variant = "prismarine" } } }
+"cf:prismarine_bricks" = { "1.12.2" = { block = "minecraft:prismarine", states = { variant = "prismarine_bricks" } } }
+"cf:purpur_block" = {}
+"cf:quartz_block" = { "1.12.2" = { block = "minecraft:quartz_block", states = { variant = "default" } } }
+"cf:red_nether_bricks" = { "1.12.2" = { block = "minecraft:red_nether_brick" } }
+"cf:red_sand" = { "1.12.2" = { block = "minecraft:sand", states = { variant = "red_sand" } } }
+"cf:redstone_block" = {}
+"cf:redstone_ore" = {}
+"cf:sand" = { "1.12.2" = { block = "minecraft:sand", states = { variant = "sand" } } }
+"cf:sandstone" = { "1.12.2" = { block = "minecraft:sandstone", states = { type = "sandstone" } } }
+"cf:sea_lantern" = {}
+"cf:slime_block" = { "1.12.2" = { block = "minecraft:slime" } }
+"cf:snow" = { "1.12.2" = { block = "minecraft:snow_layer" } }
+"cf:snow_block" = { "1.12.2" = { block = "minecraft:snow" } }
+"cf:soul_sand" = {}
+"cf:spruce_log" = { "1.12.2" = { block = "minecraft:log", states = { variant = "spruce" } } }
+"cf:spruce_planks" = { "1.12.2" = { block = "minecraft:planks", states = { variant = "spruce" } } }
+"cf:stone" = { "1.12.2" = { block = "minecraft:stone", states = { variant = "stone" } } }
+"cf:stone_bricks" = { "1.12.2" = { block = "minecraft:stonebrick", states = { variant = "stonebrick" } } }
+"cf:terracotta" = { "1.12.2" = { block = "minecraft:hardened_clay" } }

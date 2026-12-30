@@ -11,6 +11,8 @@ public interface TckHost {
     /** {@link #craft} の材料に、利き手のスタックそのものを使うことを表す。 */
     String HELD = "held";
 
+    TckWorld world();
+
     /** これ以降の、持つ操作と右クリックに使う手。最初は利き手。 */
     void useHand(Hand hand);
 
@@ -26,6 +28,8 @@ public interface TckHost {
     void holdWorn(Id item);
 
     void holdNothing();
+
+    void hold(CrossItemStack stack);
 
     /** 手に持っているスタック。 */
     CrossItemStack held();
@@ -43,7 +47,7 @@ public interface TckHost {
      * 作業台でクラフトする。
      *
      * @param grid 3x3 の左上から順に並べたアイテム ID か {@link #HELD}。空きは空文字
-     * @return "ID x個数"。レシピに合わなければ空文字
+     * @return "ID x個数"。できたものにデータが付いていれば " with data" が続く。レシピに合わなければ空文字
      */
     String craft(String... grid);
 
@@ -71,7 +75,7 @@ public interface TckHost {
     /**
      * コンテンツID対応表の 1 つの行が、このゲームで使えるか。
      *
-     * @param kind ITEM、GROUP、SOUND のどれか
+     * @param kind ITEM、BLOCK、GROUP、SOUND、EFFECT、ENTITY のどれか
      * @param id   このターゲットでの ID
      */
     boolean hasContent(String kind, String id);
@@ -84,8 +88,8 @@ public interface TckHost {
         throw new UnsupportedOperationException();
     }
 
-    /** プレイヤーを、死んで復活したときと同じ経路で作り直す。crossforge2-modern を提供するターゲットだけが実装する。 */
-    default void respawnPlayer() {
+    /** プレイヤーを、死んで復活したときか、エンドから戻ったときと同じ経路で作り直す。crossforge2-modern を提供するターゲットだけが実装する。 */
+    default void respawnPlayer(boolean fromEnd) {
         throw new UnsupportedOperationException();
     }
 

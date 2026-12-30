@@ -12,7 +12,7 @@ import java.util.Optional;
  */
 public interface CrossForgeBackend {
     /** この SPI の版。ランタイムが返す {@link #spiLevel()} と一致しなければ起動を止める（CF2001）。 */
-    int SPI_LEVEL = 4;
+    int SPI_LEVEL = 6;
 
     Target target();
 
@@ -39,6 +39,66 @@ public interface CrossForgeBackend {
 
     /** 現代版だけの機能。提供しないターゲットは空のままにし、Capability Matrix に unsupported と書く。 */
     default Optional<AttachmentBackend> attachments() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Fluids モジュールを取得できない（CF2004）。 */
+    default Optional<FluidBackend> fluids() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は BlockEntities モジュールを取得できない（CF2004）。 */
+    default Optional<BlockEntityBackend> blockEntities() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Screens モジュールを取得できない（CF2004）。提供するなら {@link #blockEntities()} も提供する。 */
+    default Optional<ScreenBackend> screens() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Recipes モジュールを取得できない（CF2004）。提供するなら {@link #blockEntities()} も提供する。 */
+    default Optional<RecipeBackend> recipes() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Entities モジュールを取得できない（CF2004）。提供するなら {@link #blockEntities()} も提供する。 */
+    default Optional<EntityBackend> entities() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Mobs モジュールを取得できない（CF2004）。提供するなら {@link #entities()} も提供する。 */
+    default Optional<MobBackend> mobs() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Gear モジュールを取得できない（CF2004）。提供するなら {@link #entities()} も提供する。 */
+    default Optional<GearBackend> gear() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Projectiles モジュールを取得できない（CF2004）。 */
+    default Optional<ProjectileBackend> projectiles() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Equipment モジュールを取得できない（CF2004）。提供するなら {@link #entities()} も提供する。 */
+    default Optional<EquipmentBackend> equipment() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Loot モジュールを取得できない（CF2004）。 */
+    default Optional<LootBackend> loot() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は Enchantments モジュールを取得できない（CF2004）。 */
+    default Optional<EnchantmentBackend> enchantments() {
+        return Optional.empty();
+    }
+
+    /** 空なら、MOD は WorldData モジュールを取得できない（CF2004）。 */
+    default Optional<WorldDataBackend> worldData() {
         return Optional.empty();
     }
 }

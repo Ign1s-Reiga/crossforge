@@ -17,7 +17,11 @@ import net.reiga7953.crossforge2.api.world.CrossSound;
 public interface RegistryBackend {
     Handle<CrossItem> registerItem(Id id, ItemDef def);
 
-    /** ブロックと、それを置くための同じ ID のアイテムを登録する。壊すと自分自身を落とすところまで backend が用意する。 */
+    /**
+     * ブロックと、それを置くための同じ ID のアイテムを登録する。壊すと自分自身を落とすところまで backend が用意する。
+     * {@link BlockDef#hasItem()} が false なら、アイテムを登録せず、自分を落とさない。
+     * ハンドルには SimpleBlock を入れる。
+     */
     Handle<CrossBlock> registerBlock(Id id, BlockDef def);
 
     Handle<CrossSound> registerSound(Id id);

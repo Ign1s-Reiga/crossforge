@@ -29,34 +29,58 @@ import java.util.stream.Stream;
  *
  * @param required     必要な Capability と、それを使っている最初の場所
  * @param guarded      共通コードが Capabilities に問い合わせている名前。fallback を書いたものとして扱う
+ * @param tags         ItemDef.tags か BlockDef.tags を呼ぶメソッドと、そこから呼ばれて文字列を返すメソッドにある、総称の文字列と場所。
+ *                     文字列の連結では、分からない部分が U+0001 になる
  * @param diagnostics  プラットフォームへの参照（CF1101）
  */
-public record CommonCode(Map<String, String> required, Set<String> guarded, List<Diagnostic> diagnostics) {
+public record CommonCode(Map<String, String> required, Set<String> guarded, Map<String, String> tags, List<Diagnostic> diagnostics) {
     private static final String CAPABILITIES = "net/reiga7953/crossforge2/api/Capabilities";
+    private static final Set<String> TAGGED = Set.of("net/reiga7953/crossforge2/api/registry/ItemDef", "net/reiga7953/crossforge2/api/registry/BlockDef");
     private static final int CONSTANT_UTF8 = 1;
 
-    // 型の参照はコンパイルの時点で失敗するので、ここで見つかるのは主に文字列によるリフレクション
+    /**
+     * メソッドにある総称と、そこから呼ぶ、文字列を返すメソッド。
+     *
+     * @param tags ItemDef.tags か BlockDef.tags を呼ぶか
+     */
+    private record Method(boolean tags, Map<String, String> groups, Set<String> named) {
+    }
+
+    // 型の参照はコンパイルの時点で失敗するので、ここで見つかるのは主に文字列によるリフレクション。
+    // jvmdg は、共通コードを下げるときに使う補助クラス。MOD 向けの API ではない
     private static final Pattern PLATFORM = Pattern.compile(
-            "(?<![A-Za-z0-9_.$/])L?((net[./]minecraft(forge)?|net[./]neoforged|cpw[./]mods|com[./]mojang)[./][\\w./$]*)");
+            "(?<![A-Za-z0-9_.$/])L?((net[./]minecraft(forge)?|net[./]neoforged|cpw[./]mods|com[./]mojang|net[./]reiga7953[./]crossforge2[./]jvmdg)[./][\\w./$]*)");
 
     /**
      * @param classes 共通コードのクラスファイルのフォルダ
      * @param sources 場所の表示に使う、ソースのフォルダ（例: src/common/java）
      */
     public static CommonCode scan(Path classes, String sources) throws IOException {
-        CommonCode code = new CommonCode(new TreeMap<>(), new HashSet<>(), new ArrayList<>());
+        CommonCode code = new CommonCode(new TreeMap<>(), new HashSet<>(), new TreeMap<>(), new ArrayList<>());
         ApiRequirements api = new ApiRequirements();
+        Map<String, Method> methods = new TreeMap<>();
         List<Path> files;
         try (Stream<Path> walk = Files.walk(classes)) {
             files = walk.filter(file -> file.toString().endsWith(".class")).sorted().toList();
         }
         for (Path file : files) {
             ClassReader reader = new ClassReader(Files.readAllBytes(file));
-            Scanner scanner = code.new Scanner(api, sources);
+            Scanner scanner = code.new Scanner(api, methods, sources);
             reader.accept(scanner, ClassReader.SKIP_FRAMES);
             code.findPlatformReferences(reader, scanner);
         }
+        Set<String> seen = new HashSet<>();
+        methods.values().stream().filter(Method::tags).forEach(method -> code.collectTags(method, methods, seen));
         return code;
+    }
+
+    private void collectTags(Method method, Map<String, Method> methods, Set<String> seen) {
+        method.groups().forEach(tags::putIfAbsent);
+        for (String name : method.named()) {
+            if (methods.containsKey(name) && seen.add(name)) {
+                collectTags(methods.get(name), methods, seen);
+            }
+        }
     }
 
     /** 定数プールのすべての文字列を調べる。クラス名、シグネチャ、文字列リテラルのどれもここに現れる。 */
@@ -86,19 +110,23 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
 
     private final class Scanner extends ClassVisitor {
         private final ApiRequirements api;
+        private final Map<String, Method> methods;
         /** 文字列リテラルと、それを使っている最初の行。 */
         private final Map<String, String> literals = new HashMap<>();
         private String source;
+        private String type;
         private String[] interfaces;
 
-        Scanner(ApiRequirements api, String sources) {
+        Scanner(ApiRequirements api, Map<String, Method> methods, String sources) {
             super(Opcodes.ASM9);
             this.api = api;
+            this.methods = methods;
             this.source = sources;
         }
 
         @Override
         public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+            this.type = name;
             this.interfaces = interfaces;
             source += "/" + name.replaceFirst("\\$.*", "") + ".java";
         }
@@ -115,7 +143,11 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
             }
             return new MethodVisitor(Opcodes.ASM9) {
                 private final Set<String> strings = new HashSet<>();
+                private final Map<String, String> groups = new TreeMap<>();
+                /** このメソッドから呼ぶ、文字列を返すメソッド。 */
+                private final Set<String> named = new HashSet<>();
                 private String location = source;
+                private boolean tags;
                 private boolean queriesCapabilities;
 
                 @Override
@@ -126,7 +158,15 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
                 @Override
                 public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
                     queriesCapabilities |= owner.equals(CAPABILITIES);
+                    tags |= TAGGED.contains(owner) && name.equals("tags");
+                    returnsText(owner, name, descriptor);
                     use(owner, name, descriptor, location);
+                }
+
+                private void returnsText(String owner, String name, String descriptor) {
+                    if (descriptor.endsWith(")Ljava/lang/String;")) {
+                        named.add(owner + "." + name + descriptor);
+                    }
                 }
 
                 @Override
@@ -138,7 +178,10 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
                 public void visitInvokeDynamicInsn(String name, String descriptor, Handle bootstrap, Object... arguments) {
                     for (Object argument : arguments) {
                         if (argument instanceof Handle handle) {
+                            returnsText(handle.getOwner(), handle.getName(), handle.getDesc());
                             use(handle.getOwner(), handle.getName(), handle.getDesc(), location);
+                        } else if (argument instanceof String text) {
+                            group(text);
                         }
                     }
                 }
@@ -147,12 +190,21 @@ public record CommonCode(Map<String, String> required, Set<String> guarded, List
                 public void visitLdcInsn(Object value) {
                     if (value instanceof String text) {
                         strings.add(text);
+                        group(text);
                         literals.putIfAbsent(text, location);
+                    }
+                }
+
+                private void group(String text) {
+                    if (text.startsWith("cf:")) {
+                        groups.putIfAbsent(text, location);
                     }
                 }
 
                 @Override
                 public void visitEnd() {
+                    // shortcut: メソッドに書いた文字列だけを見る。フィールドのリストなどで渡した名前は見つからず、CF1305 の警告が残る
+                    methods.put(type + "." + methodName + methodDescriptor, new Method(tags, groups, named));
                     // shortcut: 同じメソッドの中で問い合わせていれば fallback があるとみなす。
                     // 囲まれていない呼び出しの見逃しが問題になったら、制御フローを追う検査に替える
                     if (queriesCapabilities) {

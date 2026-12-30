@@ -1,0 +1,8 @@
+crossforge2.energy=%s / %s FE
+crossforge2.tank.empty=Empty: %s / %s mB
+crossforge2.tank.water=Water: %s / %s mB
+crossforge2.tank.lava=Lava: %s / %s mB
+crossforge2.tank.fluid=%s: %s / %s mB
+crossforge2.stock.number=%s
+crossforge2.stock.page=%s / %s
+crossforge2.stock.order=Order

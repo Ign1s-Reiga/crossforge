@@ -1,0 +1,9 @@
+{
+  "type": "tckmachines:mixing_cobblestone",
+  "fluid_ingredients": [
+    { "fluid": "tckmachines:brine", "amount": 500 },
+    { "fluid": "cf:lava", "amount": 100 }
+  ],
+  "results": [{ "item": "tckmachines:tin_ingot" }],
+  "duration": 5
+}

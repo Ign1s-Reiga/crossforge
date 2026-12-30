@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "testmod:block/electric_furnace_front",
+    "down": "testmod:block/metal_top",
+    "up": "testmod:block/metal_top",
+    "north": "testmod:block/electric_furnace_front",
+    "south": "testmod:block/metal_side",
+    "west": "testmod:block/metal_side",
+    "east": "testmod:block/metal_side"
+  }
+}

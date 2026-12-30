@@ -1,0 +1,5 @@
+{
+  "type": "crossforge:smelting",
+  "ingredient": "cf:birch_planks",
+  "result": { "item": "cf:charcoal" }
+}

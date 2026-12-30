@@ -1,0 +1,21 @@
+{
+  "flying": "1 ",
+  "hit": "minecraft:stone (626, 101, 104) WEST power=7 日本語, flying 0",
+  "throughPlant": "minecraft:stone (626, 101, 104) WEST power=8 日本語, flying 0",
+  "throughPlant.plant": "tckmachines:sprout",
+  "throughWater": "minecraft:stone (626, 101, 104) WEST power=9 日本語, flying 0",
+  "lifetime.55": 1,
+  "lifetime.65": "0 ",
+  "unloaded": "false 0",
+  "harsh.portal": true,
+  "harsh.passed": 1,
+  "harsh": "minecraft:obsidian (626, 121, 104) WEST power=10 日本語, flying 0",
+  "border.shoot": "true",
+  "border.waiting": "623.7 141.5 104.5 ",
+  "border": "minecraft:stone (628, 141, 104) WEST power=12 日本語, flying 0",
+  "unload.shoot": "true",
+  "unload.waiting": "false ",
+  "unload": "minecraft:stone (628, 141, 104) WEST power=13 日本語, flying 0",
+  "unknown": 0,
+  "kept": 1
+}

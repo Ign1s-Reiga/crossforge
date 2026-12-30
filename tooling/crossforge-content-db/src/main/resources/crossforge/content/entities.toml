@@ -1,0 +1,54 @@
+# コンテンツID対応表（生き物の種類）。CrossLiving.typeId が返すバニラの名前を、どのバージョンでも同じにする。
+#
+# - 中立ID、{} の意味、範囲の書き方は items.toml と同じ。
+# - 載せるのは、どのターゲットにもいるもの。ここに無いバニラの生き物は、ゲームの名前の "minecraft:" を "cf:" に替えて返す。26.2 までに名前が変わったものは、必ず載せる。
+
+"cf:bat" = {}
+"cf:blaze" = {}
+"cf:cave_spider" = {}
+"cf:chicken" = {}
+"cf:cow" = {}
+"cf:creeper" = {}
+"cf:donkey" = {}
+"cf:elder_guardian" = {}
+"cf:ender_dragon" = {}
+"cf:enderman" = {}
+"cf:endermite" = {}
+"cf:evoker" = { "1.12.2" = { entity = "minecraft:evocation_illager" } }
+"cf:ghast" = {}
+"cf:giant" = {}
+"cf:guardian" = {}
+"cf:horse" = {}
+"cf:husk" = {}
+"cf:illusioner" = { "1.12.2" = { entity = "minecraft:illusion_illager" } }
+"cf:iron_golem" = { "1.12.2" = { entity = "minecraft:villager_golem" } }
+"cf:llama" = {}
+"cf:magma_cube" = {}
+"cf:mooshroom" = {}
+"cf:mule" = {}
+"cf:ocelot" = {}
+"cf:parrot" = {}
+"cf:pig" = {}
+"cf:polar_bear" = {}
+"cf:rabbit" = {}
+"cf:sheep" = {}
+"cf:shulker" = {}
+"cf:silverfish" = {}
+"cf:skeleton" = {}
+"cf:skeleton_horse" = {}
+"cf:slime" = {}
+"cf:snow_golem" = { "1.12.2" = { entity = "minecraft:snowman" } }
+"cf:spider" = {}
+"cf:squid" = {}
+"cf:stray" = {}
+"cf:vex" = {}
+"cf:villager" = {}
+"cf:vindicator" = { "1.12.2" = { entity = "minecraft:vindication_illager" } }
+"cf:witch" = {}
+"cf:wither" = {}
+"cf:wither_skeleton" = {}
+"cf:wolf" = {}
+"cf:zombie" = {}
+"cf:zombie_horse" = {}
+"cf:zombie_villager" = {}
+"cf:zombified_piglin" = { "1.12.2-1.15.2" = { entity = "minecraft:zombie_pigman" } }

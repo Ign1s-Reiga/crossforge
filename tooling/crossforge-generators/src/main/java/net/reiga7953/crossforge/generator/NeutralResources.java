@@ -3,11 +3,16 @@ package net.reiga7953.crossforge.generator;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.Strictness;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 import net.reiga7953.crossforge.project.Diagnostic;
 import net.reiga7953.crossforge.project.DiagnosticException;
 import net.reiga7953.crossforge.project.ModProject;
 
 import java.io.IOException;
+import java.io.StringReader;
+import java.io.UncheckedIOException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,23 +33,25 @@ public final class NeutralResources {
         LANG("lang/", ".json", "content.lang"),
         ITEM_MODEL("models/item/", ".json", "content.model.item"),
         BLOCK_MODEL("models/block/", ".json", "content.model.block"),
+        BLOCK_STATE("blockstates/", ".json", "block.state"),
         RECIPE("recipes/", ".json", "content.recipe.crafting"),
+        VALUES("values/", ".json", "values.table"),
+        ORE("ores/", ".json", "worldgen.ore"),
+        PLANT("plants/", ".json", "worldgen.plant"),
         SOUND("sounds/", ".json", "registry.sound"),
+        ENTITY_MODEL("entity_models/", ".json", "mob.model"),
+        SPAWN("spawns/", ".json", "mob.spawn"),
         TEXTURE("textures/", ".png", null);
 
         private final String folder;
         private final String extension;
         private final String capability;
 
+        /** @param capability この種類を使うときに必要な Capability。無ければ null */
         Kind(String folder, String extension, String capability) {
             this.folder = folder;
             this.extension = extension;
             this.capability = capability;
-        }
-
-        /** この種類を使うときに必要な Capability。無ければ null。 */
-        public String capability() {
-            return capability;
         }
     }
 
@@ -67,6 +74,44 @@ public final class NeutralResources {
         /** 項目名か値として text が書かれている場所。 */
         String at(String text) {
             return Diagnostic.locate(file, location, "\"" + text + "\"");
+        }
+
+        /**
+         * 項目が書かれている場所。同じ名前や値が何度も出る、並びの中の項目に使う。
+         *
+         * @param path "$.results[0].count" のような JSON のパス。無ければ、書かれている中でいちばん近い親
+         */
+        String atPath(String path) {
+            int line = 1;
+            try (JsonReader reader = new JsonReader(new StringReader(ModProject.withoutBom(Files.readString(file))))) {
+                reader.setStrictness(Strictness.LENIENT);
+                for (JsonToken token = reader.peek(); token != JsonToken.END_DOCUMENT; token = reader.peek()) {
+                    switch (token) {
+                        case BEGIN_OBJECT, BEGIN_ARRAY, NAME, STRING, NUMBER, BOOLEAN, NULL -> {
+                            if (token == JsonToken.NAME) {
+                                reader.nextName();
+                            }
+                            String here = reader.getPath();
+                            if (path.equals(here) || path.startsWith(here + ".") || path.startsWith(here + "[")) {
+                                Matcher found = LINE.matcher(reader.toString());
+                                line = found.find() ? Integer.parseInt(found.group(1)) : line;
+                            }
+                            if (token == JsonToken.BEGIN_OBJECT) {
+                                reader.beginObject();
+                            } else if (token == JsonToken.BEGIN_ARRAY) {
+                                reader.beginArray();
+                            } else if (token != JsonToken.NAME) {
+                                reader.skipValue();
+                            }
+                        }
+                        case END_OBJECT -> reader.endObject();
+                        default -> reader.endArray();
+                    }
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return location + ":" + line;
         }
     }
 
@@ -129,6 +174,25 @@ public final class NeutralResources {
 
     public List<Resource> all(Kind kind) {
         return List.copyOf(resources.get(kind).values());
+    }
+
+    /**
+     * 使っている中立リソースに必要な Capability と、それを使っているファイルの 1 つ。JSON を読めることを確かめたあとで呼ぶ。
+     *
+     * @param modId type の名前空間がこれなら、機械のレシピ
+     */
+    public Map<String, String> requiredCapabilities(String modId) throws IOException {
+        Map<String, String> required = new TreeMap<>();
+        for (Kind kind : Kind.values()) {
+            for (Resource used : all(kind)) {
+                String capability = kind != Kind.RECIPE ? kind.capability : MachineRecipes.isMachine(used.json(), modId) ? "recipe.machine"
+                        : used.json().get("type").getAsString().equals("crossforge:smelting") ? "content.recipe.smelting" : kind.capability;
+                if (capability != null) {
+                    required.putIfAbsent(capability, used.location());
+                }
+            }
+        }
+        return required;
     }
 
     boolean has(Kind kind, String name) {

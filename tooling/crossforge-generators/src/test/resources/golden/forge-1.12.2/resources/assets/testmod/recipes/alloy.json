@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "type": "forge:ore_dict",
+      "ore": "dustCopper"
+    },
+    {
+      "type": "forge:ore_dict",
+      "ore": "dustCopper"
+    },
+    {
+      "item": "minecraft:planks",
+      "data": 2
+    },
+    {
+      "item": "testmod:hammer",
+      "data": 32767
+    }
+  ],
+  "result": {
+    "item": "testmod:alloy",
+    "count": 3
+  }
+}

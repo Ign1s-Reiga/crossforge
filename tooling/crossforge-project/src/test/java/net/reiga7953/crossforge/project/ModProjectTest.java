@@ -79,6 +79,55 @@ class ModProjectTest {
         }
     }
 
+    private static final String DEPENDENT = VALID.replace("[targets.\"forge", "[dependencies.othermod]\nproject = \"libs/other\"\nversion = \"[1.1,2.0)\"\n[targets.\"forge");
+
+    private void writeOther(String toml) throws IOException {
+        Files.createDirectories(root.resolve("libs/other"));
+        Files.writeString(root.resolve("libs/other").resolve(ModProject.FILE), toml);
+    }
+
+    @Test
+    void readsTheModsItDependsOn() throws IOException {
+        // 互いに前提にしていても、読み込みは終わる
+        writeOther(DEPENDENT.replace("othermod", "examplemod").replace("id = \"examplemod\"", "id = \"othermod\"\nexports = [\"com.example.other.api\"]")
+                .replace("version = \"1.0\"", "version = \"1.10\""));
+        ModProject project = load(DEPENDENT);
+        ModProject.Dependency other = project.dependencies().get("othermod");
+        assertEquals("[1.1,2.0)", other.range());
+        assertEquals(List.of("com.example.other.api"), other.project().exports());
+        assertEquals("libs/other/build/crossforge/othermod-1.10-forge-1.12.2.jar", other.jar("forge-1.12.2"));
+        assertEquals(project.dependencies(), project.only("forge-1.12.2").dependencies());
+        assertTrue(project.isModContent("othermod:rod") && project.isModContent("examplemod:rod") && !project.isModContent("cf:stick") && !project.isModContent("rod"));
+    }
+
+    @Test
+    void rejectsModsItCannotDependOn() throws IOException {
+        assertEquals("CF1008 crossforge.toml:11", place(DEPENDENT), "フォルダが無い");
+        String other = VALID.replace("\"examplemod\"", "\"othermod\"").replace("version = \"1.0\"", "version = \"1.1\"");
+        writeOther(other);
+        load(DEPENDENT);
+        writeOther(VALID);
+        assertEquals("CF1008 crossforge.toml:11", place(DEPENDENT), "ID が違う");
+        for (String version : List.of("1.0", "2.0", "2.0.0", "1.1-beta", "x")) {
+            writeOther(other.replace("version = \"1.1\"", "version = \"" + version + "\""));
+            assertEquals("CF1008 crossforge.toml:12", place(DEPENDENT), version);
+        }
+        writeOther(other);
+        for (String[] change : new String[][] {{"[1.1,2.0)", "1.1"}, {"[1.1,2.0)", "[1.1,2.0);required:evil"}, {"libs/other", "C:/other"}, {"libs/other", "/other"},
+                {"libs/other", "libs\\\\other"}, {"[dependencies.othermod]", "[dependencies.examplemod]"}, {"[dependencies.othermod]", "[dependencies.crossforge2]"},
+                {"[dependencies.othermod]", "[dependencies.Other]"}, {"project =", "folder ="}, {"[dependencies.othermod]", "[[dependencies]]"}}) {
+            assertEquals("CF1002", errors(DEPENDENT.replace(change[0], change[1])).get(0).code(), change[1]);
+        }
+        for (String exports : List.of("\"com.example\"", "[\"com.example.*\"]", "[1]")) {
+            assertEquals("CF1002", errors(VALID.replace("license", "exports = " + exports + "\nlicense")).get(0).code(), exports);
+        }
+    }
+
+    private String place(String toml) {
+        Diagnostic error = errors(toml).get(0);
+        return error.code() + " " + error.location();
+    }
+
     @Test
     void readsUtf8WithABom() throws IOException {
         assertEquals("examplemod", load("\uFEFF" + VALID).id());

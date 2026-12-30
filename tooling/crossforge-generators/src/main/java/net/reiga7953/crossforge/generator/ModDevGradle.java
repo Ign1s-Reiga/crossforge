@@ -39,11 +39,11 @@ record ModDevGradle() implements PlatformBuild.Toolchain {
 
     @Override
     public String productionJar() {
-        return "jar";
+        return "tasks.jar.flatMap { it.archiveFile }";
     }
 
     @Override
-    public String runtimeClassifier() {
-        return "";
+    public String runtimeDependency(String notation) {
+        return "runtimeOnly(\"" + notation + "\")";
     }
 }

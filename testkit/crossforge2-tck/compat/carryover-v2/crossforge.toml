@@ -10,6 +10,9 @@ license = "MIT"
 api = "2.0"
 modules = ["core", "registry", "events", "item-data", "modern"]
 
+[targets."forge-1.12.2"]
+forge = "14.23.5.2860"
+
 [targets."neoforge-1.21.1"]
 neoforge = "21.1.268"
 

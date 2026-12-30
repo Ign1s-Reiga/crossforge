@@ -1,0 +1,14 @@
+[mod]
+id = "othermod"
+name = "Other Mod"
+version = "1.2.0"
+entrypoint = "com.example.other.OtherMod"
+license = "MIT"
+exports = ["com.example.other.api"]
+
+[crossforge]
+api = "2.0"
+modules = ["core"]
+
+[targets."neoforge-26.2"]
+neoforge = "26.2.0.95"

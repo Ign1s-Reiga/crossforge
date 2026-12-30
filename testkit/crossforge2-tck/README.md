@@ -2,12 +2,38 @@
 
 backend の適合性テストです（設計書 16 章）。
 
-- 手順と期待値はこのモジュールに 1 つだけ置き、全ターゲットで共有する。
+- 手順と期待値はこのモジュールに 1 つだけ置き、全ターゲットで共有する。Capability で説明できる差があるときだけ、`expected/<ターゲット>/` に同じ名前のファイルを置く。`tckCompat` の `forge-1.12.2` にあるのは、API 1 の `forge-1.12.2` には Data Attachment が無く（API 1 の `modern.data-attachment` が `unsupported`）、引き継ぐプレイヤーのデータが無いため。
 - 操作の注入（右クリック、クラフト、保存）だけを `TckHost` としてターゲットごとに実装する。実装は各ランタイムの `src/tck` にある。
 - dedicated server を 2 回起動し、観測結果を JSON に書き出して `expected/` の期待値と比べる。1 回目は挙動、2 回目は再起動後に値が残るかを見る。
 - 2 回目は `-Dcrossforge.strict=true` で起動し、ラッパーの保持を検出できること（CF2203）と、検査が入っても挙動が変わらないことを見る。
-- 通信は `tckNetwork` で別に調べる。実際のクライアントを接続させ、観測結果をサーバーに集める。手順は `TckNetwork` にある。
+- 状態を持つブロックの検査には、ほかの MOD 作者と同じく共通コードだけで書いた MOD（`machines/`）を使う。先に CLI でビルドしておく。手順は `TckMachines`（状態）と `TckBlockEntities`（データとインベントリ）と `TckEnergy`（エネルギー）と `TckRecipes`（機械のレシピ）にあり、出し入れはローダーの本物の口（`TckPort`、`TckEnergyPort`）を通す。何 tick もかかるので `TckSteps` で順に進める。結果は `machines.json` に分ける。
+- 生き物、プレイヤーの操作、液体、骨粉、説明、持ち主ごとのデータの手順は `TckLiving`（サーバーだけ。`living.json` と `living-after-restart.json`）と `TckClientLiving`（クライアントが要るもの。`living-network.json`）にある。操作の注入を作っていないターゲットは、`TckWorld.checksLiving()` と `TckClient.checksLiving()` を false のままにし、空の期待値を置く。`forge-1.12.2` の `living.json` は別に置く。流れている液体が別のブロックで、水を含むブロックが無く、ブロックの名前と状態も違うため。
+- クラフトで傷む道具、スタックを作ること、独自の液体、鉱脈、空と時刻、ブロックを壊すこと、回復と効果、プレイヤーの定期の処理、光線の手順は `TckNature`（`nature.json` と `nature-after-restart.json`）と `TckClientNature`（`nature-network.json`）にある。ランタイムの実装が済んだ機能の手順だけを、Capability を見て動かす。期待値は、実装した機能の分だけを足していく。まだの機能に要る実装は、下の「TckNature に要る実装」。
+- 性能がデータで決まる道具の手順は `TckGear`（`gear.json` と `gear-after-restart.json`）と `TckClientGear`（`gear-network.json`）にある。色、耐久の棒、説明の攻撃力は、写真（`gear-hand.png`、`gear-tooltip-*.png`）で見る。
+- どの装備にも効く力、戦いの通知、エンチャント、チェストの戦利品の手順は `TckEquipment`（`equipment.json`、`enchantments.json`、それぞれの `-after-restart.json`、`loot.json`）と `TckClientEquipment`（`equipment-network.json`）にある。説明の見た目は、写真（`equipment-tooltip.png`、`equipment-book.png`）で見る。
+- `tck` のあとに `-PtckRemoved=true` を付けてもう一度 `tck` を動かすと、同じワールドを、検査用の MOD だけを外して 1 回開く（`removed.json`）。1.21 からのエンチャントはデータで足すので、MOD を外したワールドが開けることを見る。元のワールドは残らないので、もう一度見るときは、`tck` からやり直す。
+- 通信は `tckNetwork` で別に調べる。実際のクライアントを接続させ、観測結果をサーバーに集める。手順は `TckNetwork` にある。クライアントのログに、検査用の MOD の見た目についての警告があれば失敗にする。
 - `crossforge2-modern` の結果は `modern.json` に分け、提供するターゲットだけが比べる。
-- コンテンツID対応表の全行が、実際のゲームにあるかを調べる。一覧は `crossforge-content-db` からビルド時に書き出す。
+- コンテンツID対応表の全行が、実際のゲームにあるかを調べる。アイテムは、`Registrar.vanillaItem` からスタックを作り、ID が合うかも見る。一覧は `crossforge-content-db` からビルド時に書き出す。
 
 実行方法は [ルートの README](../../README.md) の「ビルド」を参照してください。
+
+## TckNature に要る実装
+
+次のものは、ターゲットを足すときに要る。
+
+ランタイムの `src/main` に要るもの（SPI）は、`damagedByCrafting` のアイテム、`FluidBackend.registerFluid`、`CrossWorld` の `dayTime`、`canSeeSky`、`isRaining`、`seed`、`breakBlock`、`LivingHost.heal` と `addEffect`、`CrossForgeRuntime.playerTick` の呼び出し、`BlockEntityCore.beams` の描画と同期。
+
+`src/tck` に要るもの:
+
+| メソッド | 実装 | 版による違い |
+| --- | --- | --- |
+| `TckPlayer.tickBody` | 実体の経過 tick を 1 増やし、`doTick` を呼ぶ | 1.12.2 と 1.16.5 は、体の tick のメソッドの名前が違う |
+| `TckWorld.gameTime` | ワールドができてから過ぎた tick（`getGameTime`） | 1.12.2 は `getTotalWorldTime` |
+| `TckPlayer.effects` | `getActiveEffects` を読む | 1.12.2 は `getActivePotionEffects`。1.20.5 からは効果が `Holder`。強さは保存する値に 1 を足す |
+| `TckClient.beams` | そのブロックエンティティの `BlockEntityCore.beams()` の数 | 無し。描画が呼ばれているかは、`beams-*.png` で見る |
+| `TckWorld.command` | `time set`、`weather`、`summon` を足す | 1.12.2 の書き直しに `weather rain` と `NoAI` の牛が通るかを確かめる。26.x は時刻の持ち方が変わったので、`time set 18000` の直後に 18,000 が返るかを確かめる |
+
+鉱石のワールド（`dimension/ores.json`）は、高さ 127 まで石にしておく。鉱脈は 70 より上に作るので、石が足りないと 1 つも置かれない。
+
+写真で見るもの: `beams-two.png`（赤と青の 2 本が扇の形。夜でも明るい）、`beams-sixteen.png`、`beams-up.png`（ブロックは画面の下に外れ、光線だけが見える）、`beams-gone.png`（何も残らない）、`brine-tank.png`（タンクが緑で、説明が `Brine`）。

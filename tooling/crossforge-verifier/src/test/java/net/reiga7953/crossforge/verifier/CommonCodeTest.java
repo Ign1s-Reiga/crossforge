@@ -79,6 +79,38 @@ class CommonCodeTest {
         }
     }
 
+    static final class Helpers {
+        static Object evil() throws ClassNotFoundException {
+            return Class.forName("net.reiga7953.crossforge2.jvmdg.j16.stub.java_base.J_L_Record");
+        }
+    }
+
+    static final class Tagging {
+        static ItemDef item(String metal) {
+            return ItemDef.create().tags("cf:ingots/tin", "cf:dusts/" + metal);
+        }
+
+        static ItemDef named(String form) {
+            return ItemDef.create().tags(group(form));
+        }
+
+        private static String group(String form) {
+            return form.isEmpty() ? group("gear") : "cf:" + form + "s/tin";
+        }
+
+        static String unrelated() {
+            return "cf:nuggets/tin";
+        }
+    }
+
+    @Test
+    void collectsTheTagsOfTheMod() throws IOException {
+        CommonCode code = scan(Tagging.class);
+        assertEquals(Set.of("cf:ingots/tin", "cf:dusts/\u0001", "cf:\u0001s/tin"), code.tags().keySet());
+        assertTrue(code.tags().get("cf:ingots/tin").matches(".*CommonCodeTest\\.java:\\d+"), code.tags().toString());
+        assertTrue(code.required().containsKey("registry.tag"), code.required().toString());
+    }
+
     private CommonCode scan(Class<?> type) throws IOException {
         copy(type);
         return CommonCode.scan(classes, "src/common/java");
@@ -110,6 +142,14 @@ class CommonCodeTest {
         assertEquals(1, diagnostics.size(), diagnostics.toString());
         assertEquals("CF1101", diagnostics.get(0).code());
         assertTrue(diagnostics.get(0).message().contains("net.minecraft.item.Item"));
+        assertTrue(diagnostics.get(0).location().matches(".*CommonCodeTest\\.java:\\d+"), diagnostics.toString());
+    }
+
+    /** 共通コードを下げるときに使う補助クラスは、MOD 向けの API ではない。 */
+    @Test
+    void findsTheHelpersOfTheDowngrader() throws IOException {
+        List<Diagnostic> diagnostics = scan(Helpers.class).diagnostics();
+        assertEquals(List.of("CF1101"), diagnostics.stream().map(Diagnostic::code).toList());
         assertTrue(diagnostics.get(0).location().matches(".*CommonCodeTest\\.java:\\d+"), diagnostics.toString());
     }
 

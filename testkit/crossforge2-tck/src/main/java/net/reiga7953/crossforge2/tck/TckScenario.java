@@ -10,6 +10,7 @@ import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,19 +31,127 @@ public final class TckScenario {
     private TckScenario() {
     }
 
-    /** ワールドに前回の保存があれば再起動後の確認を、無ければ最初の確認をする。tckCompat のときは、その手順だけをする。 */
-    public static void run(TckHost host, Path results) throws IOException {
+    /**
+     * ワールドに前回の保存があれば再起動後の確認を、無ければ最初の確認をする。tckCompat のときと、MOD の検査（{@link TckSuite}）があるときは、その手順だけをする。
+     *
+     * @return 続きの、サーバーの tick をまたぐ手順。すべて終わったら、サーバーを止める
+     */
+    public static TckSteps run(TckHost host, Path results) throws IOException {
         Files.createDirectories(results);
-        if (TckCompat.MODE != null) {
+        stopSpawning(host);
+        TckSteps steps = new TckSteps();
+        Map<String, Object> machines = new LinkedHashMap<>();
+        Map<String, Object> living = new LinkedHashMap<>();
+        Map<String, Object> nature = new LinkedHashMap<>();
+        Map<String, Object> mobs = new LinkedHashMap<>();
+        Map<String, Object> gear = new LinkedHashMap<>();
+        Map<String, Object> plants = new LinkedHashMap<>();
+        Map<String, Object> projectiles = new LinkedHashMap<>();
+        Map<String, Object> equipment = new LinkedHashMap<>();
+        Map<String, Object> loot = new LinkedHashMap<>();
+        Map<String, Object> enchantments = new LinkedHashMap<>();
+        if (TckSuite.FOUND != null) {
+            suite(TckSuite.FOUND, host, results, steps);
+        } else if (TckCompat.MODE != null) {
             write(results.resolve("compat-" + TckCompat.MODE + ".json"), TckCompat.run(host));
+        } else if (Boolean.getBoolean("crossforge.tck.removed")) {
+            new TckEquipment(host).removed(steps, machines);
+            steps.then(() -> write(results.resolve("removed.json"), machines));
         } else if (host.restore(0)) {
             write(results.resolve("after-restart.json"), afterRestart(host));
+            new TckMachines(host, machines).afterRestart(steps);
+            new TckBlockEntities(host, machines).afterRestart(steps);
+            new TckEnergy(host, machines).afterRestart(steps);
+            new TckRecipes(host, machines).afterRestart(steps);
+            new TckConnections(host, machines).afterRestart(steps);
+            steps.then(() -> write(results.resolve("machines-after-restart.json"), machines));
+            Map<String, Object> fluids = new LinkedHashMap<>();
+            if (TckFluids.available) {
+                new TckFluids(host, fluids).afterRestart(steps);
+            }
+            steps.then(() -> write(results.resolve("fluids-after-restart.json"), fluids));
+            new TckLiving(host, living).afterRestart(steps);
+            steps.then(() -> write(results.resolve("living-after-restart.json"), living));
+            new TckNature(host, nature).afterRestart(steps);
+            steps.then(() -> write(results.resolve("nature-after-restart.json"), nature));
+            new TckMobs(host, mobs).afterRestart(steps);
+            new TckMobStages(host, mobs).afterRestart(steps);
+            steps.then(() -> write(results.resolve("mobs-after-restart.json"), mobs));
+            new TckGear(host, gear).afterRestart(steps);
+            steps.then(() -> write(results.resolve("gear-after-restart.json"), gear));
+            new TckPlants(host, plants).afterRestart(steps);
+            steps.then(() -> write(results.resolve("plants-after-restart.json"), plants));
+            new TckProjectiles(host, projectiles).afterRestart(steps);
+            steps.then(() -> write(results.resolve("projectiles-after-restart.json"), projectiles));
+            new TckEquipment(host).afterRestart(steps, equipment, enchantments);
+            steps.then(() -> write(results.resolve("equipment-after-restart.json"), equipment));
+            steps.then(() -> write(results.resolve("enchantments-after-restart.json"), enchantments));
         } else {
             write(results.resolve("first-run.json"), firstRun(host));
             if (TckModern.isAvailable()) {
                 write(results.resolve("modern.json"), TckModern.run(host));
             }
+            new TckMachines(host, machines).firstRun(steps);
+            new TckBlockEntities(host, machines).firstRun(steps);
+            new TckScreens(host, machines).firstRun(steps);
+            new TckEnergy(host, machines).firstRun(steps);
+            new TckRecipes(host, machines).firstRun(steps);
+            new TckContent(host, machines).firstRun(steps);
+            new TckConnections(host, machines).firstRun(steps);
+            steps.then(() -> write(results.resolve("machines.json"), machines));
+            Map<String, Object> fluids = new LinkedHashMap<>();
+            if (TckFluids.available) {
+                new TckFluids(host, fluids).firstRun(steps);
+            }
+            steps.then(() -> write(results.resolve("fluids.json"), fluids));
+            new TckLiving(host, living).firstRun(steps);
+            steps.then(() -> write(results.resolve("living.json"), living));
+            new TckNature(host, nature).firstRun(steps);
+            steps.then(() -> write(results.resolve("nature.json"), nature));
+            new TckMobs(host, mobs).firstRun(steps);
+            new TckMobStages(host, mobs).firstRun(steps);
+            steps.then(() -> write(results.resolve("mobs.json"), mobs));
+            new TckGear(host, gear).firstRun(steps);
+            steps.then(() -> write(results.resolve("gear.json"), gear));
+            new TckPlants(host, plants).firstRun(steps);
+            steps.then(() -> write(results.resolve("plants.json"), plants));
+            new TckProjectiles(host, projectiles).firstRun(steps);
+            steps.then(() -> write(results.resolve("projectiles.json"), projectiles));
+            new TckEquipment(host).firstRun(steps, equipment, loot, enchantments);
+            steps.then(() -> write(results.resolve("equipment.json"), equipment));
+            steps.then(() -> write(results.resolve("loot.json"), loot));
+            steps.then(() -> write(results.resolve("enchantments.json"), enchantments));
         }
+        // shortcut: チャンクの生成中に止めると、ゲームの終了処理が進まなくなる（1.21.1 で確認）。2 秒で足りなくなったら、生成の終わりを待つ
+        steps.ticks(40);
+        return steps;
+    }
+
+    /** 平らなワールドにはスライムが湧き、時間のかかる環境では、検査の途中でプレイヤーが倒される。 */
+    static void stopSpawning(TckHost host) {
+        // 1.21.1 は前の名前、1.21.11 は後の名前。そのターゲットに無いほうは、ログに出るだけ
+        host.world().command("gamerule doMobSpawning false");
+        host.world().command("gamerule spawn_mobs false");
+    }
+
+    private static void suite(TckSuite suite, TckHost host, Path results, TckSteps steps) {
+        Map<String, Object> seen = new LinkedHashMap<>();
+        suite.on(host, seen);
+        String file;
+        if (TckSuite.SOAK != null) {
+            file = "soak.json";
+            suite.soak(steps, TckSuite.SOAK);
+        } else if (host.restore(0)) {
+            file = "after-restart.json";
+            suite.afterRestart(steps);
+        } else {
+            file = "first-run.json";
+            // 次の起動が、再起動後の手順になるようにする
+            host.holdNew(TckMod.PROBE);
+            host.store(0);
+            suite.firstRun(steps);
+        }
+        steps.then(() -> write(results.resolve(file), seen));
     }
 
     private static Map<String, Object> firstRun(TckHost host) throws IOException {
@@ -104,6 +213,15 @@ public final class TckScenario {
         materials(host, seen);
         properties(host, seen);
         seen.put("content.unusable", unusableContent(host));
+        // 対応表のすべてのアイテムのスタックを、Registrar.vanillaItem から作る
+        List<String> wrong = new ArrayList<>();
+        TckMod.VANILLA_ITEMS.forEach((id, item) -> {
+            CrossItemStack made = item.get().stack(1);
+            if (!made.itemId().toString().equals(id) || made.count() != 1) {
+                wrong.add(id + " -> " + made.itemId() + " x" + made.count());
+            }
+        });
+        seen.put("content.wrongStacks", wrong);
         // TCK の MOD の recipe-results.properties。上限の内にある行と、読めない行がある
         List<String> checked = new ArrayList<>();
         for (String recipe : CrossForgeRuntime.get().checkedRecipes()) {
@@ -206,7 +324,7 @@ public final class TckScenario {
 
     /** 材質ごとに、道具による掘る速さとドロップの有無を調べる。 */
     private static void materials(TckHost host, Map<String, Object> seen) {
-        for (BlockMaterial material : BlockMaterial.values()) {
+        for (BlockMaterial material : TckMod.MATERIALS) {
             List<String> results = new ArrayList<>();
             for (String tool : TOOLS) {
                 host.holdNew(TckMod.blockId(material));
@@ -240,18 +358,26 @@ public final class TckScenario {
 
     /** コンテンツID対応表のうち、このゲームで使えない行。生成した一覧を読むので、行が増えてもこのテストは変わらない。 */
     private static List<String> unusableContent(TckHost host) throws IOException {
-        String resource = "/crossforge/content/" + CrossForgeRuntime.get().backend().target() + ".tsv";
         List<String> unusable = new ArrayList<>();
-        try (BufferedReader rows = new BufferedReader(new InputStreamReader(
-                TckScenario.class.getResourceAsStream(resource), StandardCharsets.UTF_8))) {
-            for (String row = rows.readLine(); row != null; row = rows.readLine()) {
-                String[] cells = row.split("\t", -1);
-                if (!host.hasContent(cells[0], cells[2])) {
-                    unusable.add(cells[1]);
-                }
+        for (String[] cells : content()) {
+            if (!host.hasContent(cells[0], cells[2])) {
+                unusable.add(cells[1]);
             }
         }
         return unusable;
+    }
+
+    /** コンテンツID対応表の、このターゲットの行。種類、{@code cf:} の ID、このターゲットでの ID の順。 */
+    static List<String[]> content() throws IOException {
+        String resource = "/crossforge/content/" + CrossForgeRuntime.get().backend().target() + ".tsv";
+        List<String[]> table = new ArrayList<>();
+        try (BufferedReader rows = new BufferedReader(new InputStreamReader(
+                TckScenario.class.getResourceAsStream(resource), StandardCharsets.UTF_8))) {
+            for (String row = rows.readLine(); row != null; row = rows.readLine()) {
+                table.add(row.split("\t", -1));
+            }
+        }
+        return table;
     }
 
     /** テストMOD が鳴らした音だけを取り出す。ブロックの設置音などは除く。 */
@@ -285,14 +411,18 @@ public final class TckScenario {
     }
 
     /** 期待値のファイルと 1 文字ずつ比べるため、書式を固定して自前で書く。 */
-    static void write(Path file, Map<String, Object> seen) throws IOException {
+    static void write(Path file, Map<String, Object> seen) {
         StringBuilder text = new StringBuilder("{\n");
         String separator = "";
         for (Map.Entry<String, Object> entry : seen.entrySet()) {
             text.append(separator).append("  ").append(json(entry.getKey())).append(": ").append(json(entry.getValue()));
             separator = ",\n";
         }
-        Files.write(file, text.append("\n}\n").toString().getBytes(StandardCharsets.UTF_8));
+        try {
+            Files.write(file, text.append("\n}\n").toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static String json(Object value) {

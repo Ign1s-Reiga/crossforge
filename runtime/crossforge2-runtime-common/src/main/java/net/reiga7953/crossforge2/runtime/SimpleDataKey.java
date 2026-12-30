@@ -29,9 +29,13 @@ public class SimpleDataKey<T> implements DataKey<T> {
 
     static void check(Id id, Object value) {
         Objects.requireNonNull(value, "value");
-        if (value instanceof String && ((String) value).getBytes(StandardCharsets.UTF_8).length > MAX_STRING_BYTES) {
+        if (value instanceof String && !fits((String) value)) {
             throw new IllegalArgumentException(id + " に保存できる文字列は、UTF-8 で " + MAX_STRING_BYTES + " バイトまでです");
         }
+    }
+
+    static boolean fits(String value) {
+        return value.getBytes(StandardCharsets.UTF_8).length <= MAX_STRING_BYTES;
     }
 
     @Override

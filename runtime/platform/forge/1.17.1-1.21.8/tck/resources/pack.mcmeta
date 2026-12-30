@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "description": "CrossForge 2 TCK",
+    "pack_format": ${resourceFormat},
+    "forge:resource_pack_format": ${resourceFormat},
+    "forge:data_pack_format": ${dataFormat}
+  }
+}

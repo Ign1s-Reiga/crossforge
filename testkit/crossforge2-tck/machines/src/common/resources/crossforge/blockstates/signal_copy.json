@@ -1,0 +1,10 @@
+{
+  "rotate": {
+    "direction": "direction"
+  },
+  "models": [
+    {
+      "model": "tckmachines:arrow"
+    }
+  ]
+}

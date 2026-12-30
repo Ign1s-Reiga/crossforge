@@ -1,0 +1,20 @@
+{
+  "server.blockFirst": "",
+  "client.tooltip": "[item.tckmachines.wand.command[sight 0 0 0 1, 1]]",
+  "server.sight": "20.5 1.62 5.5",
+  "server.living": "PLAYER 20.0/20.0",
+  "server.place.ownBody": "none",
+  "server.teleport.failed": "false 20.5 0.0 5.5",
+  "client.teleport.failed": "20.5 0.0 5.5",
+  "server.teleport": "true 24.5 0.0 5.5",
+  "client.teleport": "24.5 0.0 5.5",
+  "server.launch": "",
+  "client.launch.flying": "true",
+  "server.launch.together": true,
+  "server.launch.landing": "true 20.5 0.0 5.5",
+  "server.launch.health": "PLAYER 20.0/20.0",
+  "client.launch.landed": "20.5 0.0 5.5",
+  "server.damage.creative": "0.0 -> 20.0",
+  "server.damage": "3.0 -> 17.0",
+  "server.message": ""
+}

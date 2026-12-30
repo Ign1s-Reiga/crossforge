@@ -33,16 +33,20 @@ final class GradleRunner {
     /**
      * 出力は標準出力とログの両方に流す。失敗したら CF1501 で止める。
      *
+     * @param javaOptions Gradle と、そこから起動する Java に渡す JAVA_TOOL_OPTIONS。空なら何も足さない
      * @param location 失敗したときに示す、crossforge.toml の中の場所
      */
-    static void run(ModProject project, Path build, String task, Path log, String location) throws IOException, InterruptedException {
-        Process process = new ProcessBuilder(
+    static void run(ModProject project, Path build, String task, String javaOptions, Path log, String location) throws IOException, InterruptedException {
+        ProcessBuilder builder = new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-cp", build.resolve("gradle/wrapper/gradle-wrapper.jar").toString(),
                 "org.gradle.wrapper.GradleWrapperMain", task, "--console=plain")
                 .directory(build.toFile())
-                .redirectErrorStream(true)
-                .start();
+                .redirectErrorStream(true);
+        if (!javaOptions.isEmpty()) {
+            builder.environment().merge("JAVA_TOOL_OPTIONS", javaOptions, (own, added) -> own + " " + added);
+        }
+        Process process = builder.start();
         process.getOutputStream().close();
         Files.createDirectories(log.getParent());
         // 前回のログに上書きしない。ハードリンクだった場合に、共有している中身を書き換えない
@@ -74,7 +78,8 @@ final class GradleRunner {
 
     /** 失敗したビルドの出力から、MOD の作者が書いたファイルの場所を示す診断を作る。 */
     static List<Diagnostic> explain(ModProject project, String summary, String output, Path log, String location) {
-        List<Diagnostic> diagnostics = new ArrayList<>();
+        // 共通コードを下げるタスクは、見つけた問題を診断の形で表示する
+        List<Diagnostic> diagnostics = new ArrayList<>(Diagnostic.parse(output));
         Matcher error = COMPILE_ERROR.matcher(output);
         while (error.find()) {
             Path file = path(error.group(1));
@@ -86,7 +91,7 @@ final class GradleRunner {
                             "共通コードは Java " + new ToolVersions().get("java.common") + " と CrossForge の API だけで書きます。使う API モジュールは crossforge.toml の modules に並べます"));
         }
         if (!diagnostics.isEmpty()) {
-            diagnostics.add(Diagnostic.error("CF1501", summary, log.toString(), "上のコンパイルエラーを直します"));
+            diagnostics.add(Diagnostic.error("CF1501", summary, log.toString(), "上のエラーを直します"));
         } else {
             int reason = Math.max(0, output.indexOf("* What went wrong:"));
             int end = output.indexOf("* Try:", reason);

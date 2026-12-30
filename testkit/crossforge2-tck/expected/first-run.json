@@ -10,9 +10,9 @@
   "hammer.used3.sounds": ["examplemod:copper_hammer_use", "examplemod:copper_hammer_use", "examplemod:copper_hammer_use"],
   "craft.bellFromUsedHammer": "examplemod:copper_bell x1",
   "hammer.usesUntilBroken": 128,
-  "probe.default": "0 / none / false",
-  "probe.set": "-7 / 日本語 \"quoted\" / true",
-  "probe.removed": "0 / none / false",
+  "probe.default": "0 / 0 / none / false",
+  "probe.set": "-7 / -5000000000 / 日本語 \"quoted\" / true",
+  "probe.removed": "0 / 0 / none / false",
   "nameKey.copper_hammer": "item.examplemod.copper_hammer",
   "nameKey.copper_bell": "block.examplemod.copper_bell",
   "nameKey.nested/item": "item.crossforge2_tck.nested.item",
@@ -24,7 +24,7 @@
   "damage.tooMuch": "true x0 0",
   "damage.noneOnWorn": "false x1 128",
   "damage.withoutDurability": "false x1 0",
-  "empty": "minecraft:air x0 0 / none / false",
+  "empty": "minecraft:air x0 0 / 0 / none / false",
   "bell.placed": "examplemod:copper_bell",
   "bell.itemsLeft": 0,
   "bell.explosionResistance": 6.0,
@@ -48,5 +48,6 @@
   "properties.custom_block.placeSound": "minecraft:block.glass.place",
   "properties.custom_block": ["stone_pickaxe 15 ticks, drops", "iron_pickaxe 10 ticks, drops", "iron_shovel 200 ticks, no drop"],
   "content.unusable": [],
+  "content.wrongStacks": [],
   "recipes.checked": ["crossforge2_tck:fragile crossforge2_tck:fragile 1/1", "crossforge2_tck:pearls minecraft:ender_pearl 16/16", "crossforge2_tck:probes crossforge2_tck:probe 64/64", "crossforge2_tck:sticks minecraft:stick 64/64"]
 }

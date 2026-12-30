@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "testmod:block/metal_top",
+    "texture0": "testmod:block/metal_top"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        12,
+        8
+      ],
+      "to": [
+        9,
+        14,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#texture0"
+        },
+        "up": {
+          "texture": "#texture0"
+        },
+        "north": {
+          "texture": "#texture0"
+        },
+        "south": {
+          "texture": "#texture0"
+        },
+        "west": {
+          "texture": "#texture0"
+        },
+        "east": {
+          "texture": "#texture0"
+        }
+      }
+    }
+  ]
+}

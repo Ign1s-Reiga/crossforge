@@ -1,0 +1,260 @@
+# ターゲットの一覧と、ターゲットごとに違う規則（設計書 25 章）。ランタイムのビルド、生成器、CLI、配布物が、ここから組み立てる。
+# 規則を足すのは、使うコードを書くとき。範囲は、いまのターゲットに当たるものだけを書く。
+
+# 値はビルドに使うローダーの版。beta = true は、ローダーが beta しか無い印。1 ターゲット 1 行。並びは、文書や CLI の表示の順になる
+[targets]
+"forge-1.12.2" = { version = "14.23.5.2860" }
+"forge-1.13.2" = { version = "25.0.223" }
+"forge-1.14.2" = { version = "26.0.63" }
+"forge-1.14.3" = { version = "27.0.60" }
+"forge-1.14.4" = { version = "28.2.30" }
+"forge-1.15" = { version = "29.0.4" }
+"forge-1.15.1" = { version = "30.0.51" }
+"forge-1.15.2" = { version = "31.2.62" }
+"forge-1.16.1" = { version = "32.0.108" }
+"forge-1.16.2" = { version = "33.0.61" }
+"forge-1.16.3" = { version = "34.1.42" }
+"forge-1.16.4" = { version = "35.1.37" }
+"forge-1.16.5" = { version = "36.2.42" }
+"forge-1.17.1" = { version = "37.1.1" }
+"forge-1.18" = { version = "38.0.17" }
+"forge-1.18.1" = { version = "39.1.2" }
+"forge-1.18.2" = { version = "40.3.12" }
+"forge-1.19" = { version = "41.1.0" }
+"forge-1.19.1" = { version = "42.0.9" }
+"forge-1.19.2" = { version = "43.5.2" }
+"forge-1.19.3" = { version = "44.1.23" }
+"forge-1.19.4" = { version = "45.4.5" }
+"forge-1.20" = { version = "46.0.14" }
+"forge-1.20.1" = { version = "47.4.32" }
+"forge-1.20.2" = { version = "48.1.0" }
+"forge-1.20.3" = { version = "49.0.2" }
+"forge-1.20.4" = { version = "49.2.13" }
+"forge-1.20.6" = { version = "50.2.17" }
+"forge-1.21" = { version = "51.0.33" }
+"forge-1.21.1" = { version = "52.1.22" }
+"forge-1.21.3" = { version = "53.1.16" }
+"forge-1.21.4" = { version = "54.1.22" }
+"forge-1.21.5" = { version = "55.1.18" }
+"forge-1.21.6" = { version = "56.0.9" }
+"forge-1.21.7" = { version = "57.0.3" }
+"forge-1.21.8" = { version = "58.1.26" }
+"forge-1.21.9" = { version = "59.0.5" }
+"forge-1.21.10" = { version = "60.1.18" }
+"forge-1.21.11" = { version = "61.2.6" }
+"forge-26.1" = { version = "62.0.9" }
+"forge-26.1.1" = { version = "63.0.2" }
+"forge-26.1.2" = { version = "64.1.8" }
+"forge-26.2" = { version = "65.1.10" }
+"forge-26.3" = { version = "66.1.13" }
+"forge-26.4" = { version = "67.0.8" }
+"forge-26.4.1" = { version = "68.0.2" }
+"neoforge-1.20.1" = { version = "47.1.106" }
+"neoforge-1.20.2" = { version = "20.2.93" }
+"neoforge-1.20.3" = { version = "20.3.8-beta", beta = true }
+"neoforge-1.20.4" = { version = "20.4.253" }
+"neoforge-1.20.5" = { version = "20.5.21-beta", beta = true }
+"neoforge-1.20.6" = { version = "20.6.144" }
+"neoforge-1.21" = { version = "21.0.167" }
+"neoforge-1.21.1" = { version = "21.1.268" }
+"neoforge-1.21.2" = { version = "21.2.1-beta", beta = true }
+"neoforge-1.21.3" = { version = "21.3.100" }
+"neoforge-1.21.4" = { version = "21.4.161" }
+"neoforge-1.21.5" = { version = "21.5.101" }
+"neoforge-1.21.6" = { version = "21.6.20-beta", beta = true }
+"neoforge-1.21.7" = { version = "21.7.25-beta", beta = true }
+"neoforge-1.21.8" = { version = "21.8.57" }
+"neoforge-1.21.9" = { version = "21.9.16-beta", beta = true }
+"neoforge-1.21.10" = { version = "21.10.64" }
+"neoforge-1.21.11" = { version = "21.11.48" }
+"neoforge-26.1" = { version = "26.1.0.19-beta", beta = true }
+"neoforge-26.1.1" = { version = "26.1.1.15-beta", beta = true }
+"neoforge-26.1.2" = { version = "26.1.2.130" }
+"neoforge-26.2" = { version = "26.2.0.95" }
+"neoforge-26.3" = { version = "26.3.0.119" }
+"neoforge-26.4" = { version = "26.4.0.34-beta", beta = true }
+"neoforge-26.4.1" = { version = "26.4.1.5-beta", beta = true }
+
+# 規則のキーは "[ローダー] 範囲"。範囲は "1.18-1.20.4"（両端を含む）、"26.1+"（以降すべて）、"1.17.1"（その版だけ）のどれか。
+# 規則を使うターゲットには、ちょうど 1 つだけ合うこと。0 個か 2 個以上ならエラーになる
+
+# コンパイルと実行に使う JDK
+[rules.java]
+"1.12.2" = 8
+"1.13.2-1.16.5" = 8
+"1.17.1" = 16
+"1.18-1.20.4" = 17
+"1.20.5-1.21.11" = 21
+"26.1+" = 25
+
+# Minecraft の開発環境を用意する道具。forgegradle は ForgeGradle 7、moddev は ModDevGradle、moddev-legacy は ModDevGradle の legacyforge、
+# neogradle は NeoGradle 7。ModDevGradle が使う neoforge-dependencies が配布されていない版だけ
+[rules.toolchain]
+"forge 1.12.2+" = "forgegradle"
+"neoforge 1.20.1" = "moddev-legacy"
+"neoforge 1.20.2-1.20.3" = "neogradle"
+"neoforge 1.20.4" = "moddev"
+"neoforge 1.20.5" = "neogradle"
+"neoforge 1.20.6+" = "moddev"
+
+# runtime/platform のどちらのローダーのフォルダを使うか。NeoForge 1.20.1 は、パッケージも MOD ID も Forge のまま
+[rules.platform]
+"forge 1.12.2+" = "forge"
+"neoforge 1.20.1" = "forge"
+"neoforge 1.20.2+" = "neoforge"
+
+# 配る JAR の名前を、開発時の名前（Mojang か MCP）から実行時の名前（SRG）に変換するか。forgegradle のターゲットだけで使う
+[rules.reobf]
+"1.12.2-1.20.4" = true
+"1.20.6+" = false
+
+# ローダーの依存から jopt-simple を外し、ゲームの版（5.0.4）を使うか。Forge 51.0.33 の accesstransformers と modlauncher は、
+# モジュールの名前が違う 6.0-alpha-3 を求めるので、外さないと開発環境で起動しない。forgegradle のターゲットだけで使う
+[rules.game-jopt-simple]
+"1.12.2-1.20.6" = false
+"1.21" = true
+"1.21.1+" = false
+
+# 開発環境でゲームを起動するときに、Forge の起動役（bootstraplauncher）のパッケージを外に見せるか。1.18.2 までの起動役のモジュールは
+# 何も公開していないので、ForgeGradle の Slime Launcher から主クラスを呼べない。forgegradle のターゲットだけで使う
+[rules.export-launcher]
+"1.12.2-1.16.5" = false
+"1.17.1-1.18.2" = true
+"1.19+" = false
+
+# @Mod のクラスと、MOD のメタデータ。mcmod は mcmod.info と pack.mcmeta、mods は mods.toml と pack.mcmeta、neoforge-mods は neoforge.mods.toml、
+# neoforge-old-mods は、中身が neoforge-mods と同じで、名前が mods.toml。neoforge-mandatory-mods は、さらに必須の依存を type ではなく mandatory で書き、pack.mcmeta も要る
+[rules.metadata]
+"forge 1.12.2" = "mcmod"
+"forge 1.13.2+" = "mods"
+"neoforge 1.20.1" = "mods"
+"neoforge 1.20.2-1.20.3" = "neoforge-mandatory-mods"
+"neoforge 1.20.4" = "neoforge-old-mods"
+"neoforge 1.20.5+" = "neoforge-mods"
+
+# pack.mcmeta に書く番号。metadata が mcmod、mods、neoforge-mandatory-mods のターゲットだけで使う
+[rules.pack-format.resource]
+"1.12.2" = 3
+"1.13.2-1.14.4" = 4
+"1.15-1.16.1" = 5
+"1.16.2-1.16.5" = 6
+"1.17.1" = 7
+"1.18-1.18.2" = 8
+"1.19-1.19.2" = 9
+"1.19.3" = 12
+"1.19.4" = 13
+"1.20-1.20.1" = 15
+"1.20.2" = 18
+"1.20.3-1.20.4" = 22
+"1.20.5-1.20.6" = 32
+"1.21-1.21.1" = 34
+"1.21.3" = 42
+"1.21.4" = 46
+"1.21.5" = 55
+"1.21.6" = 63
+"1.21.7-1.21.8" = 64
+"1.21.9-1.21.10" = 69
+"1.21.11" = 75
+"26.1-26.1.2" = 84
+"26.2" = 88
+"26.3" = 97
+"26.4+" = 104
+
+# データパックの番号。mcmod のターゲットには、データパックが無い
+[rules.pack-format.data]
+"1.13.2-1.14.4" = 4
+"1.15-1.16.1" = 5
+"1.16.2-1.16.5" = 6
+"1.17.1" = 7
+"1.18-1.18.1" = 8
+"1.18.2" = 9
+"1.19-1.19.3" = 10
+"1.19.4" = 12
+"1.20-1.20.1" = 15
+"1.20.2" = 18
+"1.20.3-1.20.4" = 26
+"1.20.5-1.20.6" = 41
+"1.21-1.21.1" = 48
+"1.21.3" = 57
+"1.21.4" = 61
+"1.21.5" = 71
+"1.21.6" = 80
+"1.21.7-1.21.8" = 81
+"1.21.9-1.21.10" = 88
+"1.21.11" = 94
+"26.1-26.1.2" = 101
+"26.2" = 107
+"26.3" = 121
+"26.4+" = 129
+
+# レシピのフォルダ、結果のキー、素材の書き方の組み合わせ
+[rules.recipe]
+"1.12.2" = "forge-1.12"
+"1.13.2-1.20.4" = "recipes-item"
+"1.20.5-1.20.6" = "recipes-id"
+"1.21-1.21.1" = "recipe-id"
+"neoforge 1.21.2+" = "recipe-id-string"
+"forge 1.21.2+" = "recipe-id-string-forge"
+
+# アイテムのモデルを選ぶ assets/<id>/items/ が要るか
+[rules.item-definitions]
+"1.12.2-1.21.3" = false
+"1.21.4+" = true
+
+# 透ける所のある草花のモデルに、"render_type": "minecraft:cutout" を書くか。1.18.2 までは前提MODがコードで決め、26.1 からはゲームが画像から決める
+[rules.model-render-type]
+"1.12.2-1.18.2" = false
+"1.19-1.21.11" = true
+"26.1+" = false
+
+# blockstate の書き方。false なら、モデルの参照に "block/" を付けず、状態の無いブロックを "" ではなく "normal" と書く
+[rules.flattened-blockstates]
+"1.12.2" = false
+"1.13.2+" = true
+
+# 翻訳のファイルの形。properties は key=value の .lang
+[rules.lang]
+"1.12.2" = "properties"
+"1.13.2+" = "json"
+
+# 素材の総称（groups.toml）の、書いていないタグの名前空間。1.12.2 にはタグが無く、すべての行に鉱石辞書の名前がある
+[rules.tag-namespace]
+"forge 1.13.2-1.21" = "forge"
+"forge 1.21.1+" = "c"
+"neoforge 1.20.1-1.20.4" = "forge"
+"neoforge 1.20.5+" = "c"
+
+# 生き物の自然の湧きの、data/<MOD ID>/<rules.platform>/biome_modifier/ の JSON の形。none は書かず、前提MODがバイオームに足す。
+# min-max は minCount と maxCount、count は、26.3 で変わった count。
+# 生き物を登録できないターゲットに書くと、知らない生き物を読めず、サーバーが起動しない。
+[rules.biome-modifier]
+"1.12.2-1.18.2" = "none"
+"1.19-26.2" = "min-max"
+"26.3+" = "count"
+
+# ソースに書く名前の組。空なら ForgeGradle の既定。
+# 1.16.1 の既定（Mojang の名前）では、Forge のソースがコンパイルできない。1.14.3 までには Mojang の名前が無い。間も同じ MCP の名前にして、ソースを 1 組にする
+[rules.mappings]
+"forge 1.12.2-1.13.2" = ""
+"forge 1.14.2-1.16.1" = "snapshot:20200514-1.16"
+"forge 1.16.2+" = ""
+
+# 通信の適合性テストのクライアントに使う Forge を、コンパイル用のものの名前を変換して作るか。false なら、実行時の名前のソースから作る。
+# 1.14.3 までは、Forge のソースの static import が読み替えられず、実行時の名前ではコンパイルできない
+[rules.rename-client]
+"forge 1.12.2" = false
+"forge 1.13.2-1.14.3" = true
+"forge 1.14.4+" = false
+
+# 通信の適合性テストのクライアントを、起動の引数でサーバーにつなぐか。false なら、検査用の MOD が、読み込みの終わったあとにつなぐ。
+# 1.14.2 と 1.14.3 は、引数でつなぐと、モデルを読み込む前にワールドを描いて落ちる（MC-145102。Forge が 1.14.4 で直した）
+[rules.connect-at-launch]
+"forge 1.12.2-1.13.2" = true
+"forge 1.14.2-1.14.3" = false
+"forge 1.14.4+" = true
+
+# 前提MODと MOD をビルドする Gradle に付ける JAVA_TOOL_OPTIONS。1.13.2 と 1.14.2 の Forge の準備は、日本語の Windows では、これが無いと失敗する。
+# ほかに付けると、文字コードの誤りをテストで見つけられなくなる
+[rules.java-tool-options]
+"1.13.2-1.14.2" = "-Dfile.encoding=UTF-8"
+"*" = ""

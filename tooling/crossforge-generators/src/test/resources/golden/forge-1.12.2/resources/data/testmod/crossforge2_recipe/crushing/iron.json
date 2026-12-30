@@ -1,0 +1,39 @@
+{
+  "type": "testmod:crusher",
+  "ingredients": [
+    {
+      "tag": "ore:oreiron",
+      "count": 1
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 2
+    }
+  ],
+  "results": [
+    {
+      "item": "testmod:hammer",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1,
+      "chance": 0.1
+    }
+  ],
+  "fluid_ingredients": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 100,
+      "consume": false
+    }
+  ],
+  "fluid_results": [
+    {
+      "fluid": "minecraft:lava",
+      "amount": 5
+    }
+  ],
+  "duration": 200,
+  "energy": 20
+}

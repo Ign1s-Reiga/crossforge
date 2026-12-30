@@ -1,3 +1,10 @@
+import org.tomlj.Toml
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath(libs.tomlj) }
+}
+
 plugins {
     application
 }
@@ -20,10 +27,14 @@ tasks.jar {
     }
 }
 
-// 生成するビルドが参照する成果物。ランタイムは独立したビルドなので、先にそれぞれ publish しておく
+// 生成するビルドが参照する成果物。ランタイムは別のビルドなので、先にターゲットごとに publish しておく
 val localRepository = rootProject.layout.buildDirectory.dir("maven")
-val publishLibraries = rootProject.subprojects.filter { it.projectDir.parentFile.name in listOf("api", "spi") }.map { "${it.path}:publish" } +
-        ":crossforge2-runtime-common:publish"
+val publishLibraries = tasks.register("publishLibraries") {
+    dependsOn(rootProject.subprojects.filter { it.projectDir.parentFile.name in listOf("api", "spi", "lib") }.map { "${it.path}:publish" })
+    dependsOn(":crossforge2-runtime-common:publish")
+    // 共通コードを下げる道具と、その依存。生成する共通コードのビルドが使う
+    dependsOn(listOf("downgrader", "verifier", "project", "capability-db").map { ":crossforge-$it:publish" })
+}
 
 tasks.run<JavaExec> {
     dependsOn(publishLibraries)
@@ -31,8 +42,8 @@ tasks.run<JavaExec> {
     systemProperty("crossforge.repository", localRepository.get().asFile.path)
 }
 
-// ランタイムは独立したビルドなので、先に publish していないと配布物に入れられない
-val runtimeJars = listOf("forge-1.19.2", "forge-1.19.4", "neoforge-1.21.1", "neoforge-26.2").map { target ->
+// ランタイムは別のビルドなので、先に publish していないと配布物に入れられない
+val runtimeJars = Toml.parse(rootProject.file("gradle/targets.toml").toPath()).getTable("targets")!!.keySet().map { target ->
     localRepository.map { it.file("net/reiga7953/crossforge2-runtime-$target/${project.version}/crossforge2-runtime-$target-${project.version}.jar") }
 }
 
@@ -68,6 +79,6 @@ tasks.assemble { setDependsOn(listOf(tasks.jar, "sourcesJar")) }
 
 fun Task.checkRuntimes() = doFirst {
     runtimeJars.map { it.get().asFile }.filterNot(File::exists).forEach {
-        throw GradleException("$it がありません。先に ./gradlew -p runtime/crossforge2-runtime-<ターゲット> publish を実行してください")
+        throw GradleException("$it がありません。先に ./gradlew -p runtime -Ptarget=<ターゲット> publish を実行してください")
     }
 }

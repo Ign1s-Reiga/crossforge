@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "CrossForge 2 TCK",
+    "pack_format": ${resourceFormat}
+  }
+}
