@@ -22,6 +22,7 @@ abstract class RegistrationEvents extends RegistrationQueue {
         if (PlatformEnvironment.side() == Side.CLIENT) {
             ClientScreens.listen(modBus, screens);
             ClientBeams.listen(modBus, blockEntities);
+            ClientPlants.listen(modBus);
         }
     }
 
