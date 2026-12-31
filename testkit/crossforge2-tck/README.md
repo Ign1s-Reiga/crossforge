@@ -14,6 +14,7 @@ backend の適合性テストです（設計書 16 章）。
 - 全機能の目録（`catalogue`）と、全アイテムの受け取り口（`counter`）の手順は `TckClientCatalogue`（`network.json`）にある。目録の値は、10 行の状態（0 は使える、1 は一部だけ、2 は使えない、- は空の行）、出している文、ページの順。独自の生き物のページだけは、使えないかどうかだけを `mobs-network.json` に入れる。受け取り口では 38 個を全部受け取り、サバイバルの人に渡さないことを見る。断る文は `TckLiving` の `message.counter`。文字のはみ出しは、写真（`catalogue*.png`、`counter*.png`）で見る。
 - Showyard のアイテムかブロックを足したら、`Counter.ITEMS`、`recipes/counter/<名前>.json`、`en_us.json` と `ja_jp.json` の名前と `about.showyard.<名前>`、`TckClientCatalogue.SAMPLES` を足す。Capability を足したら、下の「Capability を足したとき」に従う。
 - `tck` のあとに `-PtckRemoved=true` を付けてもう一度 `tck` を動かすと、同じワールドを、検査用の MOD だけを外して 1 回開く（`removed.json`）。1.21 からのエンチャントはデータで足すので、MOD を外したワールドが開けることを見る。元のワールドは残らないので、もう一度見るときは、`tck` からやり直す。
+- 長い運転は `tckSoak` で別に調べる。手順は `TckSoak`（`soak.json`）にあり、普通の地形のワールドで、検査用の MOD の鉱石と草花の生成を見てから、小さな工場を 72,000 tick 動かし、アイテムと液体とエネルギーの合計を 1,000 tick ごとに確かめる。`forge-1.12.2`、`neoforge-1.21.1`、`neoforge-26.2` で動かす。
 - 通信は `tckNetwork` で別に調べる。実際のクライアントを接続させ、観測結果をサーバーに集める。手順は `TckNetwork` にある。クライアントのログに、検査用の MOD の見た目についての警告があれば失敗にする。
 - `crossforge2-modern` の結果は `modern.json` に分け、提供するターゲットだけが比べる。
 - コンテンツID対応表の全行が、実際のゲームにあるかを調べる。アイテムは、`Registrar.vanillaItem` からスタックを作り、ID が合うかも見る。一覧は `crossforge-content-db` からビルド時に書き出す。

@@ -191,7 +191,7 @@ fun writeServerFiles(server: File) {
     server.resolve("eula.txt").writeText("eula=true\n")
     // white-list は、26.4 で既定が true に変わった
     server.resolve("server.properties").writeText(
-        "server-ip=127.0.0.1\nserver-port=${providers.gradleProperty("tckPort").get()}\nonline-mode=false\nlevel-type=flat\nlevel-seed=7953\nspawn-protection=0\nmax-tick-time=-1\nwhite-list=false\n" +
+        "server-ip=127.0.0.1\nserver-port=${providers.gradleProperty("tckPort").get()}\nonline-mode=false\nlevel-type=${if (soaking && testedMod == null) "default" else "flat"}\nlevel-seed=7953\nspawn-protection=0\nmax-tick-time=-1\nwhite-list=false\n" +
             // 平らな世界にはスライムが湧き、プレイヤーを押したり、右クリックを遮ったりする
             "spawn-monsters=false\n" +
             // 1.21.2 からは、誰もいないまま 1200 tick たつと、サーバーが止まって手順が進まなくなる
@@ -210,14 +210,11 @@ tasks.register("tck") {
     doLast { compareTckResults(tckServer, *names.toTypedArray()) }
 }
 
-// mods/ の MOD を長く動かす。1 時間分の tick を、待たずに続けて進める
+// Showyard か、-Pmod の MOD を長く動かす。1 時間分の tick を、待たずに続けて進める。Showyard の世界だけは普通の地形で、鉱石と草花の生成も見る
 val soaking = gradle.startParameter.taskNames.any { it.endsWith("tckSoak") }
-if (soaking && testedMod == null) {
-    throw GradleException("-Pmod に、mods/ の MOD を指定してください")
-}
 tasks.register("tckSoak") {
     group = "verification"
-    description = "-Pmod の MOD を 72,000 tick 動かす。-Peula=true が必要"
+    description = "Showyard か、-Pmod の MOD を 72,000 tick 動かす。-Peula=true が必要"
     dependsOn("runTckFirstRun")
     doLast { compareTckResults(tckServer, "soak.json") }
 }

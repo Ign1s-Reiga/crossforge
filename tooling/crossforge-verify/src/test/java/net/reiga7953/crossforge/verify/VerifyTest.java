@@ -45,7 +45,7 @@ class VerifyTest {
     @Test
     void refusesMistakesInTheOptions() {
         for (List<String> wrong : List.of(List.<String>of(), List.of("--eula", "--what"), List.of("--eula", "--jobs", "0"), List.of("--eula", "--port"),
-                List.of("--eula", "--soak"), List.of("--eula", "--mod", "../examples"), List.of("--eula", "--jobs", "2", "--port", "65535"),
+                List.of("--eula", "--mod", "../examples"), List.of("--eula", "--jobs", "2", "--port", "65535"),
                 List.of("--eula", "--compat", "missing"), List.of("--targets", "forge-1.19.2"), List.of("--eula", "--targets", "forge-1.7.10"),
                 List.of("--eula", "--port", "80"), List.of("--eula", "--port", "65536"))) {
             assertThrows(IllegalArgumentException.class, () -> Options.parse(wrong.toArray(String[]::new)), wrong.toString());
@@ -89,6 +89,18 @@ class VerifyTest {
             List<Result> results = new Verify(temp, options, (command, environment, log) -> command.contains(Path.of("mods/base").toString()) ? 1 : 0).run();
             assertTrue(states(results, "forge-1.19.2").containsAll(List.of("build base FAILED", "build user SKIPPED", "tck user SKIPPED")), results.toString());
         }
+    }
+
+    /** --mod があればその MOD だけを、無ければ Showyard を長く動かす。 */
+    @Test
+    void soaksShowyardWithoutMods() {
+        for (List<String> mods : List.of(List.<String>of(), List.of("user"))) {
+            Options options = new Options(List.of("forge-1.19.2"), mods, true, null, 1, 25599, false);
+            List<String> names = new Verify(temp, options, (command, environment, log) -> 0).steps("forge-1.19.2", 1).stream().map(Verify.Step::name)
+                    .filter(name -> name.startsWith("tckSoak")).toList();
+            assertEquals(List.of(mods.isEmpty() ? "tckSoak" : "tckSoak user"), names);
+        }
+        assertTrue(Options.parse("--eula", "--soak").soak());
     }
 
     @Test

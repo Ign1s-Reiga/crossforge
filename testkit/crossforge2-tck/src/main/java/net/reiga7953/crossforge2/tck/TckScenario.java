@@ -32,7 +32,7 @@ public final class TckScenario {
     }
 
     /**
-     * ワールドに前回の保存があれば再起動後の確認を、無ければ最初の確認をする。tckCompat のときと、MOD の検査（{@link TckSuite}）があるときは、その手順だけをする。
+     * ワールドに前回の保存があれば再起動後の確認を、無ければ最初の確認をする。tckCompat と tckSoak のときと、MOD の検査（{@link TckSuite}）があるときは、その手順だけをする。
      *
      * @return 続きの、サーバーの tick をまたぐ手順。すべて終わったら、サーバーを止める
      */
@@ -57,6 +57,10 @@ public final class TckScenario {
         } else if (Boolean.getBoolean("crossforge.tck.removed")) {
             new TckEquipment(host).removed(steps, machines);
             steps.then(() -> write(results.resolve("removed.json"), machines));
+        } else if (TckSuite.SOAK != null) {
+            Map<String, Object> soak = new LinkedHashMap<>();
+            new TckSoak(host, soak).run(steps, TckSuite.SOAK);
+            steps.then(() -> write(results.resolve("soak.json"), soak));
         } else if (host.restore(0)) {
             write(results.resolve("after-restart.json"), afterRestart(host));
             new TckMachines(host, machines).afterRestart(steps);

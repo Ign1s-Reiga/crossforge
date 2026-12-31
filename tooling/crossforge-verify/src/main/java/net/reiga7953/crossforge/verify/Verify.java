@@ -36,7 +36,7 @@ public final class Verify {
               --eula                Minecraft EULA (https://aka.ms/MinecraftEULA) に同意する。サーバーを起動するので必ず要る
               --targets <一覧>      ターゲットの名前か範囲を , で区切る。例: forge-1.19.2,1.20+  例: 'neoforge 1.21+'。既定は全部
               --mod <ID>            mods/<ID> もビルドし、tck と tckNetwork をその MOD でも動かす。何度でも書ける
-              --soak                --mod の MOD で tckSoak も動かす
+              --soak                tckSoak も動かす。--mod があればその MOD を、無ければ Showyard を動かす
               --compat <フォルダ>   tckCompat も動かす。フォルダは、v1.1.x で作った API 1 の配布物を展開したもの
               --jobs <数>           同時に動かすターゲットの数。既定は 1
               --port <番号>         サーバーのポート。2 列目からは 1 ずつ足す。既定は 25599
@@ -79,9 +79,6 @@ public final class Verify {
             jobs = Math.min(jobs, targets.size());
             if (!eula) {
                 throw new IllegalArgumentException("サーバーを起動するには Minecraft EULA (https://aka.ms/MinecraftEULA) への同意が必要です。同意する場合は --eula を付けてください");
-            }
-            if (soak && mods.isEmpty()) {
-                throw new IllegalArgumentException("--soak で動かす MOD を、--mod で指定してください");
             }
             if (port + jobs - 1 > 65535) {
                 throw new IllegalArgumentException("--port が大きすぎます。" + jobs + " 列分のポートが要ります");
@@ -332,6 +329,9 @@ public final class Verify {
         List<String> needs = List.of("publish", "build example-mod", "build showyard");
         steps.add(new Step("tck", needs, runtime(target, port, "tck", "-Peula=true"), null, true, null));
         steps.add(new Step("tckNetwork", needs, runtime(target, port, "tckNetwork", "-Peula=true"), null, true, null));
+        if (options.soak() && options.mods().isEmpty()) {
+            steps.add(new Step("tckSoak", needs, runtime(target, port, "tckSoak", "-Peula=true"), null, true, null));
+        }
         for (String id : options.mods()) {
             Path mod = Path.of("mods", id);
             String skip = notIn(mod, target);

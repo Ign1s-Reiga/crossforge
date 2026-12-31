@@ -102,7 +102,7 @@ public final class Machines implements ModInitializer {
     private static final List<Handle<CrossScreen>> SCREENS = new ArrayList<>();
     /** 呼ばれた処理の順。 */
     private static final List<String> LOG = new ArrayList<>();
-    private static Recipes recipes;
+    static Recipes recipes;
     private static Links links;
     /** 最後に画面を開いたプレイヤーが、その場所と、ワールドの境界の外を書き換えてよいか。 */
     private static String edit = "";
@@ -340,6 +340,12 @@ public final class Machines implements ModInitializer {
                 return be.energyPort(Direction.valueOf(args[0])).map(to -> power(be).moveTo(to, Long.parseLong(args[1]))).map(String::valueOf).orElse("none");
             case "receive":
                 return be.energyPort(Direction.valueOf(args[0])).map(from -> from.moveTo(power(be), Long.parseLong(args[1]))).map(String::valueOf).orElse("none");
+            case "carry":
+                // 管が、隣の入れ物から、別の隣に移す
+                return be.itemPort(Direction.valueOf(args[0])).flatMap(from -> be.itemPort(Direction.valueOf(args[1])).map(to -> from.moveTo(to, Integer.parseInt(args[2]), item -> true)))
+                        .map(String::valueOf).orElse("none");
+            case "burn":
+                return String.valueOf(Battery.burn(be));
             case "fluid":
                 return tank(be).fluid().map(Id::path).orElse("empty") + " " + tank(be).amount();
             case "fill":

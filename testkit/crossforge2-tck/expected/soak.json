@@ -1,0 +1,14 @@
+{
+  "terrain.tin_ore": true,
+  "terrain.vein_ore": true,
+  "terrain.sprout": true,
+  "ticks": 72000,
+  "supplied": 70,
+  "busy": 70,
+  "problems": [],
+  "items": "{minecraft:flint=4480, minecraft:iron_ingot=6720, minecraft:iron_nugget=2194, minecraft:obsidian=700}",
+  "fluids": "{minecraft:water=17750}",
+  "water.made": 717750,
+  "energy": 331240,
+  "log": []
+}
