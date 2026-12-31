@@ -6,6 +6,7 @@ import net.reiga7953.crossforge2.api.world.CrossBlockState;
 import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
 import net.reiga7953.crossforge2.spi.ChunkWriter;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +54,12 @@ final class TckContent {
         seen.put("content.shapeless", host.craft("", "", ingot, "", "minecraft:stick", "", ingot, "", ""));
         seen.put("content.shapeless.any", host.craft(ingot, ingot, "minecraft:iron_ore", "", "", "", "", "", ""));
         seen.put("content.shapeless.missing", host.craft(ingot, "minecraft:stick", "", "", "", "", "", "", ""));
+        // 候補が 2 つある文字
+        List<String> choices = new ArrayList<>();
+        for (String item : new String[] {TckWand.MOD + ":tile", "minecraft:clay_ball", "minecraft:stone"}) {
+            choices.add(host.craft(item, "", "", "minecraft:chest", "", "", item, "", ""));
+        }
+        seen.put("content.shaped.choices", choices);
     }
 
     /** ゲームのレジストリから見たタグ。総称の名前空間はローダーで違うので、cf: に戻して比べる。 */

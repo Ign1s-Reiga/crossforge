@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * 実際のクライアントで、自分の動きを変える処理と、使う順を見る手順。wand の右クリックは、クライアントから始める。
@@ -41,6 +42,8 @@ final class TckClientLiving {
             ask.accept("result blockFirst");
             client.closeScreen();
             report.accept("client.tooltip", TckLiving.ownTooltip(client.tooltip(0)).toString());
+            // 画面を閉じると、持ち物の画面の枠になる。36 番が手持ちの 0 番
+            report.accept("client.name", client.itemName(36));
         });
         steps.ticks(5);
 
@@ -72,6 +75,16 @@ final class TckClientLiving {
         steps.then(() -> ask.accept("gamemode survival"));
         act(steps, "damage", "hurtMe 0 0 0 3");
 
+        // CONSUME を返すとオフハンドは使わず、FAIL を返すと続けて使う
+        clay(steps, "wet_clay", "dry_clay");
+        clay(steps, "dry_clay", "wet_clay");
+        // 偽のプレイヤーはワールドにいないので、傷つけた生き物として見つからない版がある
+        steps.then(() -> ask.accept("cow"));
+        steps.ticks(20);
+        act(steps, "attacker.none", "attacker x+3 y z");
+        steps.then(() -> ask.accept("attack"));
+        act(steps, "attacker", "attacker x+3 y z");
+        steps.then(() -> ask.accept("clear"));
         act(steps, "message", "message 0 0 0 TCK");
         steps.then(() -> client.screenshot("message.png"));
         steps.then(() -> ask.accept("hold dust x y+1 z-3"));
@@ -81,6 +94,18 @@ final class TckClientLiving {
         steps.then(() -> client.screenshot("dust.png"));
         steps.then(() -> ask.accept("difficulty easy"));
         steps.ticks(5);
+    }
+
+    private void clay(TckSteps steps, String main, String off) {
+        steps.then(() -> ask.accept("clay " + main + " " + off));
+        steps.ticks(20);
+        steps.then(() -> client.screenshot("clay-" + main + ".png"));
+        steps.then(() -> {
+            report.accept("client." + main + ".side", client.tooltip(0).stream().filter(line -> line.startsWith("item.showyard.clay.")).collect(Collectors.joining()));
+            client.rightClick();
+        });
+        steps.ticks(10);
+        steps.then(() -> ask.accept("kneaded " + main));
     }
 
     private void act(TckSteps steps, String name, String command) {
@@ -104,6 +129,7 @@ final class TckClientLiving {
         String name = ctx.player().name();
         TckPlayer player = world.player(name);
         int ground = world.ground();
+        BlockPosition cow = BlockPosition.of(X + 3, ground, Z);
         String[] words = question.split(" ");
         switch (words[0]) {
             case "hold":
@@ -112,6 +138,34 @@ final class TckClientLiving {
                 break;
             case "result":
                 seen.put("server." + words[1], aboveGround(TckWand.result(player.inventory(0)), ground));
+                break;
+            case "clay":
+                player.setInventory(0, TckBlockEntities.stack(TckWand.MOD + ":" + words[1], 1));
+                player.setInventory(40, TckBlockEntities.stack(TckWand.MOD + ":" + words[2], 1));
+                // 写真に写す。宙の箱では、底の絵が見える
+                String[] shown = {"tile", "crate_heavy", "hook[facing=south]"};
+                for (int i = 0; i < shown.length; i++) {
+                    world.command("setblock " + (X - 2 + 2 * i) + " " + ground + " " + (Z - 6) + " " + TckWand.MOD + ":" + shown[i]);
+                    player.setInventory(1 + i, TckBlockEntities.stack(TckWand.MOD + ":" + new String[] {"gear_axe", "gear_shovel", "gear_hoe"}[i], 1));
+                }
+                world.command("setblock " + X + " " + (ground + 3) + " " + (Z - 6) + " " + TckWand.MOD + ":crate_heavy");
+                break;
+            case "kneaded":
+                seen.put("server." + words[1], player.inventory(0).get(TckWand.<String>key("hand")) + ", " + player.inventory(40).get(TckWand.<String>key("hand")));
+                player.setInventory(40, TckBlockEntities.stack("minecraft:stone", 0));
+                break;
+            case "cow":
+                world.command("summon minecraft:cow " + (cow.x() + 0.5) + " " + ground + " " + (cow.z() + 0.5) + " {NoAI:1b}");
+                break;
+            case "attack":
+                player.attack(cow, false);
+                break;
+            case "clear":
+                world.command("kill @e[type=cow,x=" + cow.x() + ",y=" + ground + ",z=" + cow.z() + ",distance=..3]");
+                world.command("fill " + (X - 2) + " " + ground + " " + (Z - 6) + " " + (X + 2) + " " + (ground + 3) + " " + (Z - 6) + " minecraft:air");
+                for (int i = 1; i <= 3; i++) {
+                    player.setInventory(i, TckBlockEntities.stack("minecraft:stone", 0));
+                }
                 break;
             case "stand":
                 world.command("tp " + name + " " + (X + 0.5) + " " + ground + " " + (Z + 0.5) + " 180 0");

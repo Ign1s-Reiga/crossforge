@@ -12,6 +12,7 @@ import net.reiga7953.crossforge2.api.mob.MobBehavior;
 import net.reiga7953.crossforge2.api.mob.MobDef;
 import net.reiga7953.crossforge2.api.mob.Mobs;
 import net.reiga7953.crossforge2.api.world.BlockPosition;
+import net.reiga7953.crossforge2.api.world.Direction;
 import net.reiga7953.crossforge2.api.world.Position;
 
 import java.util.HashMap;
@@ -66,6 +67,8 @@ final class Flock {
                         mob -> mob.set(POWER, Integer.parseInt(args[1]))));
             case "mobs":
                 return find(use, pos, Integer.parseInt(args[0])).stream().map(Flock::describe).sorted().collect(Collectors.joining(", "));
+            case "mobStands":
+                return nearest(use, pos).world().blockState(pos.offset(Direction.DOWN)).get().block().toString();
             case "mobAge":
                 CrossMob aged = nearest(use, pos);
                 if (args.length > 0) {

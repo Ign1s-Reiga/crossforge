@@ -34,6 +34,7 @@ final class TckMachines {
         steps.then(() -> world.force(AREA, true));
         steps.until("試験場の読み込み", () -> world.isLoaded(AREA));
         steps.then(this::placement);
+        steps.then(this::turn);
         steps.then(this::states);
         steps.then(this::foreignStates);
     }
@@ -57,13 +58,28 @@ final class TckMachines {
             placed.add("pitch " + pitch + " " + place("watcher", base, Direction.UP, 90, pitch, "direction"));
         }
         seen.put("place.watcher", placed);
-        for (String block : new String[] {"arrow", "hook"}) {
+        for (String block : new String[] {"arrow", "hook", "crate_heavy"}) {
             placed = new ArrayList<>();
             for (Direction face : Direction.values()) {
-                placed.add(face + " " + place(block, base, face, 90, 0, block.equals("arrow") ? "direction" : "facing"));
+                placed.add(face + " " + place(block, base, face, 90, 0, block.equals("hook") ? "facing" : "direction"));
             }
             seen.put("place." + block, placed);
         }
+    }
+
+    /** 右クリックで、横向きなら時計回りに、上下なら逆さに変わる。 */
+    private void turn() {
+        BlockPosition pos = at(2, 2, 2);
+        world.command("setblock " + TckWand.words(pos) + " " + TckWand.MOD + ":crate_heavy");
+        List<String> turned = new ArrayList<>();
+        for (String direction : DIRECTIONS) {
+            wand.ask("set", pos, "direction", direction);
+            host.holdNew(Id.of("minecraft", "stone"));
+            world.rightClick(pos, Direction.UP, 0, 0);
+            turned.add(direction + " -> " + world.stateAt(pos) + " " + world.stateAt(at(2, 3, 2)));
+        }
+        seen.put("turn", turned);
+        world.command("setblock " + TckWand.words(pos) + " minecraft:air");
     }
 
     /** @return 置いたブロックの、API で読んだ向きとゲームの状態 */

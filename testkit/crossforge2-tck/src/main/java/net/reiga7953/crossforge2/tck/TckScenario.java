@@ -211,7 +211,19 @@ public final class TckScenario {
         edges(host, seen);
         bell(host, seen);
         materials(host, seen);
-        properties(host, seen);
+        for (Id block : Arrays.asList(TckMod.TIERED, TckMod.CUSTOM)) {
+            properties(host, seen, block, "stone_pickaxe", "iron_pickaxe", "iron_shovel");
+        }
+        properties(host, seen, Id.of(TckWand.MOD, "tile"), "stone_shovel", "iron_shovel", "iron_axe");
+        // tile の写しから、道具と音を変えたもの
+        properties(host, seen, Id.of(TckWand.MOD, "crate_heavy"), "stone_axe", "iron_axe", "iron_shovel");
+        List<String> sounds = new ArrayList<>();
+        for (String block : Arrays.asList("pointer", "watcher", "arrow", "hook")) {
+            host.holdNew(Id.of(TckWand.MOD, block));
+            sounds.add(block + " " + placeSound(host));
+            host.breakBlock(1);
+        }
+        seen.put("properties.sounds", sounds);
         seen.put("content.unusable", unusableContent(host));
         // 対応表のすべてのアイテムのスタックを、Registrar.vanillaItem から作る
         List<String> wrong = new ArrayList<>();
@@ -338,22 +350,26 @@ public final class TckScenario {
     }
 
     /** 個別に指定した性質。置いたときの音と、道具ごとの掘る速さとドロップの有無を調べる。 */
-    private static void properties(TckHost host, Map<String, Object> seen) {
-        for (Id block : Arrays.asList(TckMod.TIERED, TckMod.CUSTOM)) {
-            List<String> results = new ArrayList<>();
-            for (String tool : Arrays.asList("stone_pickaxe", "iron_pickaxe", "iron_shovel")) {
-                host.holdNew(block);
-                host.drainSounds();
-                host.rightClickColumn(0);
-                if (results.isEmpty()) {
-                    seen.put("properties." + block.path() + ".placeSound", String.join(", ", host.drainSounds()));
-                }
-                host.holdNew(Id.of("minecraft", tool));
-                int ticks = Math.round(1 / host.breakProgress(1));
-                results.add(tool + " " + ticks + " ticks" + (host.breakBlock(1).isEmpty() ? ", no drop" : ", drops"));
+    private static void properties(TckHost host, Map<String, Object> seen, Id block, String... tools) {
+        List<String> results = new ArrayList<>();
+        for (String tool : tools) {
+            host.holdNew(block);
+            String sound = placeSound(host);
+            if (results.isEmpty()) {
+                seen.put("properties." + block.path() + ".placeSound", sound);
             }
-            seen.put("properties." + block.path(), results);
+            host.holdNew(Id.of("minecraft", tool));
+            int ticks = Math.round(1 / host.breakProgress(1));
+            results.add(tool + " " + ticks + " ticks" + (host.breakBlock(1).isEmpty() ? ", no drop" : ", drops"));
         }
+        seen.put("properties." + block.path(), results);
+    }
+
+    /** 手のブロックを置いたときの音。1.12.2 の羊毛の音は、名前が違う。 */
+    private static String placeSound(TckHost host) {
+        host.drainSounds();
+        host.rightClickColumn(0);
+        return String.join(", ", host.drainSounds()).replace("block.cloth.", "block.wool.");
     }
 
     /** コンテンツID対応表のうち、このゲームで使えない行。生成した一覧を読むので、行が増えてもこのテストは変わらない。 */

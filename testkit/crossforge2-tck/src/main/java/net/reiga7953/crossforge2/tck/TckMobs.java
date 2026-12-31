@@ -51,6 +51,7 @@ final class TckMobs {
         steps.ticks(3);
         steps.then(() -> {
             seen.put("summon", mobs());
+            seen.put("summon.below", wand.ask("mobStands", MIDDLE));
             clear();
             seen.put("spawn", wand.ask("mobSpawn", MIDDLE, "fowl", "5"));
         });

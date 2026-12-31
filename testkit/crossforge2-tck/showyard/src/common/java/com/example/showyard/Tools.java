@@ -12,13 +12,17 @@ import net.reiga7953.crossforge2.api.registry.ItemDef;
 import net.reiga7953.crossforge2.api.registry.Registrar;
 import net.reiga7953.crossforge2.api.registry.ToolTier;
 import net.reiga7953.crossforge2.api.registry.ToolType;
+import net.reiga7953.crossforge2.api.world.CrossPlayer;
+import net.reiga7953.crossforge2.api.world.CrossWorld;
+import net.reiga7953.crossforge2.api.world.Direction;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
-/** 性能が 1 つの値で決まる、つるはしと剣。手順は TckGear と TckClientGear にある。 */
+/** 性能が 1 つの値で決まる、道具と剣。手順は TckGear と TckClientGear にある。 */
 final class Tools {
     private static final List<GearStats> STATS = Arrays.asList(
             GearStats.create(3).miningSpeed(2).attackDamage(2).attackSpeed(1),
@@ -53,17 +57,29 @@ final class Tools {
                     if (context.state().block().toString().equals("minecraft:gravel")) {
                         drop.shrink(drop.count());
                     }
+                    // 金ブロックの上の土も、何も落とさない
+                    if (context.state().block().path().equals("dirt")
+                            && context.world().blockState(context.position().offset(Direction.DOWN)).get().block().path().equals("gold_block")) {
+                        drop.shrink(drop.count());
+                    }
                     return recipes.smeltingResult(context.world(), drop).orElse(drop);
                 });
             }
             gear.gear("gear_pickaxe", item, pickaxe);
+            for (ToolType tool : Arrays.asList(ToolType.AXE, ToolType.SHOVEL, ToolType.HOE)) {
+                gear.gear("gear_" + tool.name().toLowerCase(Locale.ROOT), item, define(GearDef.tool(tool)));
+            }
         });
     }
 
     private GearDef define(GearDef gear) {
         return gear.stats(this::stats)
-                .onHit(hit -> log(hit.stack(), "hit " + hit.target().typeId() + " " + hit.target().health()))
-                .onMined(mined -> log(mined.stack(), "mined " + mined.state().block() + " " + mined.position()));
+                .onHit(hit -> log(hit.stack(), "hit " + hit.target().typeId() + " " + hit.target().health() + by(hit.player(), hit.world())))
+                .onMined(mined -> log(mined.stack(), "mined " + mined.state().block() + " " + mined.position() + by(mined.player(), mined.world())));
+    }
+
+    private static String by(CrossPlayer player, CrossWorld world) {
+        return " by " + player.name() + " on " + Machines.side(world);
     }
 
     private Optional<GearStats> stats(CrossItemStack stack) {

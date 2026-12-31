@@ -1,5 +1,6 @@
 {
   "summon": "showyard:fowl 12.0/12.0 adult faces power=1 spawned=1 bred=0 ticking=true",
+  "summon.below": "minecraft:stone",
   "spawn": "true",
   "spawn.mob": "showyard:fowl 12.0/12.0 adult faces power=5 spawned=0 bred=0 ticking=true",
   "spawn.narrow": "true false",

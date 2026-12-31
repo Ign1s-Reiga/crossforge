@@ -1,6 +1,7 @@
 {
   "server.blockFirst": "",
   "client.tooltip": "[item.showyard.wand.command[sight 0 0 0 1, 1]]",
+  "client.name": "Wand",
   "server.sight": "20.5 1.62 5.5",
   "server.living": "PLAYER 20.0/20.0",
   "server.place.ownBody": "none",
@@ -16,5 +17,11 @@
   "client.launch.landed": "20.5 0.0 5.5",
   "server.damage.creative": "0.0 -> 20.0",
   "server.damage": "3.0 -> 17.0",
+  "client.wet_clay.side": "item.showyard.clay.side[CLIENT]",
+  "server.wet_clay": "MAIN_HAND, none",
+  "client.dry_clay.side": "item.showyard.clay.side[CLIENT]",
+  "server.dry_clay": "MAIN_HAND, OFF_HAND",
+  "server.attacker.none": "none",
+  "server.attacker": "PLAYER me=true",
   "server.message": ""
 }

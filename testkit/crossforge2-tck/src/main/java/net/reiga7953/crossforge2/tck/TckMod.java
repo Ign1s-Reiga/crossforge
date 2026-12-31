@@ -4,7 +4,6 @@ import net.reiga7953.crossforge2.api.Handle;
 import net.reiga7953.crossforge2.api.Id;
 import net.reiga7953.crossforge2.api.ModContext;
 import net.reiga7953.crossforge2.api.ModInitializer;
-import net.reiga7953.crossforge2.api.equipment.Equipment;
 import net.reiga7953.crossforge2.api.event.Hand;
 import net.reiga7953.crossforge2.api.event.ItemUseContext;
 import net.reiga7953.crossforge2.api.event.UseResult;
@@ -58,9 +57,6 @@ public final class TckMod implements ModInitializer {
         TckNetwork.register(ctx.module(Networking.class));
         if (ctx.capabilities().isUsable("gear.tool")) {
             TckGear.gear = ctx.module(Gear.class);
-        }
-        if (ctx.capabilities().isUsable("equipment.kind")) {
-            TckEquipment.equipment = ctx.module(Equipment.class);
         }
         TckFluids.available = ctx.capabilities().isUsable("transfer.fluid");
         if (ctx.capabilities().isUsable("modern.data-attachment")) {

@@ -8,7 +8,7 @@ license = "MIT"
 
 [crossforge]
 api = "2.0"
-modules = ["core", "registry", "events", "item-data", "fluids", "block-entity", "screens", "recipes", "entities", "mobs", "gear", "projectiles", "equipment", "loot", "enchantments", "world-data", "values", "structures", "networking"]
+modules = ["core", "registry", "events", "item-data", "fluids", "block-entity", "screens", "recipes", "entities", "mobs", "gear", "projectiles", "equipment", "loot", "enchantments", "world-data", "values", "structures", "networking", "modern"]
 
 [targets."forge-1.12.2"]
 forge = "14.23.5.2860"

@@ -38,7 +38,7 @@ final class TckClientEquipment {
     // ---- クライアント
 
     void steps(TckSteps steps) {
-        if (TckEquipment.equipment == null) {
+        if (!TckNature.has("equipment.kind")) {
             return;
         }
         steps.then(() -> ask.accept("prepare"));

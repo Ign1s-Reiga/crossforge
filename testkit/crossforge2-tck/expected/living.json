@@ -58,6 +58,7 @@
   "ignite": "OTHER 10.0/10.0",
   "ignite.after": "OTHER 7.0/10.0",
   "dropped.tooEarly": "minecraft:dirt x64, minecraft:stone x128",
+  "dropped.at": "104 101 104",
   "dropped": "minecraft:chest x1, minecraft:dirt x64, minecraft:stone x128",
   "collect.some": "70 | minecraft:stone x6, minecraft:stone x64 | minecraft:chest x1, minecraft:dirt x64, minecraft:stone x58",
   "collect.rest": "123 | minecraft:chest x1, minecraft:dirt x64, minecraft:stone x64, minecraft:stone x64 | ",

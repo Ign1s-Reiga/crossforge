@@ -43,7 +43,7 @@ final class Nature {
 
     private final Entities entities;
     /** 命令 make で作れるアイテム。 */
-    private final Map<String, Handle<CrossItem>> items = new HashMap<>();
+    final Map<String, Handle<CrossItem>> items = new HashMap<>();
     /** 作ったスタックに付けるデータ。 */
     private final DataKey<String> mark;
     private final Map<String, Handle<CrossEffect>> effects = new HashMap<>();
@@ -73,13 +73,15 @@ final class Nature {
         field = ctx.module(WorldData.class).perChunk("field", DataType.INT, 100);
         worth = ctx.module(Values.class).table("worth", "soft", "bright");
         entities = ctx.module(Entities.class);
-        DataKey<String> answer = registrar.dataKey("answer", DataType.STRING, "pass");
+        DataKey<String> answer = registrar.dataKey("answer", DataType.STRING, "PASS");
         DataKey<Integer> uses = registrar.dataKey("uses", DataType.INT, 0);
+        DataKey<String> context = registrar.dataKey("use_context", DataType.STRING, "");
         entities.onItemUse(registrar.item("prod", ItemDef.create()), use -> {
             if (!use.isClientWorld()) {
                 use.stack().set(uses, use.stack().get(uses) + 1);
+                use.stack().set(context, use.player().name() + " " + use.hand() + " " + use.target().typeId() + " " + Machines.side(use.world()));
             }
-            return use.stack().get(answer).equals("pass") ? UseResult.PASS : UseResult.SUCCESS;
+            return UseResult.valueOf(use.stack().get(answer));
         });
         if (ctx.capabilities().isUsable("entity.effect")) {
             for (String name : List.of("speed", "haste")) {

@@ -1,0 +1,4 @@
+{
+  "rotate": { "direction": "direction" },
+  "models": [{ "model": "showyard:crate_heavy" }]
+}

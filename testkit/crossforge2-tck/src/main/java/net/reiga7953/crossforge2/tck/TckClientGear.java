@@ -101,7 +101,7 @@ final class TckClientGear {
             default:
                 // 地面の高さは、版で違う
                 seen.put("server.mine." + words[1], world.stateAt(stone).replaceFirst("\\[.*", "") + ", "
-                        + TckGear.state(player.inventory(0)).replace(" " + stone, ""));
+                        + TckGear.state(player.inventory(0)).replace(" " + stone, "").replace(ctx.player().name(), "me"));
         }
     }
 }

@@ -1,10 +1,10 @@
 {
   "client.mine.0": "24 ticks",
-  "server.mine.0": "minecraft:air, 2 left, 1/4, calls [mined minecraft:stone]",
+  "server.mine.0": "minecraft:air, 2 left, 1/4, calls [mined minecraft:stone by me on server]",
   "client.mine.2": "14 ticks",
-  "server.mine.2": "minecraft:air, 249 left, 1/251, calls [mined minecraft:stone]",
+  "server.mine.2": "minecraft:air, 249 left, 1/251, calls [mined minecraft:stone by me on server]",
   "client.mine.3": "12 ticks",
-  "server.mine.3": "minecraft:air, 1499 left, 1/1501, calls [mined minecraft:stone]",
+  "server.mine.3": "minecraft:air, 1499 left, 1/1501, calls [mined minecraft:stone by me on server]",
   "client.mine.4": "157 ticks",
   "server.mine.4": "minecraft:air, 0 left, 0/2, calls []"
 }

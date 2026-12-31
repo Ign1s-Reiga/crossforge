@@ -46,6 +46,8 @@ final class Living {
             case "ignite":
                 entities.living(world, pos, 1).get(0).ignite(Integer.parseInt(args[0]));
                 return entities.living(world, pos, 1).get(0).attacker().isPresent() ? "attacked" : "";
+            case "attacker":
+                return entities.living(world, pos, 1).get(0).attacker().map(from -> from.kind() + " me=" + from.uuid().equals(player.uuid())).orElse("none");
             case "hurtMe":
                 return hurt(entities.living(player), args[0]);
             case "health":
@@ -54,6 +56,9 @@ final class Living {
                 Map<String, Integer> counts = new TreeMap<>();
                 entities.droppedItems(world, pos, 5).forEach(item -> counts.merge(item.stack().itemId().toString(), item.stack().count(), Integer::sum));
                 return counts.entrySet().stream().map(entry -> entry.getKey() + " x" + entry.getValue()).collect(Collectors.joining(", "));
+            case "droppedAt":
+                return entities.droppedItems(world, pos, 5).stream().map(item -> item.position())
+                        .map(at -> words(BlockPosition.of((int) Math.floor(at.x()), (int) Math.floor(at.y()), (int) Math.floor(at.z())))).distinct().collect(Collectors.joining(", "));
             case "collect":
                 return String.valueOf(collect(world, pos, Integer.parseInt(args[0]), args[1]));
             case "look":

@@ -82,6 +82,7 @@ final class Links {
             Machines.REPLACEMENTS.put(name, block);
         }
 
+        Handle<CrossBlock> lamp = Machines.REPLACEMENTS.get("lamp");
         BlockMatch bricks = BlockMatch.block(r.vanillaBlock("cf:stone_bricks"));
         BlockMatch gold = BlockMatch.block(r.vanillaBlock("cf:gold_block"));
         structure = StructurePattern.create()
@@ -89,7 +90,9 @@ final class Links {
                 .layer("BBB", "BAB", "B?B").repeat(1, 2)
                 .layer("NNN", "NNN", "NNN")
                 .where('B', bricks.or(gold)).where('A', BlockMatch.air()).where('?', BlockMatch.any())
-                .where('N', BlockMatch.block(r.vanillaBlock("cf:nether_bricks")))
+                // 屋根には、点いた lamp もはめられる
+                .where('N', BlockMatch.block(r.vanillaBlock("cf:nether_bricks"))
+                        .or(BlockMatch.where(state -> lamp.get().matches(state) && state.get(Machines.LIT))))
                 .count(gold, 0, 1)
                 .controller('C');
     }

@@ -9,9 +9,11 @@ import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -80,7 +82,9 @@ final class TckNature {
         if (has("item.damaged-by-crafting")) {
             steps.then(this::tool);
         }
+        steps.then(this::context);
         steps.then(this::make);
+        steps.then(this::clay);
         steps.then(this::worth);
         steps.then(this::chunks);
         if (has("registry.fluid")) {
@@ -193,17 +197,53 @@ final class TckNature {
         return TckBlockEntities.describe(stack) + (stack.maxDamage() == 0 ? "" : " " + stack.damage() + "/" + stack.maxDamage());
     }
 
+    /** サーバーは、ターゲットの名前のフォルダの中で動く。 */
+    private void context() {
+        String target = wand.ask("target", AREA);
+        seen.put("context", wand.ask("modId", AREA) + ", own target: " + Arrays.asList(Paths.get("").toAbsolutePath().toString().split("[/\\\\]")).contains(target));
+    }
+
     // ---- スタックを作る
 
     /** 白樺の板と木炭は、1.12.2 ではメタデータ値で分かれる。耐久を持つ file は 1 個まで。空のスタックの ID は air。 */
     private void make() {
         set(MADE, TckWand.MOD + ":chest");
         List<String> made = new ArrayList<>();
-        for (String args : new String[] {"0 birch_planks 64", "1 oak_planks 1", "2 charcoal 3", "3 file 1", "4 charcoal 0", "4 charcoal -1", "4 birch_planks 65", "4 file 2"}) {
+        for (String args : new String[] {"0 birch_planks 64", "1 oak_planks 1", "2 charcoal 3", "3 file 1", "4 charcoal 0", "4 charcoal -1", "4 birch_planks 65", "4 file 2",
+                "4 wet_clay 17", "4 dry_clay 17", "4 dry_clay 16"}) {
             made.add(wand.ask("make", MADE, args.split(" ")));
         }
         seen.put("stack.made", made);
         seen.put("stack.contents", TckBlockEntities.contents(world, MADE));
+        // 100 個を頼んでも、枠にある分だけ
+        seen.put("stack.drop", wand.ask("drop", MADE, "0", "60") + " " + wand.ask("drop", MADE, "2", "100") + " | " + TckBlockEntities.drops(world, MADE)
+                + " | " + TckBlockEntities.contents(world, MADE));
+    }
+
+    // ---- 粘土
+
+    /** 湿った粘土は CONSUME、乾いた粘土は FAIL を返す。こねた回数はプレイヤーに保存する。 */
+    private void clay() {
+        player = world.join("TckClay");
+        player.stand(STAND);
+        host.drainSounds();
+        seen.put("clay.wet", knead("wet_clay"));
+        seen.put("clay.sounds", host.drainSounds());
+        player.setInventory(0, TckBlockEntities.stack(TckWand.MOD + ":wet_clay", 1));
+        seen.put("clay.side", player.tooltip(0).stream().filter(line -> line.startsWith("item.showyard.clay.")).collect(Collectors.toList()));
+        seen.put("clay.dry", knead("dry_clay"));
+        player = player.rejoin();
+        player.stand(STAND);
+        seen.put("clay.kept", TckWand.ask(player, "kneaded", STAND));
+    }
+
+    /** 3 回使う。 */
+    private String knead(String clay) {
+        player.setInventory(0, TckBlockEntities.stack(TckWand.MOD + ":" + clay, 1));
+        for (int i = 0; i < 3; i++) {
+            player.useItem();
+        }
+        return player.inventory(0).get(TckWand.<String>key("hand")) + ", " + TckWand.ask(player, "kneaded", STAND);
     }
 
     // ---- 値の表
@@ -401,13 +441,14 @@ final class TckNature {
         seen.put("types", wand.ask("types", COW, "8"));
         player = world.join("TckUse");
         player.stand(STAND);
-        for (String answer : new String[] {"pass", "success"}) {
+        for (String answer : new String[] {"pass", "success", "consume", "fail"}) {
             for (boolean creative : new boolean[] {false, true}) {
                 player.setInventory(0, prod(answer));
                 boolean used = player.useOnLiving(COW, creative);
                 seen.put("use." + answer + (creative ? ".creative" : ""), used + ", uses " + uses(player));
             }
         }
+        seen.put("use.context", player.inventory(0).get(TckWand.<String>key("use_context")));
         for (String type : TYPES) {
             world.command("kill @e[type=" + local(type).replace("minecraft:", "") + ",x=" + COW.x() + ",y=" + COW.y() + ",z=" + COW.z() + ",distance=..10]");
         }
@@ -417,7 +458,7 @@ final class TckNature {
     /** 生き物を右クリックすると、answer のとおりに答えて、数えるアイテム。 */
     static CrossItemStack prod(String answer) {
         CrossItemStack prod = TckBlockEntities.stack(TckWand.MOD + ":prod", 1);
-        prod.set(TckWand.<String>key("answer"), answer);
+        prod.set(TckWand.<String>key("answer"), answer.toUpperCase(Locale.ROOT));
         return prod;
     }
 

@@ -60,6 +60,10 @@ final class TckGear {
                 seen.put("mine." + level, mine(PICKAXE, level, BLOCKS));
             }
             seen.put("mine.sword", mine(SWORD, 2, Arrays.asList("minecraft:cobweb", "minecraft:stone")));
+            seen.put("mine.axe", mine(TckWand.MOD + ":gear_axe", 2, Arrays.asList("minecraft:oak_log", TckWand.MOD + ":crate_heavy", "minecraft:stone")));
+            seen.put("mine.shovel", mine(TckWand.MOD + ":gear_shovel", 2, Arrays.asList("minecraft:dirt", TckWand.MOD + ":tile", "minecraft:stone")));
+            // バニラには、どの版でもクワで速く掘れるブロックが無い
+            seen.put("mine.hoe", mine(TckWand.MOD + ":gear_hoe", 2, Arrays.asList(TckWand.MOD + ":hook", "minecraft:stone")));
             attributes();
             useUp();
             repair();
@@ -147,6 +151,12 @@ final class TckGear {
         for (String block : Arrays.asList("stone", "sand", "iron_ore", "gravel")) {
             seen.put("drops." + block, dig("minecraft:" + block));
         }
+        // 処理は、掘った場所の下も見て決める
+        world.command("setblock " + TckWand.words(TckBlockEntities.at(BREAK, 0, -1, 0)) + " minecraft:gold_block");
+        host.hold(tool(PICKAXE, 1));
+        String onGold = dig("minecraft:dirt");
+        world.command("setblock " + TckWand.words(TckBlockEntities.at(BREAK, 0, -1, 0)) + " minecraft:stone");
+        seen.put("drops.dirt", onGold + " on gold, " + dig("minecraft:dirt") + " on stone");
         set("minecraft:chest");
         world.putItem(BREAK, 0, "minecraft:sand", 3);
         host.hold(tool(PICKAXE, 1));

@@ -12,7 +12,8 @@
         12,
         16
       ],
-      "texture": "showyard:side"
+      "texture": "showyard:side",
+      "textures": { "north": "showyard:front" }
     }
   ]
 }

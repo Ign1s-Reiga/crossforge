@@ -1,27 +1,26 @@
 package net.reiga7953.crossforge2.tck;
 
 import net.reiga7953.crossforge2.api.Id;
-import net.reiga7953.crossforge2.api.equipment.Equipment;
 import net.reiga7953.crossforge2.api.item.CrossItemStack;
 import net.reiga7953.crossforge2.api.world.BlockPosition;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 装備の力、戦いの通知、チェストの戦利品、エンチャントの手順。equipment.json、loot.json、enchantments.json に書き出す。
  * {@link TckGear} のあとに、離れた場所で行う。使えないものは飛ばす。処理は、検査用の MOD の Fighting にある。
  */
 final class TckEquipment {
-    /** 使えないターゲットでは null。 */
-    static Equipment equipment;
-
     private static final BlockPosition AREA = BlockPosition.of(704, 100, 96);
     /** 当てる相手から離して、落ちた物が、どちらの足元にあるかを見分ける。 */
     private static final BlockPosition STAND = at(2, 0, 2);
@@ -55,7 +54,7 @@ final class TckEquipment {
     void firstRun(TckSteps steps, Map<String, Object> equipmentSeen, Map<String, Object> loot, Map<String, Object> enchantments) {
         boolean hasLoot = TckNature.has("loot.chest");
         boolean hasEnchantments = TckNature.has("enchantment");
-        if (equipment == null && !hasLoot && !hasEnchantments) {
+        if (!TckNature.has("equipment.kind") && !hasLoot && !hasEnchantments) {
             return;
         }
         load(steps);
@@ -64,7 +63,7 @@ final class TckEquipment {
             player.stand(STAND);
             fights();
         });
-        if (equipment != null) {
+        if (TckNature.has("equipment.kind")) {
             steps.then(() -> {
                 kinds(equipmentSeen);
                 attributes(equipmentSeen);
@@ -88,20 +87,23 @@ final class TckEquipment {
 
     // ---- 装備の力
 
-    private static void kinds(Map<String, Object> seen) {
+    private void kinds(Map<String, Object> seen) {
         List<String> kinds = new ArrayList<>();
         for (String item : Arrays.asList("iron_sword", "iron_axe", "iron_pickaxe", "iron_shovel", "iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots",
                 "bow", "iron_hoe", "shield", "stone")) {
             kinds.add(item + " " + kind(TckBlockEntities.stack("minecraft:" + item, 1)));
         }
-        for (String tool : Arrays.asList("gear_sword", "gear_pickaxe")) {
+        for (String tool : Arrays.asList("gear_sword", "gear_pickaxe", "gear_axe", "gear_shovel", "gear_hoe")) {
             kinds.add(tool + " " + (TckGear.gear == null ? "none" : kind(TckGear.tool(TckWand.MOD + ":" + tool, 1))));
         }
         seen.put("kinds", kinds);
+        set(CHEST, "minecraft:air");
+        world.takeDrops(CHEST);
     }
 
-    private static String kind(CrossItemStack stack) {
-        return equipment.kind(stack).map(Enum::name).orElse("none");
+    private String kind(CrossItemStack stack) {
+        keep(CHEST, TckWand.MOD + ":chest", stack);
+        return wand.ask("kind", CHEST);
     }
 
     private void attributes(Map<String, Object> seen) {
@@ -342,7 +344,7 @@ final class TckEquipment {
         steps.then(() -> {
             seen.put("spawn", Arrays.stream(fights().split(", ")).sorted().collect(Collectors.toList()));
             seen.put("spawn.living", world.living(ELITE));
-            seen.put("spawn.worn", TckBlockEntities.describe(world.equipped(ELITE, "HEAD")) + ", " + TckBlockEntities.describe(world.equipped(ELITE, "CHEST")));
+            seen.put("spawn.worn", Stream.of("HEAD", "CHEST", "LEGS", "FEET").map(slot -> TckBlockEntities.describe(world.equipped(ELITE, slot))).collect(Collectors.joining(", ")));
         });
         steps.ticks(5);
         steps.then(() -> seen.put("spawn.again", "[" + fights() + "]"));
@@ -425,13 +427,27 @@ final class TckEquipment {
             seen.put("pickaxe.wrongKind", enchant(PICKAXE, "keen 1"));
             seen.put("helmet", enchant("minecraft:iron_helmet", "keen 1"));
 
-            for (String item : Arrays.asList(SWORD, PICKAXE, "minecraft:iron_hoe")) {
+            List<String> glazed = new ArrayList<>();
+            for (String item : Arrays.asList("iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots", "iron_axe", "iron_sword")) {
+                glazed.add(enchant("minecraft:" + item, "glaze 1"));
+            }
+            seen.put("glaze", glazed);
+
+            for (String item : Arrays.asList(SWORD, PICKAXE, "minecraft:iron_hoe", "minecraft:iron_boots")) {
                 Set<String> found = new TreeSet<>();
                 for (int i = 0; i < 300; i++) {
                     found.addAll(roll(world, player, CHEST, item));
                 }
                 seen.put("table." + item.substring("minecraft:iron_".length()), found.toString());
             }
+
+            Map<String, Integer> counts = new TreeMap<>();
+            for (int i = 0; i < 4_000; i++) {
+                roll(world, player, CHEST, "minecraft:iron_axe").forEach(name -> counts.merge(name, 1, Integer::sum));
+            }
+            System.out.println("[TCK] 斧に付いた数: " + counts);
+            // 出やすさの重みは 10、5、2、1。4,000 回引けば、多い順が入れ替わることはまず無い
+            seen.put("table.axe", counts.keySet().stream().sorted(Comparator.comparing(counts::get).reversed()).collect(Collectors.joining(" > ")));
 
             enchant(SWORD, "keen 3");
             keep(KEPT_SWORD, TckWand.MOD + ":chest", world.equipped(TARGET, "MAINHAND"));
@@ -485,11 +501,11 @@ final class TckEquipment {
     // ---- 起動し直す
 
     void afterRestart(TckSteps steps, Map<String, Object> equipmentSeen, Map<String, Object> enchantments) {
-        if (equipment == null && !TckNature.has("enchantment")) {
+        if (!TckNature.has("equipment.kind") && !TckNature.has("enchantment")) {
             return;
         }
         load(steps);
-        if (equipment != null) {
+        if (TckNature.has("equipment.kind")) {
             // 装備の力は、敵が動き始めてから付く。1.16 では、見えてから動き始めるまでに間がある
             steps.until("強い敵に装備の力が付く", () -> world.living(KEPT_ELITE).contains("/44.0"));
             steps.ticks(5);

@@ -90,6 +90,8 @@ final class TckEnergy {
         }
         steps.add(port.extract(Integer.MAX_VALUE, true) + " " + port.amount() + " " + wand.ask("power", CHEST));
         seen.put("energy.large", steps);
+        // エネルギーと液体
+        seen.put("energy.capacity", wand.ask("capacity", MACHINE) + " | " + wand.ask("capacity", CHEST));
     }
 
     /** 2 つの面から、確定と取り消しを混ぜて出し入れする。どの操作のあとも、手元と中身の合計は変わらない。 */

@@ -3,6 +3,8 @@
   "place.watcher": ["pitch -90 showyard:watcher[direction=down] showyard:watcher[direction=down]", "pitch 0 showyard:watcher[direction=east] showyard:watcher[direction=east]", "pitch 90 showyard:watcher[direction=up] showyard:watcher[direction=up]"],
   "place.arrow": ["DOWN showyard:arrow[direction=down] showyard:arrow[direction=down]", "UP showyard:arrow[direction=up] showyard:arrow[direction=up]", "NORTH showyard:arrow[direction=north] showyard:arrow[direction=north]", "SOUTH showyard:arrow[direction=south] showyard:arrow[direction=south]", "WEST showyard:arrow[direction=west] showyard:arrow[direction=west]", "EAST showyard:arrow[direction=east] showyard:arrow[direction=east]"],
   "place.hook": ["DOWN showyard:hook[facing=east] showyard:hook[facing=east]", "UP showyard:hook[facing=east] showyard:hook[facing=east]", "NORTH showyard:hook[facing=north] showyard:hook[facing=north]", "SOUTH showyard:hook[facing=south] showyard:hook[facing=south]", "WEST showyard:hook[facing=west] showyard:hook[facing=west]", "EAST showyard:hook[facing=east] showyard:hook[facing=east]"],
+  "place.crate_heavy": ["DOWN showyard:crate_heavy[direction=down] showyard:crate_heavy[direction=down]", "UP showyard:crate_heavy[direction=up] showyard:crate_heavy[direction=up]", "NORTH showyard:crate_heavy[direction=north] showyard:crate_heavy[direction=north]", "SOUTH showyard:crate_heavy[direction=south] showyard:crate_heavy[direction=south]", "WEST showyard:crate_heavy[direction=west] showyard:crate_heavy[direction=west]", "EAST showyard:crate_heavy[direction=east] showyard:crate_heavy[direction=east]"],
+  "turn": ["north -> showyard:crate_heavy[direction=east] minecraft:air", "south -> showyard:crate_heavy[direction=west] minecraft:air", "west -> showyard:crate_heavy[direction=north] minecraft:air", "east -> showyard:crate_heavy[direction=south] minecraft:air", "down -> showyard:crate_heavy[direction=up] minecraft:air", "up -> showyard:crate_heavy[direction=down] minecraft:air"],
   "states.count": 26,
   "states.changed": [],
   "states.setSame": "false",
@@ -111,6 +113,7 @@
   "energy.closed.kept": "invalidated=true insert 0",
   "energy.opened": ["unspecified 10/10000 insert 0 extract 0", "DOWN 10/10000 insert 0 extract 10", "UP 10/10000 insert 200 extract 0", "NORTH 10/10000 insert 200 extract 0", "SOUTH 10/10000 insert 200 extract 0", "WEST 10/10000 insert 200 extract 0", "EAST none"],
   "energy.large": ["2147483647 2147483647/2147483647 2147483647", "2147483647 2147483647/2147483647 4294967294", "705032706 2147483647/2147483647 5000000000", "0 2147483647/2147483647 5000000000", "2147483647 2147483647 2852516353"],
+  "energy.capacity": "10000 4000 | 5000000000 10000",
   "energy.random.problems": 0,
   "energy.random.left": "455430860",
   "energy.neighbor.none": "none",
@@ -141,6 +144,7 @@
   "content.shapeless": "showyard:tin_gear x2",
   "content.shapeless.any": "showyard:tin_gear x2",
   "content.shapeless.missing": "",
+  "content.shaped.choices": ["showyard:crate_heavy x1", "showyard:crate_heavy x1", ""],
   "content.tags": ["minecraft:block #cf:ores/tin showyard:tin_ore", "minecraft:block #minecraft:mineable/pickaxe showyard:tin_ore", "minecraft:item #cf:gears/tin showyard:tin_gear", "minecraft:item #cf:ingots/tin showyard:tin_ingot", "minecraft:item #cf:ores/tin showyard:tin_ore"],
   "content.smelted": "showyard:tin_ingot x1",
   "content.light.off": 3,
@@ -186,6 +190,8 @@
   "structure.twoGold": "BROKEN - 0",
   "structure.mossy": "BROKEN -1,0,2 0",
   "structure.roof": "BROKEN 0,3,1 0",
+  "structure.lamp.off": "BROKEN 0,3,1 0",
+  "structure.lamp.on": "FORMED - 33",
   "edge.unknown": "UNKNOWN - 0 false",
   "edge.broken": "BROKEN 0,2,2 0 false"
 }

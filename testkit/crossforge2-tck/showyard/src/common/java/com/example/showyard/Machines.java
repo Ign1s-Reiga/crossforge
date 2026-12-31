@@ -25,11 +25,13 @@ import net.reiga7953.crossforge2.api.item.DataType;
 import net.reiga7953.crossforge2.api.recipe.Recipes;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.registry.BlockSound;
 import net.reiga7953.crossforge2.api.registry.CrossBlock;
 import net.reiga7953.crossforge2.api.registry.CrossItem;
 import net.reiga7953.crossforge2.api.registry.ItemDef;
 import net.reiga7953.crossforge2.api.registry.Placement;
 import net.reiga7953.crossforge2.api.registry.Registrar;
+import net.reiga7953.crossforge2.api.registry.ToolType;
 import net.reiga7953.crossforge2.api.screen.CrossScreen;
 import net.reiga7953.crossforge2.api.screen.ScreenDef;
 import net.reiga7953.crossforge2.api.screen.Screens;
@@ -53,7 +55,7 @@ import java.util.stream.IntStream;
 public final class Machines implements ModInitializer {
     private static final BlockProperty<Direction> FACING = BlockProperty.horizontal("facing");
     static final BlockProperty<Direction> DIRECTION = BlockProperty.direction("direction");
-    private static final BlockProperty<Boolean> LIT = BlockProperty.bool("lit");
+    static final BlockProperty<Boolean> LIT = BlockProperty.bool("lit");
     private static final BlockProperty<Integer> LEVEL = BlockProperty.integer("level", 1, 2);
     /** 6 面の接続。64 通り。 */
     private static final List<BlockProperty<Boolean>> CONNECTIONS = Arrays.stream(Direction.values())
@@ -106,10 +108,10 @@ public final class Machines implements ModInitializer {
     @Override
     public void onInitialize(ModContext ctx) {
         Registrar r = ctx.module(Registrar.class);
-        r.block("pointer", block().facing(FACING, Placement.TOWARD_PLAYER).property(LIT).property(LEVEL));
-        r.block("arrow", block().facing(DIRECTION, Placement.CLICKED_FACE));
-        r.block("watcher", block().facing(DIRECTION, Placement.TOWARD_PLAYER));
-        r.block("hook", block().facing(FACING, Placement.CLICKED_FACE));
+        r.block("pointer", block().facing(FACING, Placement.TOWARD_PLAYER).property(LIT).property(LEVEL).sound(BlockSound.WOOD));
+        r.block("arrow", block().facing(DIRECTION, Placement.CLICKED_FACE).sound(BlockSound.GRASS));
+        r.block("watcher", block().facing(DIRECTION, Placement.TOWARD_PLAYER).sound(BlockSound.GRAVEL));
+        r.block("hook", block().facing(FACING, Placement.CLICKED_FACE).sound(BlockSound.SAND).tool(ToolType.HOE));
 
         BlockEntities entities = ctx.module(BlockEntities.class);
         Handle<CrossBlock> chest = r.block("chest", block().facing(FACING, Placement.TOWARD_PLAYER).property(LIT).onUse(Machines::useChest));
@@ -148,7 +150,7 @@ public final class Machines implements ModInitializer {
         // 光線は出さない。lens と合わせて 2 種類にし、描画を種類ごとに登録できることを、クライアントの起動で見る
         TYPES.add(entities.attach(r.block("conduit", conduit), BlockEntityDef.create().beams()));
 
-        r.block("lamp", block().property(LIT).light(state -> state.get(LIT) ? 15 : 4));
+        REPLACEMENTS.put("lamp", r.block("lamp", block().property(LIT).light(state -> state.get(LIT) ? 15 : 4)));
         r.block("tin_ore", block().tags("cf:ores/tin"));
         r.item("tin_ingot", ItemDef.create().tags("cf:ingots/tin"));
         Handle<CrossItem> gear = r.item("tin_gear", ItemDef.create().tags("cf:gears/tin"));
@@ -179,6 +181,7 @@ public final class Machines implements ModInitializer {
         Garden.register(ctx);
         Shots shots = new Shots(ctx);
         Fighting fighting = new Fighting(ctx);
+        Clay clay = new Clay(ctx, nature);
         r.item("wand", ItemDef.create().onUse(use -> {
             if (use.isClientWorld()) {
                 return UseResult.SUCCESS;
@@ -201,6 +204,9 @@ public final class Machines implements ModInitializer {
             }
             if (answer == null) {
                 answer = wyrm.run(use, words[0], pos, args);
+            }
+            if (answer == null) {
+                answer = clay.run(use, words[0]);
             }
             use.stack().set(result, answer != null ? answer : run(use.world(), words[0], pos, args));
             return UseResult.SUCCESS;
@@ -261,6 +267,11 @@ public final class Machines implements ModInitializer {
         LOG.add(event + "@" + be.position().x());
     }
 
+    /** 処理に渡されたワールドが、どちら側のものか。 */
+    static String side(CrossWorld world) {
+        return world.isClient() ? "client" : "server";
+    }
+
     // ---- wand の命令
 
     private static BlockPosition position(String[] words, int from) {
@@ -301,6 +312,10 @@ public final class Machines implements ModInitializer {
                 return String.valueOf(be.replaceBlock(with(REPLACEMENTS.get(args[0]).get().defaultState(), facing, be.state().value(facing).get())));
             case "items":
                 return items(be);
+            case "drop":
+                return String.valueOf(storage(be).drop(Integer.parseInt(args[0]), Integer.parseInt(args[1])));
+            case "capacity":
+                return power(be).capacity() + " " + tank(be).capacity();
             case "move":
                 return move(be, args);
             case "peek":

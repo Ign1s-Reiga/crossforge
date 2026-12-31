@@ -1,0 +1,6 @@
+{
+  "type": "crossforge:shaped",
+  "pattern": ["T", "C", "T"],
+  "key": { "T": ["showyard:tile", "cf:clay_ball"], "C": "cf:chest" },
+  "result": { "item": "showyard:crate_heavy", "count": 1 }
+}

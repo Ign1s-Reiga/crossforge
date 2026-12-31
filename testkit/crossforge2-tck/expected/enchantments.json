@@ -1,13 +1,16 @@
 {
-  "sword": "iron_sword keen=3 delve=0",
-  "sword.max": "iron_sword keen=5 delve=0",
-  "sword.tooHigh": "iron_sword keen=0 delve=0",
-  "sword.wrongKind": "iron_sword keen=0 delve=0",
-  "pickaxe": "iron_pickaxe keen=0 delve=2",
-  "pickaxe.wrongKind": "iron_pickaxe keen=0 delve=0",
-  "helmet": "iron_helmet keen=0 delve=0",
+  "sword": "iron_sword keen=3",
+  "sword.max": "iron_sword keen=5",
+  "sword.tooHigh": "iron_sword",
+  "sword.wrongKind": "iron_sword",
+  "pickaxe": "iron_pickaxe delve=2",
+  "pickaxe.wrongKind": "iron_pickaxe",
+  "helmet": "iron_helmet",
+  "glaze": ["iron_helmet glaze=1", "iron_chestplate glaze=1", "iron_leggings glaze=1", "iron_boots glaze=1", "iron_axe glaze=1", "iron_sword"],
   "table.sword": "[enchantment.showyard.keen[]]",
   "table.pickaxe": "[enchantment.showyard.delve[]]",
   "table.hoe": "[]",
+  "table.boots": "[enchantment.showyard.glaze[]]",
+  "table.axe": "enchantment.showyard.hew[] > enchantment.showyard.notch[] > enchantment.showyard.glaze[] > enchantment.showyard.splinter[]",
   "kept": "minecraft:iron_sword x1"
 }

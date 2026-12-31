@@ -274,6 +274,11 @@ final class TckConnections {
         set(at(controller, -1, 0, 2), "minecraft:stone_bricks");
         set(at(controller, 0, 3, 1), "minecraft:air");
         seen.put("structure.roof", wand.ask("structure", controller));
+        // 屋根にはめた lamp は、点いているときだけ認める
+        set(at(controller, 0, 3, 1), TckWand.MOD + ":lamp");
+        seen.put("structure.lamp.off", wand.ask("structure", controller));
+        wand.ask("set", at(controller, 0, 3, 1), "lit", "true");
+        seen.put("structure.lamp.on", wand.ask("structure", controller));
     }
 
     /**

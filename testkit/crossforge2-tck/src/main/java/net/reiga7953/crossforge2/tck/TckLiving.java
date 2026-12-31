@@ -300,6 +300,7 @@ final class TckLiving {
             set(chest, TckWand.MOD + ":chest");
             drop(vanilla, "minecraft:stone", "minecraft:stone", "minecraft:dirt");
             seen.put("dropped.tooEarly", wand.ask("dropped", chest));
+            seen.put("dropped.at", wand.ask("droppedAt", chest));
         });
         steps.ticks(15);
         steps.then(() -> {

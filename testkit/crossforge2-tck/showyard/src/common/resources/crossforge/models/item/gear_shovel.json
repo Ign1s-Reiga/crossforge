@@ -1,0 +1,4 @@
+{
+  "type": "crossforge:handheld",
+  "layers": ["showyard:gear_grip", "showyard:gear_head", "showyard:gear_gem"]
+}
