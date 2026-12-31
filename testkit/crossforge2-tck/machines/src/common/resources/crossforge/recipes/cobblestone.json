@@ -1,7 +1,0 @@
-{
-  "type": "tckmachines:crushing",
-  "ingredients": [{ "item": ["cf:ores/iron", "cf:cobblestone"] }],
-  "results": [{ "item": "cf:gravel", "count": 64 }],
-  "duration": 4,
-  "energy": 1
-}

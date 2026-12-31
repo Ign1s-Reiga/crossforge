@@ -167,13 +167,13 @@ final class TckRecipes {
             blocks.insert(FURNACE, 0, TckBlockEntities.stack("minecraft:iron_ore", 1));
         });
         steps.ticks(3);
-        lookPack(steps, "replaced", "1:minecraft:iron_ingot x5 | progress=0 duration=3 recipe=tckmachines:iron | 4440 | tckmachines:electric_furnace[active=true,facing=north]");
+        lookPack(steps, "replaced", "1:minecraft:iron_ingot x5 | progress=0 duration=3 recipe=showyard:iron | 4440 | showyard:electric_furnace[active=true,facing=north]");
         steps.then(() -> {
             extract(FURNACE, 1);
             blocks.insert(FURNACE, 0, TckBlockEntities.stack("minecraft:stone", 1));
         });
         steps.ticks(3);
-        lookPack(steps, "added", "1:minecraft:stick x1 | progress=0 duration=3 recipe=tckmachines:stone | 4380 | tckmachines:electric_furnace[active=true,facing=north]");
+        lookPack(steps, "added", "1:minecraft:stick x1 | progress=0 duration=3 recipe=showyard:stone | 4380 | showyard:electric_furnace[active=true,facing=north]");
         steps.then(() -> {
             extract(FURNACE, 1);
             delete(world.dataPacks().resolve("tck"));
@@ -182,7 +182,7 @@ final class TckRecipes {
             blocks.insert(FURNACE, 0, TckBlockEntities.stack("minecraft:gold_ore", 1));
         });
         steps.ticks(10);
-        lookPack(steps, "tag", "1:minecraft:iron_ingot x2 | progress=0 duration=10 recipe=tckmachines:iron | 3880 | tckmachines:electric_furnace[active=true,facing=north]");
+        lookPack(steps, "tag", "1:minecraft:iron_ingot x2 | progress=0 duration=10 recipe=showyard:iron | 3880 | showyard:electric_furnace[active=true,facing=north]");
         steps.then(() -> {
             extract(FURNACE, 1);
             delete(world.dataPacks().resolve("tck"));
@@ -190,7 +190,7 @@ final class TckRecipes {
             blocks.insert(FURNACE, 0, TckBlockEntities.stack("minecraft:iron_ore", 1));
         });
         steps.ticks(10);
-        lookPack(steps, "removed", "1:minecraft:iron_ingot x2 | progress=0 duration=10 recipe=tckmachines:iron | 3380 | tckmachines:electric_furnace[active=true,facing=north]");
+        lookPack(steps, "removed", "1:minecraft:iron_ingot x2 | progress=0 duration=10 recipe=showyard:iron | 3380 | showyard:electric_furnace[active=true,facing=north]");
     }
 
     private void look(TckSteps steps, String name, BlockPosition pos) {

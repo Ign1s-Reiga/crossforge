@@ -330,7 +330,7 @@ public interface ChestLootContext {
 
 ## 検査
 
-共通の検査用 MOD（`tckmachines`）で、次を見る。
+共通の検査用 MOD（`showyard`）で、次を見る。
 
 | 手順 | 見ること |
 | --- | --- |

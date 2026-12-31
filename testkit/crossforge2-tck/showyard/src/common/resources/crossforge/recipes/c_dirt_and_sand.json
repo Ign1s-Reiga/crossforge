@@ -1,0 +1,7 @@
+{
+  "type": "showyard:crushing",
+  "ingredients": [{ "item": "cf:sand" }, { "item": "cf:dirt", "count": 2 }],
+  "results": [{ "item": "cf:coarse_dirt" }],
+  "duration": 4,
+  "energy": 1
+}

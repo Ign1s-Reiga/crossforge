@@ -1,7 +1,0 @@
-{
-  "type": "tckmachines:crushing",
-  "ingredients": [{ "item": "cf:gravel" }],
-  "results": [{ "item": "cf:flint" }, { "item": "cf:iron_nugget", "chance": 0.5 }],
-  "duration": 1,
-  "energy": 1
-}

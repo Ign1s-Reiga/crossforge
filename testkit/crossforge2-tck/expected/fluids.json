@@ -23,7 +23,7 @@
   "kept.placed": "0 left, label=日本語 energy=0 | 3000000000 | lava 2500 | empty",
   "kept.plain": true,
   "kept.creative": "minecraft:air minecraft:stone x5",
-  "kept.craft": "tckmachines:battery x1",
+  "kept.craft": "showyard:battery x1",
   "kept.stacks": ["[1, 1, 0, 0]", "1 left, label=日本語 energy=0 | 3000000000 | lava 2500 | empty", "0 left, label=日本語 energy=0 | 3000000000 | lava 2500 | empty"],
   "kept.replaced": "true label=none energy=7 | 50 | water 700 | empty | ",
   "kept.explosion": "1 0 left, label=日本語 energy=0 | 3000000000 | lava 2500 | empty"

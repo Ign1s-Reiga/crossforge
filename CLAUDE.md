@@ -16,7 +16,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 # <ターゲット> は gradle/targets.toml の名前（forge-1.19.2 など）。1 回に 1 つなので、全ターゲットの分をくり返す
 ./gradlew -p runtime -Ptarget=<ターゲット> publish
 ./gradlew :crossforge-cli:run --args="build --project examples/example-mod"
-./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/machines"   # tck と tckNetwork が使う
+./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/showyard"   # tck と tckNetwork が使う
 
 # 適合性テスト。上のビルドが済んでいること。サーバーを 2 回起動する
 # Forge のサーバーは、初回に Forge のインストーラーで runtime/build/<ターゲット>/tck/server に作る
@@ -51,7 +51,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 | `runtime/`（上の 1 つを除く） | ターゲット別の前提MOD（`crossforge2-runtime-<ターゲット>`、MOD ID は `crossforge2`）を作る、ルートとは別の 1 つの Gradle ビルド。`-Ptarget` で 1 つを選ぶ。ビルドスクリプトは `runtime/tools/`、ソースは `runtime/platform/<minecraft か forge か neoforge>/<バージョンの範囲>/{main,tck}`。範囲に合うフォルダがすべて足される。パッケージは全ターゲットで `net.reiga7953.crossforge2.runtime.platform` | 8 / 17 / 21 / 25 |
 | `tooling/` | 設定の読み込み（project）、生成器、検査器、共通コードを古い Java 向けに下げる道具（downgrader）、CLI、Capability Matrix、コンテンツID対応表、xref、適合性テストをまとめて動かす道具（verify）。ゲームに入らないので名前は `crossforge-*` のまま | 21 |
 | `lib/crossforge2-jvmdg` | Java 17 より古いターゲットの前提MODに入れる、JvmDowngrader の補助クラス（LGPL-2.1）。ソースは無く、配布元の JAR から作る | 8 と 16 |
-| `testkit/crossforge2-tck` | 全ターゲット共通の適合性テストの手順と期待値。`machines` は、API だけで書いた検査用 MOD（MOD ID は `tckmachines`） | 17 |
+| `testkit/crossforge2-tck` | 全ターゲット共通の適合性テストの手順と期待値。`showyard` は、API だけで書いた検査用 MOD（MOD ID は `showyard`） | 17 |
 | `examples/example-mod` | テストMOD（copper_hammer と copper_bell）。CLI でビルドする | 17 |
 
 ランタイムの依存は一方向: `core ← item-data ← events ← registry ← block-entity ← screens ← spi ← runtime-common ← ターゲット別ランタイム`。`recipes` と `entities` は `screens` と並べて `block-entity` の上に、`structures` は `registry` の上に、`world-data` と `modern` は item-data、`networking` と `fluids` は core の上に置く。`mobs` は `entities` の上に置く。

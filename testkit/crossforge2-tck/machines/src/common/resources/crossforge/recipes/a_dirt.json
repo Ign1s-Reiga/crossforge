@@ -1,7 +1,0 @@
-{
-  "type": "tckmachines:crushing",
-  "ingredients": [{ "item": "cf:dirt" }],
-  "results": [{ "item": "cf:clay_ball" }],
-  "duration": 4,
-  "energy": 1
-}

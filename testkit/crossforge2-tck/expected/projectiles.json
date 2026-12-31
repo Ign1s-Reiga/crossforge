@@ -2,7 +2,7 @@
   "flying": "1 ",
   "hit": "minecraft:stone (626, 101, 104) WEST power=7 日本語, flying 0",
   "throughPlant": "minecraft:stone (626, 101, 104) WEST power=8 日本語, flying 0",
-  "throughPlant.plant": "tckmachines:sprout",
+  "throughPlant.plant": "showyard:sprout",
   "throughWater": "minecraft:stone (626, 101, 104) WEST power=9 日本語, flying 0",
   "lifetime.55": 1,
   "lifetime.65": "0 ",

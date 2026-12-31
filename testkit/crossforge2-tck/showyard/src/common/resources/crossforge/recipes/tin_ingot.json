@@ -1,0 +1,6 @@
+{
+  "type": "crossforge:smelting",
+  "ingredient": ["cf:dirt", "cf:ores/tin"],
+  "result": { "item": "showyard:tin_ingot" },
+  "experience": 0.7
+}

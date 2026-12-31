@@ -1,0 +1,7 @@
+{
+  "type": "showyard:crushing",
+  "ingredients": [{ "item": "cf:dirt" }],
+  "results": [{ "item": "cf:brick" }],
+  "duration": 4,
+  "energy": 1
+}

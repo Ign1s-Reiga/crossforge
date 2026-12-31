@@ -6,8 +6,8 @@
   "pickaxe": "iron_pickaxe keen=0 delve=2",
   "pickaxe.wrongKind": "iron_pickaxe keen=0 delve=0",
   "helmet": "iron_helmet keen=0 delve=0",
-  "table.sword": "[enchantment.tckmachines.keen[]]",
-  "table.pickaxe": "[enchantment.tckmachines.delve[]]",
+  "table.sword": "[enchantment.showyard.keen[]]",
+  "table.pickaxe": "[enchantment.showyard.delve[]]",
   "table.hoe": "[]",
   "kept": "minecraft:iron_sword x1"
 }

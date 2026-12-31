@@ -1,0 +1,18 @@
+{
+  "type": "crossforge:boxes",
+  "boxes": [
+    {
+      "from": [
+        6,
+        4,
+        10
+      ],
+      "to": [
+        10,
+        12,
+        16
+      ],
+      "texture": "showyard:side"
+    }
+  ]
+}

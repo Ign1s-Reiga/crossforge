@@ -186,7 +186,7 @@ public abstract class TckSuite {
         }
     }
 
-    /** 検査用の MOD（tckmachines）の命令を、このプレイヤーに実行させる。1 番目の手持ちを使う。 */
+    /** 検査用の MOD（showyard）の命令を、このプレイヤーに実行させる。1 番目の手持ちを使う。 */
     protected static String ask(TckPlayer player, String command, BlockPosition pos, String... args) {
         return TckWand.ask(player, command, pos, args);
     }

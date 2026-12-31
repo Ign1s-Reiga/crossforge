@@ -127,7 +127,7 @@ final class TckLiving {
 
     /** 名前や、ゲームが足す行を除く。 */
     static List<String> ownTooltip(List<String> lines) {
-        return lines.stream().filter(line -> line.startsWith("item.tckmachines.wand.")).collect(Collectors.toList());
+        return lines.stream().filter(line -> line.startsWith("item.showyard.wand.")).collect(Collectors.toList());
     }
 
     private void sight() {

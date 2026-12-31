@@ -1,5 +1,0 @@
-{
-  "type": "crossforge:shapeless",
-  "ingredients": ["cf:ingots/tin", "cf:ingots/tin", ["cf:stick", "cf:ores/iron"]],
-  "result": { "item": "tckmachines:tin_gear", "count": 2 }
-}

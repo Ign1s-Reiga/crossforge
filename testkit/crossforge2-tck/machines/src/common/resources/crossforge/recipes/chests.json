@@ -1,7 +1,0 @@
-{
-  "type": "tckmachines:electric_smelting",
-  "ingredients": [{ "item": "cf:chests" }],
-  "results": [{ "item": "cf:iron_ingot", "count": 2 }],
-  "duration": 10,
-  "energy": 50
-}

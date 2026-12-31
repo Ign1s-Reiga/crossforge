@@ -1,0 +1,9 @@
+{
+  "type": "showyard:mixing_cobblestone",
+  "fluid_ingredients": [
+    { "fluid": "cf:water", "amount": 1000, "consume": false },
+    { "fluid": "cf:lava", "amount": 1000, "consume": false }
+  ],
+  "results": [{ "item": "cf:cobblestone" }],
+  "duration": 5
+}

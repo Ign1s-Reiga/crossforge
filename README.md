@@ -71,7 +71,7 @@ crossforge/
 │  ├─ crossforge-xref        1.12.2 の名前から 26.2 の候補を引く
 │  └─ crossforge-verify      ターゲットを選んで、ビルドから適合性テストまでをまとめて動かす
 ├─ testkit/
-│  └─ crossforge2-tck    検査用の MOD は machines と compat の下
+│  └─ crossforge2-tck    検査用の MOD は showyard と compat の下
 ├─ examples/
 │  └─ example-mod       テストMOD（copper_hammer と copper_bell）
 └─ docs/
@@ -120,7 +120,7 @@ MOD 作者に渡す配布物は、上の手順のあとで作ります。`toolin
 
 ```bash
 # 検査用の MOD。上のテストMODと一緒に入れる
-./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/machines"
+./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/showyard"
 
 ./gradlew -p runtime -Ptarget=<ターゲット> tck -Peula=true
 

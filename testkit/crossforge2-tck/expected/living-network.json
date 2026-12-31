@@ -1,6 +1,6 @@
 {
   "server.blockFirst": "",
-  "client.tooltip": "[item.tckmachines.wand.command[sight 0 0 0 1, 1]]",
+  "client.tooltip": "[item.showyard.wand.command[sight 0 0 0 1, 1]]",
   "server.sight": "20.5 1.62 5.5",
   "server.living": "PLAYER 20.0/20.0",
   "server.place.ownBody": "none",

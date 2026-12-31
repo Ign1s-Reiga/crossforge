@@ -1,0 +1,10 @@
+{
+  "rotate": {
+    "horizontal": "facing"
+  },
+  "models": [
+    {
+      "model": "showyard:vault"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "showyard:mixing_cobblestone",
+  "fluid_ingredients": [
+    { "fluid": "showyard:brine", "amount": 500 },
+    { "fluid": "cf:lava", "amount": 100 }
+  ],
+  "results": [{ "item": "showyard:tin_ingot" }],
+  "duration": 5
+}

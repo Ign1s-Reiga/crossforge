@@ -1,0 +1,11 @@
+{
+  "type": "crossforge:vein",
+  "spacing": 48,
+  "chance": 0.8,
+  "radius": 10,
+  "thickness": 5,
+  "density": 0.4,
+  "min_y": 70,
+  "max_y": 100,
+  "blocks": [{ "block": "showyard:vein_ore", "weight": 1 }]
+}

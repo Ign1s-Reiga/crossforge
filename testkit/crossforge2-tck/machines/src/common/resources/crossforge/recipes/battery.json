@@ -1,6 +1,0 @@
-{
-  "type": "crossforge:shaped",
-  "pattern": ["C", "S"],
-  "key": { "C": "tckmachines:chest", "S": "cf:stick" },
-  "result": { "item": "tckmachines:battery", "count": 1 }
-}

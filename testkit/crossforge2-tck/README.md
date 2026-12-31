@@ -6,7 +6,7 @@ backend の適合性テストです（設計書 16 章）。
 - 操作の注入（右クリック、クラフト、保存）だけを `TckHost` としてターゲットごとに実装する。実装は各ランタイムの `src/tck` にある。
 - dedicated server を 2 回起動し、観測結果を JSON に書き出して `expected/` の期待値と比べる。1 回目は挙動、2 回目は再起動後に値が残るかを見る。
 - 2 回目は `-Dcrossforge.strict=true` で起動し、ラッパーの保持を検出できること（CF2203）と、検査が入っても挙動が変わらないことを見る。
-- 状態を持つブロックの検査には、ほかの MOD 作者と同じく共通コードだけで書いた MOD（`machines/`）を使う。先に CLI でビルドしておく。手順は `TckMachines`（状態）と `TckBlockEntities`（データとインベントリ）と `TckEnergy`（エネルギー）と `TckRecipes`（機械のレシピ）にあり、出し入れはローダーの本物の口（`TckPort`、`TckEnergyPort`）を通す。何 tick もかかるので `TckSteps` で順に進める。結果は `machines.json` に分ける。
+- 状態を持つブロックの検査には、ほかの MOD 作者と同じく共通コードだけで書いた MOD（`showyard/`）を使う。先に CLI でビルドしておく。手順は `TckMachines`（状態）と `TckBlockEntities`（データとインベントリ）と `TckEnergy`（エネルギー）と `TckRecipes`（機械のレシピ）にあり、出し入れはローダーの本物の口（`TckPort`、`TckEnergyPort`）を通す。何 tick もかかるので `TckSteps` で順に進める。結果は `machines.json` に分ける。
 - 生き物、プレイヤーの操作、液体、骨粉、説明、持ち主ごとのデータの手順は `TckLiving`（サーバーだけ。`living.json` と `living-after-restart.json`）と `TckClientLiving`（クライアントが要るもの。`living-network.json`）にある。操作の注入を作っていないターゲットは、`TckWorld.checksLiving()` と `TckClient.checksLiving()` を false のままにし、空の期待値を置く。`forge-1.12.2` の `living.json` は別に置く。流れている液体が別のブロックで、水を含むブロックが無く、ブロックの名前と状態も違うため。
 - クラフトで傷む道具、スタックを作ること、独自の液体、鉱脈、空と時刻、ブロックを壊すこと、回復と効果、プレイヤーの定期の処理、光線の手順は `TckNature`（`nature.json` と `nature-after-restart.json`）と `TckClientNature`（`nature-network.json`）にある。ランタイムの実装が済んだ機能の手順だけを、Capability を見て動かす。期待値は、実装した機能の分だけを足していく。まだの機能に要る実装は、下の「TckNature に要る実装」。
 - 性能がデータで決まる道具の手順は `TckGear`（`gear.json` と `gear-after-restart.json`）と `TckClientGear`（`gear-network.json`）にある。色、耐久の棒、説明の攻撃力は、写真（`gear-hand.png`、`gear-tooltip-*.png`）で見る。

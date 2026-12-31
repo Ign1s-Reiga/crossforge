@@ -161,7 +161,7 @@ public final class Verify {
     }
 
     private static final Path EXAMPLE = Path.of("examples/example-mod");
-    private static final Path MACHINES = Path.of("testkit/crossforge2-tck/machines");
+    private static final Path SHOWYARD = Path.of("testkit/crossforge2-tck/showyard");
     private static final Path CARRYOVER_1 = Path.of("testkit/crossforge2-tck/compat/carryover-v1");
     private static final Path CARRYOVER_2 = Path.of("testkit/crossforge2-tck/compat/carryover-v2");
 
@@ -328,8 +328,8 @@ public final class Verify {
         steps.add(new Step("publish", List.of(), runtime(target, port, "publish"), null, false, null));
         // この 2 つは全ターゲットで動くはずのもの。crossforge.toml に書き忘れたら、CLI が失敗にする
         steps.add(build(target, EXAMPLE, null));
-        steps.add(build(target, MACHINES, null));
-        List<String> needs = List.of("publish", "build example-mod", "build machines");
+        steps.add(build(target, SHOWYARD, null));
+        List<String> needs = List.of("publish", "build example-mod", "build showyard");
         steps.add(new Step("tck", needs, runtime(target, port, "tck", "-Peula=true"), null, true, null));
         steps.add(new Step("tckNetwork", needs, runtime(target, port, "tckNetwork", "-Peula=true"), null, true, null));
         for (String id : options.mods()) {

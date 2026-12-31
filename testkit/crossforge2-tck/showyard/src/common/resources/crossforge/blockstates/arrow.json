@@ -1,0 +1,10 @@
+{
+  "rotate": {
+    "direction": "direction"
+  },
+  "models": [
+    {
+      "model": "showyard:arrow"
+    }
+  ]
+}

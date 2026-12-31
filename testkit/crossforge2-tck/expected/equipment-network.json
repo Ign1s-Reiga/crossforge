@@ -1,6 +1,6 @@
 {
   "book": true,
-  "client.tooltip": "enchantment.tckmachines.keen[], tooltip.tckmachines.power[ATTACK_DAMAGE=2]",
+  "client.tooltip": "enchantment.showyard.keen[], tooltip.showyard.power[ATTACK_DAMAGE=2]",
   "client.mine": "10 ticks",
   "server.mine": "minecraft:air, damage 1"
 }

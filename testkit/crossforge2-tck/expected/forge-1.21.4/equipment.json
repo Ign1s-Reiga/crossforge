@@ -33,7 +33,7 @@
   "strike.absorbed": "strike cf:cow 4.000 | 6.0/10.0",
   "strike.thorns": "[] 4.0/10.0",
   "spawn": ["spawn cf:zombie 242", "spawn cf:zombie 952"],
-  "spawn.living": "40.0/44.0 entity.tckmachines.elite",
+  "spawn.living": "40.0/44.0 entity.showyard.elite",
   "spawn.worn": "minecraft:iron_helmet x1, minecraft:iron_chestplate x1",
   "spawn.again": "[]",
   "kill": "kill cf:zombie",

@@ -324,7 +324,7 @@ ForgeGradle は、ネットワークの無いところでは、最後の取得�
 既存の MOD をまねた検査用の MOD を、リポジトリから外しました（2026-12-31）。
 
 - **`mods/` は、手元だけで使うフォルダにする。** `.gitignore` に入れた。フォルダがあれば `settings.gradle.kts` が検査の手順を足すので、`-Pmod=<MOD ID>` はそのまま使える。使い方は [16 章](design/16-testing.md) の「`-Pmod` のしくみ」。
-- **代わりに、全機能を確かめる独自の MOD を 1 つ作る。** まだ無い（[issue 2](https://github.com/Ign1s-Reiga/crossforge/issues/2)）。それまでは `tckmachines` で確かめる。
+- **代わりに、全機能を確かめる独自の MOD を 1 つ作る。** まだ無い（[issue 2](https://github.com/Ign1s-Reiga/crossforge/issues/2)）。それまでは、検査用の `showyard`（`testkit/crossforge2-tck/showyard`。前の名前は `tckmachines`）で確かめる。
 - **MOD の画像を作る道具（`tooling/crossforge-textures`）も消した。**
 - **設計資料は、CrossForge の部分だけを残した。** 27、29 から 35、37、39 章を消し、40 から 44 章は MOD の部分を削って名前を変えた。ランタイムの検査の結果は [25 章](design/25-all-versions.md) に移した。
 

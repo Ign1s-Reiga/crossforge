@@ -1,0 +1,7 @@
+{
+  "rotate": { "horizontal": "facing" },
+  "models": [
+    { "when": { "active": "false" }, "model": "showyard:pointer" },
+    { "when": { "active": "true" }, "model": "showyard:pointer_lit" }
+  ]
+}

@@ -137,7 +137,7 @@ extensions.configure<PublishingExtension> {
 
 val tckServer = layout.buildDirectory.dir("tck/server")
 val exampleMod = file("../../examples/example-mod/build/crossforge/examplemod-1.0-$target.jar")
-val machinesMod = file("../../testkit/crossforge2-tck/machines/build/crossforge/tckmachines-1.0-$target.jar")
+val machinesMod = file("../../testkit/crossforge2-tck/showyard/build/crossforge/showyard-1.0-$target.jar")
 /** 検査する MOD のフォルダ。ランタイムを検査するときは null。 */
 val testedProject = testedMod?.let { file("../../mods/$it") }
 /** その MOD を crossforge build で作った JAR。 */
@@ -317,7 +317,7 @@ tasks.register("tckNetwork") {
         compareTckResults(tckServer, "network.json", *(if (testedMod == null) arrayOf("network-fluids.json", "living-network.json", "nature-network.json", "mobs-network.json", "gear-network.json", "projectiles-network.json", "equipment-network.json") else arrayOf()))
         // 見た目が欠けていても、ゲームは模様を替えて動き続ける
         val problems = tckClient.get().file("logs/latest.log").asFile.readLines().filter {
-            ("/WARN]" in it || "/ERROR]" in it) && (testedMod?.let { id -> listOf(id) } ?: listOf("examplemod", "tckmachines")).any { id -> "$id:" in it }
+            ("/WARN]" in it || "/ERROR]" in it) && (testedMod?.let { id -> listOf(id) } ?: listOf("examplemod", "showyard")).any { id -> "$id:" in it }
         }
         if (problems.isNotEmpty()) {
             throw GradleException("クライアントが、検査用の MOD の見た目を読めませんでした。\n" + problems.joinToString("\n"))

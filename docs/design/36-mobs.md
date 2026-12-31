@@ -409,7 +409,7 @@ P の分は、`EntityBackend.LivingHost` に `Id typeId()`（ゲームの登録�
 
 **単体テスト。** 箱の 6 面の順番、法線、展開図。`look`、`walk`、`flap`、子、倒れる向き。送る文字列の往復と、壊れた文字列。保存と `-ready`。`born` の順番。CF2109 の各条件。生成器の期待値（`biome_modifier` は 1.21 から。数の幅が無いときの `count` の形は `SpawnsTest`）。
 
-**`tck`。** 検査用の `tckmachines` に、生き物を 3 つ（`fowl`、`lizard` と、44 章の `wyrm`）置く。すべて期待値は 1 組で、`mobs.json` と `mobs-after-restart.json`。種類の ID と右クリックだけは、全ターゲットで動くので `nature.json` に入れる。対応していないターゲットでは、`tckmachines` は生き物を登録せず、`mobs.json` は空になる。空の結果は比べない。
+**`tck`。** 検査用の `showyard` に、生き物を 3 つ（`fowl`、`lizard` と、44 章の `wyrm`）置く。すべて期待値は 1 組で、`mobs.json` と `mobs-after-restart.json`。種類の ID と右クリックだけは、全ターゲットで動くので `nature.json` に入れる。対応していないターゲットでは、`showyard` は生き物を登録せず、`mobs.json` は空になる。空の結果は比べない。
 
 | 項目 | 手順 | 期待値 |
 | --- | --- | --- |

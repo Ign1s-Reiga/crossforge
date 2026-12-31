@@ -6,6 +6,6 @@
     "mcversion": "1.12.2",
     "useDependencyInformation": true,
     "requiredMods": ["crossforge2", "${testedMod}"],
-    "dependencies": ["crossforge2", "${testedMod}", "tckmachines", "carryover"]
+    "dependencies": ["crossforge2", "${testedMod}", "showyard", "carryover"]
   }
 ]

@@ -456,7 +456,7 @@ final class TckScreens {
     private void replacing() {
         List<String> results = new ArrayList<>();
         open(POS, "machine", user, other);
-        world.command("setblock " + TckWand.words(POS) + " tckmachines:machine[facing=west]");
+        world.command("setblock " + TckWand.words(POS) + " showyard:machine[facing=west]");
         for (TckPlayer player : List.of(user, other)) {
             player.close();
             player.rightClick(POS);

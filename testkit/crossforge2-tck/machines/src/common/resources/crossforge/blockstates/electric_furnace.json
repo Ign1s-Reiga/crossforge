@@ -1,7 +1,0 @@
-{
-  "rotate": { "horizontal": "facing" },
-  "models": [
-    { "when": { "active": "false" }, "model": "tckmachines:pointer" },
-    { "when": { "active": "true" }, "model": "tckmachines:pointer_lit" }
-  ]
-}

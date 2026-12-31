@@ -1,7 +1,0 @@
-{
-  "type": "tckmachines:crushing",
-  "ingredients": [{ "item": "cf:planks" }],
-  "results": [{ "item": "cf:stick", "count": 4 }],
-  "duration": 4,
-  "energy": 1
-}

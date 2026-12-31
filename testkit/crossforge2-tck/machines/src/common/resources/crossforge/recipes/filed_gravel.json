@@ -1,5 +1,0 @@
-{
-  "type": "crossforge:shapeless",
-  "ingredients": ["tckmachines:file", "cf:gravel"],
-  "result": { "item": "cf:flint" }
-}

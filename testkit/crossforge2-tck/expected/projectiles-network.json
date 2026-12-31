@@ -1,6 +1,6 @@
 {
   "server.shoot": "true",
-  "client.item": "tckmachines:pellet",
+  "client.item": "showyard:pellet",
   "client.moved": "true",
   "server.close": true,
   "client.gone": "true"

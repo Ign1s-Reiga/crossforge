@@ -8,7 +8,7 @@ import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
 
 /** 検査用の MOD（machines/）に、API を使った命令を 1 つずつ実行させる。 */
 final class TckWand {
-    static final String MOD = "tckmachines";
+    static final String MOD = "showyard";
 
     private final TckHost host;
 

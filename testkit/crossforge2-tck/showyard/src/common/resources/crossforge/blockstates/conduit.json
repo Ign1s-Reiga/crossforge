@@ -1,0 +1,43 @@
+{
+  "models": [
+    {
+      "model": "showyard:conduit"
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "model": "showyard:conduit_down"
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "model": "showyard:conduit_up"
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "model": "showyard:conduit_north"
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "model": "showyard:conduit_south"
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "model": "showyard:conduit_west"
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "model": "showyard:conduit_east"
+    }
+  ]
+}

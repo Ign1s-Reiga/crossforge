@@ -1,0 +1,7 @@
+{
+  "type": "crossforge:cube",
+  "texture": "showyard:side",
+  "textures": {
+    "north": "showyard:front_lit"
+  }
+}

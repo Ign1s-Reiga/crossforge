@@ -35,7 +35,7 @@
   "combine.crafting": "minecraft:air x0, minecraft:iron_pickaxe x1",
   "combine.grindstone": "minecraft:air x0",
   "combine.anvil": "minecraft:air x0, minecraft:iron_pickaxe x1",
-  "combine.rename": "tckmachines:gear_pickaxe x1 3 left, 2/6",
+  "combine.rename": "showyard:gear_pickaxe x1 3 left, 2/6",
   "hit.pickaxe": "1 left, 2/4, calls [hit cf:cow 8.0]",
   "hit.sword": "2 left, 1/4, calls [hit cf:cow 6.0]",
   "hit.creative": "3 left, 0/4, calls [hit cf:cow 4.0]",

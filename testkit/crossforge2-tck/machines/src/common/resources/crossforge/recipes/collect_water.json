@@ -1,5 +1,0 @@
-{
-  "type": "tckmachines:mixing_water",
-  "fluid_results": [{ "fluid": "cf:water", "amount": 750 }],
-  "duration": 5
-}

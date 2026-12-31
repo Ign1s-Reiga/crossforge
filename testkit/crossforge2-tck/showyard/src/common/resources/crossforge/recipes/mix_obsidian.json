@@ -1,0 +1,9 @@
+{
+  "type": "showyard:mixing_obsidian",
+  "fluid_ingredients": [
+    { "fluid": "cf:water", "amount": 1000 },
+    { "fluid": "cf:lava", "amount": 1000 }
+  ],
+  "results": [{ "item": "cf:obsidian" }],
+  "duration": 5
+}

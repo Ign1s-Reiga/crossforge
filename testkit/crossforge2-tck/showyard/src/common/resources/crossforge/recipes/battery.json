@@ -1,0 +1,6 @@
+{
+  "type": "crossforge:shaped",
+  "pattern": ["C", "S"],
+  "key": { "C": "showyard:chest", "S": "cf:stick" },
+  "result": { "item": "showyard:battery", "count": 1 }
+}

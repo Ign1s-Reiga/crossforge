@@ -48,7 +48,7 @@ final class TckClientEquipment {
         steps.ticks(5);
         steps.then(() -> {
             client.screenshot("equipment-tooltip.png");
-            report.accept("client.tooltip", client.tooltip(0).stream().filter(line -> line.startsWith("tooltip.tckmachines.power") || line.startsWith("enchantment.tckmachines."))
+            report.accept("client.tooltip", client.tooltip(0).stream().filter(line -> line.startsWith("tooltip.showyard.power") || line.startsWith("enchantment.showyard."))
                     .collect(Collectors.joining(", ")));
         });
         steps.then(() -> client.hover(SLOT_X + 18, SLOT_Y));
