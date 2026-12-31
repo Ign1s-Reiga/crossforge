@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-CrossForge は、単一の共通ソースから Minecraft のバージョンごとに別々の MOD の JAR を生成するフレームワーク。`main` は API 2（CrossForge 2、`2.0.0-alpha.5`）の開発の系列で、ターゲットの一覧は `gradle/targets.toml` にある。API 1（`forge-1.12.2`、`neoforge-1.21.1`、`neoforge-26.2`）は `1.1.0` で固定し、`v1.1.x` のタグから修正だけを続ける（LTS は API 2.0 の正式版から 12 か月）。API 2 の決定と設計は [24 章](docs/design/24-api-2.md)。
+CrossForge は、単一の共通ソースから Minecraft のバージョンごとに別々の MOD の JAR を生成するフレームワーク。`main` は API 2（CrossForge 2、`2.0.0-beta.1`）の開発の系列で、ターゲットの一覧は `gradle/targets.toml` にある。API 1（`forge-1.12.2`、`neoforge-1.21.1`、`neoforge-26.2`）は `1.1.0` で固定し、`v1.1.x` のタグから修正だけを続ける（LTS は API 2.0 の正式版から 12 か月）。API 2 の決定と設計は [24 章](docs/design/24-api-2.md)。
 
 目標は、1.12.2 以降の Forge と NeoForge の全バージョン（71 ターゲット、[25 章](docs/design/25-all-versions.md)）に対応し、独自の検査用の MOD 1 つで全機能を確かめること（Showyard、[45 章](docs/design/45-showyard.md)）。機械を作るための API は [26 章](docs/design/26-machines-api.md)。ターゲットごとに何が動くかは、[Capability の表](docs/guide/capability-matrix.md)で見る。
 
@@ -66,7 +66,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 - **Minecraft に依存させない。** `api/`、`spi/`、`runtime-common`、TCK の共通部、テストMODの共通コードに、Minecraft、Forge、NeoForge、DFU、Netty、Guava の型を出さない。SPI でプラットフォームの型を渡すのは `StackBackend` の `wrap` / `unwrap` だけで、`Object` を使う。
 - **ターゲット名で分岐しない。** 共通部とツールに `if (neoforge262)` のような分岐を書かず、`gradle/targets.toml` の規則の値、対応表の列、SPI の実装で差を表す。ローダー名と範囲を書いてよいのはデータだけ。
 - **core に機能モジュールを知らせない。** 入口は `ctx.module(Registrar.class)` で取る。`ModContext` に `registrar()` などを足すとモジュールが循環する。
-- **約束した API を変えない。** `api/api-2.0.txt` に記録した型とメンバーは、2.0.0 を出したあとは消したり変えたりしない。開発版の間は、意図して変えたら記録も直す。`ApiSurfaceTest` が検査する。手順は [17 章](docs/design/17-compatibility-policy.md)。
+- **約束した API を変えない。** `api/api-2.0.txt` に記録した型とメンバーは、2.0.0 を出したあとは消したり変えたりしない。それまでは、意図して変えたら記録も直す。`ApiSurfaceTest` が検査する。手順は [17 章](docs/design/17-compatibility-policy.md)。
 - **公開 API の型は interface、record、final なクラス、enum だけ。** record 以外は作成を static メソッドに限る。登録は `Handle<T>` を返す。機能差は例外ではなく Capability か `Optional` で表す。
 - **ゲームに入るものは API 1 と名前を分ける。** パッケージは `net.reiga7953.crossforge2`、MOD ID は `crossforge2`。API 1 の前提MODと並べて入れられるようにするため（[24 章](docs/design/24-api-2.md)）。
 - **補助クラスを消さない。** 古い Java 向けの前提MODに入れる JvmDowngrader の補助クラスは、`api/jvmdg-java8.txt` と `api/jvmdg-java16.txt` に記録したものを、同じ API 世代の間は消さず、形も変えない。`HelperSurfaceTest` が検査する（[17 章](docs/design/17-compatibility-policy.md)）。

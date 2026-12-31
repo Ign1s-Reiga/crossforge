@@ -1,6 +1,6 @@
 # リファレンス
 
-API 2.0（開発版）で書ける内容の一覧です。API 1 から変わったところは [migration.md](migration.md) にあります。Java の型の詳しい説明は、配布物の `docs/api/index.html`（Javadoc）にあります。
+API 2.0（ベータ版）で書ける内容の一覧です。API 1 から変わったところは [migration.md](migration.md) にあります。Java の型の詳しい説明は、配布物の `docs/api/index.html`（Javadoc）にあります。
 
 ## crossforge.toml
 

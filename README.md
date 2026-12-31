@@ -2,7 +2,7 @@
 
 単一の共通ソースから、Minecraft のバージョンごとに別々の MOD の JAR を生成するフレームワークです。
 
-`main` は API 2（CrossForge 2）の開発版 `2.0.0-alpha.5` です。ターゲットは次の 71 個です。
+`main` は API 2（CrossForge 2）のベータ版 `2.0.0-beta.1` です。ターゲットは次の 71 個です。
 
 - Forge 1.12.2、1.13.2、1.14.2 から 1.14.4、1.15 から 1.15.2、1.16.1 から 1.16.5、1.17.1、1.18 から 1.18.2、1.19 から 1.19.4、1.20 から 1.20.4、1.20.6、1.21、1.21.1、1.21.3 から 1.21.11、26.1 から 26.4.1（46 個）
 - NeoForge 1.20.1 から 1.20.6、1.21 から 1.21.11、26.1 から 26.4.1（25 個）。このうち 1.20.3、1.20.5、1.21.2、1.21.6、1.21.7、1.21.9、26.1、26.1.1、26.4、26.4.1 は、NeoForge が beta
@@ -19,7 +19,7 @@ MOD を作る人は [docs/guide/README.md](docs/guide/README.md) から読んで
 
 | 部分 | 状態 |
 | --- | --- |
-| API 2.0（core、item-data、events、registry、content、networking、modern） | 実装済み。開発版なので形は変わりうる。いまの形は `api/api-2.0.txt` に記録してある |
+| API 2.0（core、item-data、events、registry、content、networking、modern） | 実装済み。ベータ版なので形は変わりうる。いまの形は `api/api-2.0.txt` に記録してある |
 | 機械を作るための API（block-entity、fluids、screens、recipes、structures、entities、mobs、gear、projectiles、equipment、enchantments、loot、world-data、values） | 開発中。ブロックの状態、データ、インベントリ、エネルギー、機械のレシピ、枠と矢印とエネルギーの棒を並べた画面、生き物とプレイヤーの操作、持ち主とチャンクごとのデータ、値の表、液体、ブロックどうしのつながりは、全ターゲットで動く（[26 章](docs/design/26-machines-api.md)） |
 | ランタイム（71 ターゲット。一覧は上） | 実装済み。すべて適合性テスト（`tck` と `tckNetwork`）に合格。ターゲットごとの違いは、[25 章](docs/design/25-all-versions.md) の「検査の結果」にある |
 | CLI | `build`、`sync`、`ide`、`xref` は実装済み |
