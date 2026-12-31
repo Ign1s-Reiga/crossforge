@@ -62,9 +62,9 @@ final class PlatformScreens implements ScreenBackend {
         return Item.getId(((PlatformStack) stack).stack().getItem());
     }
 
-    /** {@link #itemNumber} の逆。知らない番号なら空のスタック。 */
+    /** {@link #itemNumber} の逆。知らない番号なら空のスタック。1.21.4 から、色は部品に書くので、色も書いたスタックを使う。 */
     static ItemStack item(int number) {
-        return new ItemStack(Item.byId(number));
+        return Item.byId(number).getDefaultInstance();
     }
 
     @Override
