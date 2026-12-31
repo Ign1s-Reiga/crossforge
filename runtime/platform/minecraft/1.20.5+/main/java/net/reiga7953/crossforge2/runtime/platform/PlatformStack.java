@@ -119,9 +119,13 @@ record PlatformStack(ItemStack stack) implements CrossItemStack {
         if (amount == 0 || !(((PlatformPlayer) cause).player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
             return false;
         }
+        // 1.20.5 と 1.20.6 のゲームは、クリエイティブモードかどうかを、呼ぶ側に任せている
+        if (player.getAbilities().instabuild) {
+            return false;
+        }
         GearCore gear = GearTool.core(stack);
         if (gear != null) {
-            return !player.getAbilities().instabuild && gear.wear(this, amount);
+            return gear.wear(this, amount);
         }
         return ToolWear.hurt(stack, amount, level, player, player.getOffhandItem() == stack ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND);
     }
