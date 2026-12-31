@@ -27,6 +27,14 @@ tasks.jar {
     }
 }
 
+// AllFeaturesTest が読むもの。入力に入れないと、見本の MOD や期待値だけを変えたときに、テストが飛ばされる
+tasks.test {
+    val folder = rootProject.file("testkit/crossforge2-tck")
+    inputs.files(fileTree(folder) { include("features.json", "expected/**", "src/main/java/**", "showyard/crossforge.toml", "showyard/src/**") })
+        .withPropertyName("allFeatures").withPathSensitivity(PathSensitivity.RELATIVE)
+    doFirst { systemProperty("tck.folder", folder.path) }
+}
+
 // 生成するビルドが参照する成果物。ランタイムは別のビルドなので、先にターゲットごとに publish しておく
 val localRepository = rootProject.layout.buildDirectory.dir("maven")
 val publishLibraries = tasks.register("publishLibraries") {

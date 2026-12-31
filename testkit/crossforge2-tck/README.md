@@ -12,13 +12,29 @@ backend の適合性テストです（設計書 16 章）。
 - 性能がデータで決まる道具の手順は `TckGear`（`gear.json` と `gear-after-restart.json`）と `TckClientGear`（`gear-network.json`）にある。色、耐久の棒、説明の攻撃力は、写真（`gear-hand.png`、`gear-tooltip-*.png`）で見る。
 - どの装備にも効く力、戦いの通知、エンチャント、チェストの戦利品の手順は `TckEquipment`（`equipment.json`、`enchantments.json`、それぞれの `-after-restart.json`、`loot.json`）と `TckClientEquipment`（`equipment-network.json`）にある。説明の見た目は、写真（`equipment-tooltip.png`、`equipment-book.png`）で見る。
 - 全機能の目録（`catalogue`）と、全アイテムの受け取り口（`counter`）の手順は `TckClientCatalogue`（`network.json`）にある。目録の値は、10 行の状態（0 は使える、1 は一部だけ、2 は使えない、- は空の行）、出している文、ページの順。独自の生き物のページだけは、使えないかどうかだけを `mobs-network.json` に入れる。受け取り口では 38 個を全部受け取り、サバイバルの人に渡さないことを見る。断る文は `TckLiving` の `message.counter`。文字のはみ出しは、写真（`catalogue*.png`、`counter*.png`）で見る。
-- Showyard のアイテムかブロックを足したら、`Counter.ITEMS`、`recipes/counter/<名前>.json`、`en_us.json` と `ja_jp.json` の名前と `about.showyard.<名前>`、`TckClientCatalogue.SAMPLES` を足す。Capability を足したら、`Catalogue.NAMES` と、両方の言語の `feature.showyard.<名前>`、`.try.1`、`.try.2` を足す。試し方は 1 行を英語で 50 文字、日本語で 33 文字くらいまでにする。API の画面は折り返さない。
+- Showyard のアイテムかブロックを足したら、`Counter.ITEMS`、`recipes/counter/<名前>.json`、`en_us.json` と `ja_jp.json` の名前と `about.showyard.<名前>`、`TckClientCatalogue.SAMPLES` を足す。Capability を足したら、下の「Capability を足したとき」に従う。
 - `tck` のあとに `-PtckRemoved=true` を付けてもう一度 `tck` を動かすと、同じワールドを、検査用の MOD だけを外して 1 回開く（`removed.json`）。1.21 からのエンチャントはデータで足すので、MOD を外したワールドが開けることを見る。元のワールドは残らないので、もう一度見るときは、`tck` からやり直す。
 - 通信は `tckNetwork` で別に調べる。実際のクライアントを接続させ、観測結果をサーバーに集める。手順は `TckNetwork` にある。クライアントのログに、検査用の MOD の見た目についての警告があれば失敗にする。
 - `crossforge2-modern` の結果は `modern.json` に分け、提供するターゲットだけが比べる。
 - コンテンツID対応表の全行が、実際のゲームにあるかを調べる。アイテムは、`Registrar.vanillaItem` からスタックを作り、ID が合うかも見る。一覧は `crossforge-content-db` からビルド時に書き出す。
 
 実行方法は [ルートの README](../../README.md) の「ビルド」を参照してください。
+
+## Capability を足したとき
+
+全部の Capability を Showyard が使い、その結果を手順が見る。足し忘れは、ルートの `./gradlew build` で動く `AllFeaturesTest`（`tooling/crossforge-cli`）が、まとめて知らせる。
+
+1. `tooling/crossforge-capability-db` の `api-2.0.toml` に行を足し、API のメンバーに `@Requires` を付ける。
+2. Showyard（`showyard/src/common`）のコードかリソースで使う。
+3. 手順（`src/main/java`）で結果を見て、`expected/` に期待値を足す。使えないターゲットでは、キーを書かないか、値を `as expected` にする。
+4. `features.json` の `mod` に、それを確かめる期待値のキーを `"<名前>": "<ファイル>.json <キー>"` の形で足す。
+   - その機能が壊れたら値が変わるキーを、手順を読んで選ぶ。計算しただけの値や、壊れても変わらない初めの値（0 や空）は選ばない。意味が合うかまでは、テストには分からない。
+   - 1 つのキーは、1 つの機能にだけ使う。
+   - `tck` に書くのは、MOD のコードにもリソースにも表れない機能だけ。
+   - 見た目の 5 つだけは、`client-log`（クライアントのログに警告が無い）か `screenshot <ファイル>`（人が見る写真）と書ける。名前は `AllFeaturesTest.APPEARANCE` にある。
+5. `Catalogue.NAMES` と、`en_us.json` と `ja_jp.json` の `feature.showyard.<名前>`、`.try.1`、`.try.2` を足す。試し方は 1 行を英語で 50 文字、日本語で 33 文字くらいまでにする。API の画面は折り返さない。目録のページの数と最後のページの行の数が変わったら、`TckClientCatalogue` と `network.json` も直す。
+
+見つけられないもの: 既にある Capability に足したメンバーと、既にある種類に足した JSON の形。レビューで見る。
 
 ## TckNature に要る実装
 
