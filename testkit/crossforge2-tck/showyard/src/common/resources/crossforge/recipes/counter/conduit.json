@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_conduit",
+  "results": [
+    {
+      "item": "showyard:conduit"
+    }
+  ],
+  "duration": 1
+}

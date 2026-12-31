@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_ledger",
+  "results": [
+    {
+      "item": "showyard:ledger"
+    }
+  ],
+  "duration": 1
+}

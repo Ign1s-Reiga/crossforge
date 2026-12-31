@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_bloom",
+  "results": [
+    {
+      "item": "showyard:bloom"
+    }
+  ],
+  "duration": 1
+}

@@ -6,7 +6,7 @@
   "client.beams.sixteen": "16",
   "client.beams.back": "3",
   "client.beams.gone": "0",
-  "client.brine.tooltip": "Brine: 1,500 / 4,000 mB",
+  "client.brine.tooltip": "Clay Brine: 1,500 / 4,000 mB",
   "client.interval.moved": "in step",
   "server.use.pass": "uses 1",
   "server.use.success": "uses 1"

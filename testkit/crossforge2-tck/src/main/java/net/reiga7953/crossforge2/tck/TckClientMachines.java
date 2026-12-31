@@ -108,7 +108,7 @@ final class TckClientMachines {
     /** ガラスは 200 tick でできて、1 tick に 20 を使う。値は、進み、時間、蓄えた量の順。 */
     private void furnace(TckSteps steps) {
         steps.then(() -> ask.accept("charge furnace 1000"));
-        screens.open(steps, "furnace", FURNACE, "Electric Furnace");
+        screens.open(steps, "furnace", FURNACE, "Sample Electric Furnace");
         steps.then(() -> {
             report.accept("client.furnace.values", values());
             // 砂 64 個で素材の枠が埋まる。残りの砂とガラスは、完成品の枠には入らない
@@ -128,7 +128,7 @@ final class TckClientMachines {
             report.accept("client.furnace.closedWhileRunning", String.valueOf(client.screenValues()[2] > 0));
             client.closeScreen();
         });
-        screens.open(steps, "furnace-reopened", FURNACE, "Electric Furnace");
+        screens.open(steps, "furnace-reopened", FURNACE, "Sample Electric Furnace");
         waitFor(steps, "[190, 200, 0]");
         steps.then(() -> ask.accept("charge furnace 4200"));
         steps.ticks(40);
@@ -153,7 +153,7 @@ final class TckClientMachines {
     }
 
     private void crusher(TckSteps steps) {
-        screens.open(steps, "crusher", CRUSHER, "Crusher");
+        screens.open(steps, "crusher", CRUSHER, "Sample Crusher");
         steps.then(() -> {
             // 2 つの素材の枠が埋まったら、3 つめは入らない
             client.shiftClick(CRUSHER_HAND + 3);
@@ -173,7 +173,7 @@ final class TckClientMachines {
     /** int に入らない量。蓄えられる量より多く渡しても、上限で止まる。 */
     private void battery(TckSteps steps) {
         steps.then(() -> ask.accept("charge battery 6000000000"));
-        screens.open(steps, "battery", BATTERY, "Battery");
+        screens.open(steps, "battery", BATTERY, "Sample Battery");
         steps.then(() -> {
             report.accept("client.battery.full", values());
             ask.accept("drain battery 2500000000");
@@ -205,7 +205,7 @@ final class TckClientMachines {
     /** タンク、文字、ボタン。値の並びは、矢印の 2 つ、タンクの種類と量が 3 組、文字の 4 つ、ボタンの文字の番号、見本の枠の 2 つ。 */
     private void mixer(TckSteps steps) {
         steps.then(() -> ask.accept("mixer"));
-        screens.open(steps, "mixer", MIXER, "Mixer");
+        screens.open(steps, "mixer", MIXER, "Sample Mixer");
         steps.until("値が届く", () -> client.screenValues()[5] == 500);
         steps.then(() -> {
             report.accept("client.mixer.values", tanks());
@@ -256,7 +256,7 @@ final class TckClientMachines {
      */
     private void ledger(TckSteps steps) {
         steps.then(() -> ask.accept("ledger"));
-        screens.open(steps, "ledger", LEDGER, "Ledger");
+        screens.open(steps, "ledger", LEDGER, "Sample Ledger");
         steps.until("在庫が届く", () -> client.screenValues()[1] == 2);
         steps.then(() -> {
             report.accept("client.ledger.values", stock());

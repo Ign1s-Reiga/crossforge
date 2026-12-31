@@ -33,13 +33,14 @@ final class Clay {
     private final PlayerAttachment<Integer> kneaded;
     /** 使った手。使っていなければ none。 */
     private final DataKey<String> hand;
+    final Handle<CrossSound> squelch;
 
     Clay(ModContext ctx, Nature nature) {
         this.ctx = ctx;
         kneaded = ctx.module(Attachments.class).player("kneaded", AttachmentDef.create(DataType.INT, 0));
         Registrar r = ctx.module(Registrar.class);
         hand = r.dataKey("hand", DataType.STRING, "none");
-        Handle<CrossSound> squelch = r.sound("squelch");
+        squelch = r.sound("squelch");
         String side = ctx.physicalSide().name();
         ItemDef wet = ItemDef.create().maxStackSize(16).tooltip("item.showyard.clay.side", stack -> Arrays.asList(side)).onUse(use -> {
             if (!use.isClientWorld()) {

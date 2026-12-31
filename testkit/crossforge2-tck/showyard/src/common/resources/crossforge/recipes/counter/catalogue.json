@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_catalogue",
+  "results": [
+    {
+      "item": "showyard:catalogue"
+    }
+  ],
+  "duration": 1
+}

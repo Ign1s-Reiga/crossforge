@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_crate_heavy",
+  "results": [
+    {
+      "item": "showyard:crate_heavy"
+    }
+  ],
+  "duration": 1
+}

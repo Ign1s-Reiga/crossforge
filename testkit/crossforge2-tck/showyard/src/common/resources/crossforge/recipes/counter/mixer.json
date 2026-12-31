@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_mixer",
+  "results": [
+    {
+      "item": "showyard:mixer"
+    }
+  ],
+  "duration": 1
+}

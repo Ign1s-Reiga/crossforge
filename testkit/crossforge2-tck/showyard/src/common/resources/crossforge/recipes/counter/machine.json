@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_machine",
+  "results": [
+    {
+      "item": "showyard:machine"
+    }
+  ],
+  "duration": 1
+}

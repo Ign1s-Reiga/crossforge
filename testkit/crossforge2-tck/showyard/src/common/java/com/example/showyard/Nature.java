@@ -20,6 +20,7 @@ import net.reiga7953.crossforge2.api.item.DataKey;
 import net.reiga7953.crossforge2.api.item.DataType;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.CrossItem;
 import net.reiga7953.crossforge2.api.registry.ItemDef;
 import net.reiga7953.crossforge2.api.registry.Registrar;
@@ -59,24 +60,24 @@ final class Nature {
     /** 使えないターゲットでも、レシピとブロックの名前は同じにする。 */
     Nature(ModContext ctx) {
         Registrar registrar = ctx.module(Registrar.class);
-        ItemDef file = ItemDef.create().durability(3);
+        ItemDef file = ItemDef.create().creativeTab(CreativeTab.TOOLS_AND_UTILITIES).durability(3);
         ctx.capabilities().ifUsable("item.damaged-by-crafting", file::damagedByCrafting);
         items.put("file", registrar.item("file", file));
         for (String name : List.of("birch_planks", "oak_planks", "charcoal")) {
             items.put(name, registrar.vanillaItem("cf:" + name));
         }
         mark = registrar.dataKey("mark", DataType.STRING, "none");
-        registrar.block("vein_ore", BlockDef.create(BlockMaterial.STONE));
+        registrar.block("vein_ore", BlockDef.create(BlockMaterial.STONE).creativeTab(CreativeTab.NATURAL_BLOCKS));
         ctx.module(Fluids.class).fluid("brine", FluidDef.create().color(0x40C0A0));
         worlds = ctx.capabilities().isUsable("world.sky") && ctx.capabilities().isUsable("world.break");
-        lens = ctx.module(BlockEntities.class).attach(registrar.block("lens", BlockDef.create(BlockMaterial.METAL)), BlockEntityDef.create().beams());
+        lens = ctx.module(BlockEntities.class).attach(registrar.block("lens", BlockDef.create(BlockMaterial.METAL).creativeTab(CreativeTab.FUNCTIONAL_BLOCKS)), BlockEntityDef.create().beams());
         field = ctx.module(WorldData.class).perChunk("field", DataType.INT, 100);
         worth = ctx.module(Values.class).table("worth", "soft", "bright");
         entities = ctx.module(Entities.class);
         DataKey<String> answer = registrar.dataKey("answer", DataType.STRING, "PASS");
         DataKey<Integer> uses = registrar.dataKey("uses", DataType.INT, 0);
         DataKey<String> context = registrar.dataKey("use_context", DataType.STRING, "");
-        entities.onItemUse(registrar.item("prod", ItemDef.create()), use -> {
+        entities.onItemUse(registrar.item("prod", ItemDef.create().creativeTab(CreativeTab.TOOLS_AND_UTILITIES)), use -> {
             if (!use.isClientWorld()) {
                 use.stack().set(uses, use.stack().get(uses) + 1);
                 use.stack().set(context, use.player().name() + " " + use.hand() + " " + use.target().typeId() + " " + Machines.side(use.world()));

@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_hook",
+  "results": [
+    {
+      "item": "showyard:hook"
+    }
+  ],
+  "duration": 1
+}

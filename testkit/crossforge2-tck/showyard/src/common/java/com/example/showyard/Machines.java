@@ -25,7 +25,9 @@ import net.reiga7953.crossforge2.api.item.DataType;
 import net.reiga7953.crossforge2.api.recipe.Recipes;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.registry.BlockShape;
 import net.reiga7953.crossforge2.api.registry.BlockSound;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.CrossBlock;
 import net.reiga7953.crossforge2.api.registry.CrossItem;
 import net.reiga7953.crossforge2.api.registry.ItemDef;
@@ -111,13 +113,13 @@ public final class Machines implements ModInitializer {
         r.block("pointer", block().facing(FACING, Placement.TOWARD_PLAYER).property(LIT).property(LEVEL).sound(BlockSound.WOOD));
         r.block("arrow", block().facing(DIRECTION, Placement.CLICKED_FACE).sound(BlockSound.GRASS));
         r.block("watcher", block().facing(DIRECTION, Placement.TOWARD_PLAYER).sound(BlockSound.GRAVEL));
-        r.block("hook", block().facing(FACING, Placement.CLICKED_FACE).sound(BlockSound.SAND).tool(ToolType.HOE));
+        r.block("hook", block().shape(BlockShape.box(0, 4, 0, 16, 12, 16)).facing(FACING, Placement.CLICKED_FACE).sound(BlockSound.SAND).tool(ToolType.HOE));
 
         BlockEntities entities = ctx.module(BlockEntities.class);
-        Handle<CrossBlock> chest = r.block("chest", block().facing(FACING, Placement.TOWARD_PLAYER).property(LIT).onUse(Machines::useChest));
+        Handle<CrossBlock> chest = r.block("chest", block().creativeTab(CreativeTab.FUNCTIONAL_BLOCKS).facing(FACING, Placement.TOWARD_PLAYER).property(LIT).onUse(Machines::useChest));
         TYPES.add(entities.attach(chest, BlockEntityDef.create().data(LABEL, ENERGY, PERCENT, CLOSED).items(CHEST).energy(CHEST_POWER).tank(CHEST_TANK)));
 
-        Handle<CrossBlock> machine = r.block("machine", block().facing(FACING, Placement.TOWARD_PLAYER).property(LIT).onUse(Machines::openScreen));
+        Handle<CrossBlock> machine = r.block("machine", block().creativeTab(CreativeTab.FUNCTIONAL_BLOCKS).facing(FACING, Placement.TOWARD_PLAYER).property(LIT).onUse(Machines::openScreen));
         TYPES.add(entities.attach(machine, BlockEntityDef.create().data(ENERGY, PERCENT, CLOSED, LOADS, TICKS, NEIGHBORS).items(MACHINE).energy(MACHINE_POWER).tank(MACHINE_TANK)
                 .onLoad(be -> {
                     be.set(LOADS, be.get(LOADS) + 1);
@@ -133,7 +135,7 @@ public final class Machines implements ModInitializer {
         REPLACEMENTS.put("machine", machine);
 
         for (String name : Arrays.asList("crate", "vault")) {
-            Handle<CrossBlock> container = r.block(name, block().facing(FACING, Placement.TOWARD_PLAYER).onUse(Machines::openScreen));
+            Handle<CrossBlock> container = r.block(name, block().creativeTab(CreativeTab.FUNCTIONAL_BLOCKS).facing(FACING, Placement.TOWARD_PLAYER).onUse(Machines::openScreen));
             TYPES.add(entities.attach(container, BlockEntityDef.create().items(name.equals("crate") ? CRATE : VAULT)));
         }
         Screens screens = ctx.module(Screens.class);
@@ -145,13 +147,13 @@ public final class Machines implements ModInitializer {
         SCREENS.add(screens.screen(TYPES.get(2), ScreenDef.create(176, 222).slots(CRATE, 0, 9, 6, 8, 18).playerInventory(8, 140)));
         SCREENS.add(screens.screen(TYPES.get(3), ScreenDef.create(230, 276).slots(VAULT, 0, 12, 9, 8, 18).playerInventory(35, 194)));
 
-        BlockDef conduit = block();
+        BlockDef conduit = block().creativeTab(CreativeTab.FUNCTIONAL_BLOCKS);
         CONNECTIONS.forEach(conduit::property);
         // 光線は出さない。lens と合わせて 2 種類にし、描画を種類ごとに登録できることを、クライアントの起動で見る
         TYPES.add(entities.attach(r.block("conduit", conduit), BlockEntityDef.create().beams()));
 
-        REPLACEMENTS.put("lamp", r.block("lamp", block().property(LIT).light(state -> state.get(LIT) ? 15 : 4)));
-        r.block("tin_ore", block().tags("cf:ores/tin"));
+        REPLACEMENTS.put("lamp", r.block("lamp", block().creativeTab(CreativeTab.FUNCTIONAL_BLOCKS).property(LIT).light(state -> state.get(LIT) ? 15 : 4)));
+        r.block("tin_ore", block().creativeTab(CreativeTab.NATURAL_BLOCKS).tags("cf:ores/tin"));
         r.item("tin_ingot", ItemDef.create().tags("cf:ingots/tin"));
         Handle<CrossItem> gear = r.item("tin_gear", ItemDef.create().tags("cf:gears/tin"));
 
@@ -182,7 +184,9 @@ public final class Machines implements ModInitializer {
         Shots shots = new Shots(ctx);
         Fighting fighting = new Fighting(ctx);
         Clay clay = new Clay(ctx, nature);
-        r.item("wand", ItemDef.create().onUse(use -> {
+        new Catalogue(ctx, clay.squelch);
+        new Counter(ctx, nature.items.get("file"));
+        r.item("wand", ItemDef.create().creativeTab(CreativeTab.TOOLS_AND_UTILITIES).onUse(use -> {
             if (use.isClientWorld()) {
                 return UseResult.SUCCESS;
             }

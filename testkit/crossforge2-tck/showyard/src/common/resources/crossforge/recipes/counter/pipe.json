@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_pipe",
+  "results": [
+    {
+      "item": "showyard:pipe"
+    }
+  ],
+  "duration": 1
+}

@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_wand",
+  "results": [
+    {
+      "item": "showyard:wand"
+    }
+  ],
+  "duration": 1
+}

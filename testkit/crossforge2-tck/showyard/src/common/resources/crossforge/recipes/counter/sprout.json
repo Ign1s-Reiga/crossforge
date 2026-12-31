@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_sprout",
+  "results": [
+    {
+      "item": "showyard:sprout"
+    }
+  ],
+  "duration": 1
+}

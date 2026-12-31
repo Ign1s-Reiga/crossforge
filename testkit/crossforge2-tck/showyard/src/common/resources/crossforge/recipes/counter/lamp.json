@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_lamp",
+  "results": [
+    {
+      "item": "showyard:lamp"
+    }
+  ],
+  "duration": 1
+}

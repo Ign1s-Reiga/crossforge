@@ -37,7 +37,7 @@ final class TckClientLiving {
     void steps(TckSteps steps) {
         // 手に持ったアイテムより、ブロックの画面が先
         steps.then(() -> ask.accept("hold sight 0 0 0 1"));
-        screens.open(steps, "crate-with-wand", 0, "Oak Crate");
+        screens.open(steps, "crate-with-wand", 0, "Sample Crate");
         steps.then(() -> {
             ask.accept("result blockFirst");
             client.closeScreen();

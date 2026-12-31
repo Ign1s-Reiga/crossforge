@@ -74,6 +74,7 @@ public final class TckNetwork {
     private static MessageToServer<String> equipment;
     private static MessageToServer<String[]> reportEquipment;
     private static MessageToServer<String> ride;
+    private static MessageToServer<String> catalogue;
     private static MessageToServer<String> finish;
     private static MessageToClient<Sample> sample;
     private static MessageToClient<String> last;
@@ -109,6 +110,7 @@ public final class TckNetwork {
         reportEquipment = net.toServer("report_equipment", pair, (value, ctx) -> EQUIPMENT.put(value[0], value[1]));
         equipment = net.toServer("equipment", text, (value, ctx) -> TckClientEquipment.answer(host, EQUIPMENT, value, ctx));
         ride = net.toServer("ride", text, (value, ctx) -> TckClientRide.answer(host, MOBS, value, ctx));
+        catalogue = net.toServer("catalogue", text, (value, ctx) -> TckClientCatalogue.answer(host, SEEN, value, ctx));
         fail = net.toServer("fail", text, (value, ctx) -> {
             throw new IllegalStateException("適合性テストがわざと出した例外です: " + value);
         });
@@ -201,6 +203,7 @@ public final class TckNetwork {
         new TckClientGear(client, opener, gear::send, (key, seen) -> reportGear.send(new String[] {key, seen})).steps(steps);
         new TckClientProjectiles(client, projectiles::send, (key, seen) -> reportProjectiles.send(new String[] {key, seen})).steps(steps);
         new TckClientEquipment(client, opener, equipment::send, (key, seen) -> reportEquipment.send(new String[] {key, seen})).steps(steps);
+        new TckClientCatalogue(client, opener, catalogue::send, TckNetwork::report, (key, seen) -> reportMobs.send(new String[] {key, seen})).steps(steps);
         new TckClientRide(client, ride::send, (key, seen) -> reportMobs.send(new String[] {key, seen})).steps(steps);
         steps.then(() -> finish.send("done"));
     }

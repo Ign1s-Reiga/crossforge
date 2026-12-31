@@ -8,6 +8,7 @@ import net.reiga7953.crossforge2.api.item.CrossItemStack;
 import net.reiga7953.crossforge2.api.item.DataKey;
 import net.reiga7953.crossforge2.api.item.DataType;
 import net.reiga7953.crossforge2.api.recipe.Recipes;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.ItemDef;
 import net.reiga7953.crossforge2.api.registry.Registrar;
 import net.reiga7953.crossforge2.api.registry.ToolTier;
@@ -43,11 +44,11 @@ final class Tools {
         calls = r.dataKey("gear_calls", DataType.STRING, "");
         ctx.capabilities().ifUsable("gear.tool", () -> {
             Gear gear = ctx.module(Gear.class);
-            ItemDef item = ItemDef.create();
+            ItemDef item = ItemDef.create().creativeTab(CreativeTab.TOOLS_AND_UTILITIES);
             if (ctx.capabilities().isUsable("item.colors")) {
                 item.colors(stack -> stack.get(level) < COLORS.size() ? Arrays.asList(GRIP, COLORS.get(stack.get(level))) : Collections.emptyList());
             }
-            gear.gear("gear_sword", item, define(GearDef.sword()));
+            gear.gear("gear_sword", item.copy().creativeTab(CreativeTab.COMBAT), define(GearDef.sword()));
             GearDef pickaxe = define(GearDef.tool(ToolType.PICKAXE));
             if (ctx.capabilities().isUsable("gear.drops")) {
                 Recipes recipes = ctx.module(Recipes.class);

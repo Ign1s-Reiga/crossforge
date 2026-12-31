@@ -1,0 +1,5 @@
+{
+  "type": "crossforge:cube",
+  "texture": "showyard:catalogue_side",
+  "textures": { "up": "showyard:catalogue_top", "down": "showyard:tile" }
+}

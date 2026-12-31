@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_vein_ore",
+  "results": [
+    {
+      "item": "showyard:vein_ore"
+    }
+  ],
+  "duration": 1
+}

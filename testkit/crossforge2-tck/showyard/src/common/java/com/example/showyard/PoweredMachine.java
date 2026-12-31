@@ -20,6 +20,7 @@ import net.reiga7953.crossforge2.api.recipe.RecipeKindDef;
 import net.reiga7953.crossforge2.api.recipe.Recipes;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.CrossBlock;
 import net.reiga7953.crossforge2.api.registry.Placement;
 import net.reiga7953.crossforge2.api.registry.Registrar;
@@ -59,7 +60,7 @@ final class PoweredMachine {
                 .output(IntStream.range(inputs, inputs + outputs).toArray())
                 .connect((be, side) -> side == be.state().get(FACING) ? PortMode.NONE : PortMode.BOTH);
         io = MachineIo.of(slots);
-        Handle<CrossBlock> block = ctx.module(Registrar.class).block(name, BlockDef.create(BlockMaterial.METAL)
+        Handle<CrossBlock> block = ctx.module(Registrar.class).block(name, BlockDef.create(BlockMaterial.METAL).creativeTab(CreativeTab.FUNCTIONAL_BLOCKS)
                 .strength(3.5f, 6.0f)
                 .facing(FACING, Placement.TOWARD_PLAYER)
                 .property(ACTIVE)

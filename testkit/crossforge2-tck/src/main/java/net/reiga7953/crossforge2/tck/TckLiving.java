@@ -165,6 +165,12 @@ final class TckLiving {
         player.tick();
         ask("message", STAND, "abc");
         seen.put("message", player.overlays());
+        // 受け取り口は、クリエイティブモードでない人には渡さず、理由を出す
+        BlockPosition counter = at(4, 1, 4);
+        set(counter, TckWand.MOD + ":counter");
+        player.rightClick(counter);
+        seen.put("message.counter", player.overlays() + " " + player.openSlots());
+        set(counter, "minecraft:air");
     }
 
     private void placeBlock() {

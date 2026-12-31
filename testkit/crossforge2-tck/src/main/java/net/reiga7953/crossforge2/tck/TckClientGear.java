@@ -49,7 +49,7 @@ final class TckClientGear {
         steps.then(() -> screens.aim(CRATE));
         steps.ticks(40);
         steps.then(() -> client.screenshot("gear-hand.png"));
-        screens.open(steps, "gear-tools", CRATE, "Oak Crate");
+        screens.open(steps, "gear-tools", CRATE, "Sample Crate");
         for (int slot : new int[] {0, 5, 6}) {
             steps.then(() -> client.hover(SLOT_X + slot * SLOT_SIZE, SLOT_Y));
             steps.ticks(5);

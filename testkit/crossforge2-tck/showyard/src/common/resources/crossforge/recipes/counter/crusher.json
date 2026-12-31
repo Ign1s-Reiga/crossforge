@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_crusher",
+  "results": [
+    {
+      "item": "showyard:crusher"
+    }
+  ],
+  "duration": 1
+}

@@ -41,7 +41,7 @@ final class TckClientScreens {
         steps.ticks(100);
         steps.then(() -> client.screenshot("blocks.png"));
 
-        open(steps, "crate", CRATE, "Oak Crate");
+        open(steps, "crate", CRATE, "Sample Crate");
         steps.then(() -> {
             report.accept("client.crate", contents(54));
             client.shiftClick(0);
@@ -77,7 +77,7 @@ final class TckClientScreens {
 
         // 決まりのある枠。予想が外れても、サーバーの中身に戻る。値は、開いたあとの変化も届く
         steps.then(() -> ask.accept("values 7500000000 40"));
-        open(steps, "machine", MACHINE, "Machine");
+        open(steps, "machine", MACHINE, "Sample Machine");
         steps.then(() -> {
             report.accept("client.machine.values", Arrays.toString(client.screenValues()));
             ask.accept("values 2500000000 100");
@@ -93,7 +93,7 @@ final class TckClientScreens {
         });
         steps.ticks(5);
 
-        open(steps, "vault", VAULT, "Obsidian Vault");
+        open(steps, "vault", VAULT, "Big Sample Crate");
         steps.then(() -> {
             report.accept("client.vault", contents(108));
             ask.accept("break");

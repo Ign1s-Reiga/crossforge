@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_vault",
+  "results": [
+    {
+      "item": "showyard:vault"
+    }
+  ],
+  "duration": 1
+}

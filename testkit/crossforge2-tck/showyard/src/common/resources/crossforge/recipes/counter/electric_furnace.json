@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_electric_furnace",
+  "results": [
+    {
+      "item": "showyard:electric_furnace"
+    }
+  ],
+  "duration": 1
+}

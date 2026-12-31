@@ -9,6 +9,7 @@ import net.reiga7953.crossforge2.api.projectile.CrossProjectile;
 import net.reiga7953.crossforge2.api.projectile.CrossProjectileType;
 import net.reiga7953.crossforge2.api.projectile.ProjectileDef;
 import net.reiga7953.crossforge2.api.projectile.Projectiles;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.CrossItem;
 import net.reiga7953.crossforge2.api.registry.ItemDef;
 import net.reiga7953.crossforge2.api.registry.Registrar;
@@ -29,7 +30,7 @@ final class Shots {
     private Handle<CrossProjectileType> pellet;
 
     Shots(ModContext ctx) {
-        Handle<CrossItem> item = ctx.module(Registrar.class).item("pellet", ItemDef.create());
+        Handle<CrossItem> item = ctx.module(Registrar.class).item("pellet", ItemDef.create().creativeTab(CreativeTab.COMBAT));
         ctx.capabilities().ifUsable("projectile", () -> {
             projectiles = ctx.module(Projectiles.class);
             pellet = projectiles.projectile("pellet", ProjectileDef.create(item).data(POWER, NOTE).lifetime(60).onHitBlock(this::hit));

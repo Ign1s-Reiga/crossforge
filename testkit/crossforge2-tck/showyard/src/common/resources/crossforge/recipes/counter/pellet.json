@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_pellet",
+  "results": [
+    {
+      "item": "showyard:pellet"
+    }
+  ],
+  "duration": 1
+}

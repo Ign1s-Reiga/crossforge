@@ -12,6 +12,7 @@ import net.reiga7953.crossforge2.api.event.UseResult;
 import net.reiga7953.crossforge2.api.item.DataType;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.CrossBlock;
 import net.reiga7953.crossforge2.api.registry.Registrar;
 import net.reiga7953.crossforge2.api.screen.CrossScreen;
@@ -36,7 +37,7 @@ final class Ledger {
     final Handle<CrossBlockEntityType> type;
 
     Ledger(ModContext ctx) {
-        Handle<CrossBlock> block = ctx.module(Registrar.class).block("ledger", BlockDef.create(BlockMaterial.METAL).onUse(use -> {
+        Handle<CrossBlock> block = ctx.module(Registrar.class).block("ledger", BlockDef.create(BlockMaterial.METAL).creativeTab(CreativeTab.FUNCTIONAL_BLOCKS).onUse(use -> {
             if (!use.isClientWorld()) {
                 open(use);
             }

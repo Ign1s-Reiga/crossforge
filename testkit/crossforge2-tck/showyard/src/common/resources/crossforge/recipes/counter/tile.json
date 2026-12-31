@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_tile",
+  "results": [
+    {
+      "item": "showyard:tile"
+    }
+  ],
+  "duration": 1
+}

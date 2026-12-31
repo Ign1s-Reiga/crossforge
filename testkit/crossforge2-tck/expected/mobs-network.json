@@ -3,6 +3,7 @@
   "client.mob.changed": "4:clay",
   "client.mob.back": "5:faces",
   "client.wyrm.body": "0.5 0.4, 1.0 0.8, 2.5 2.0",
+  "client.catalogue.mobs": "usable, usable, usable, usable, usable, usable, usable, usable, usable, usable",
   "server.ride.falling": "false",
   "server.ride.mount": "ok",
   "client.ride.seat": "0.3",

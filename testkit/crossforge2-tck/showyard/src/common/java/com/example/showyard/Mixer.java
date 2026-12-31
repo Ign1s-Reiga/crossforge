@@ -20,6 +20,7 @@ import net.reiga7953.crossforge2.api.recipe.RecipeKindDef;
 import net.reiga7953.crossforge2.api.recipe.Recipes;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.CrossBlock;
 import net.reiga7953.crossforge2.api.registry.Registrar;
 import net.reiga7953.crossforge2.api.screen.CrossScreen;
@@ -67,7 +68,7 @@ final class Mixer {
             screen = null;
             return;
         }
-        Handle<CrossBlock> block = ctx.module(Registrar.class).block("mixer", BlockDef.create(BlockMaterial.METAL).onUse(this::use));
+        Handle<CrossBlock> block = ctx.module(Registrar.class).block("mixer", BlockDef.create(BlockMaterial.METAL).creativeTab(CreativeTab.FUNCTIONAL_BLOCKS).onUse(this::use));
         type = ctx.module(BlockEntities.class).attach(block, BlockEntityDef.create()
                 .items(BUCKETS).items(RESULT).tank(WATER).tank(LAVA).tank(PRODUCT).data(MODE, SAMPLE, PROGRESS, DURATION).onServerTick(this::tick));
         List<String> names = MODES.stream().map(mode -> "screen.showyard.mixer.mode." + mode).collect(Collectors.toList());

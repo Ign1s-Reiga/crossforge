@@ -43,7 +43,7 @@ final class TckClientEquipment {
         }
         steps.then(() -> ask.accept("prepare"));
         steps.ticks(20);
-        screens.open(steps, "equipment", CRATE, "Oak Crate");
+        screens.open(steps, "equipment", CRATE, "Sample Crate");
         steps.then(() -> client.hover(SLOT_X, SLOT_Y));
         steps.ticks(5);
         steps.then(() -> {

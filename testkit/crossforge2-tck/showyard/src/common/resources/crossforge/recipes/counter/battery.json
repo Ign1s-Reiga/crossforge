@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_battery",
+  "results": [
+    {
+      "item": "showyard:battery"
+    }
+  ],
+  "duration": 1
+}

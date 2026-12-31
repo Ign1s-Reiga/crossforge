@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_pointer",
+  "results": [
+    {
+      "item": "showyard:pointer"
+    }
+  ],
+  "duration": 1
+}

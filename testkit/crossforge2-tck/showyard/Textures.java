@@ -21,7 +21,19 @@ class Textures {
                     "cccccccdcccccccd", "clllllcdclllllcd", "clccccddclccccdd", "clccccddclccccdd", "clccccddclccccdd", "clccccddclccccdd", "ccdddddcccdddddd", "dddddddddddddddd"),
             "block/lid", List.of(
                     "kkkkkkkkkkkkkkkk", "kggggggggggggggk", "kgwwwwwwwwwwwwgk", "kgwggggggggggwgk", "kgwggggggggggwgk", "kgwggkkkkkkggwgk", "kgwggkddddkggwgk", "kgwggkddddkggwgk",
-                    "kgwggkddddkggwgk", "kgwggkddddkggwgk", "kgwggkkkkkkggwgk", "kgwggggggggggwgk", "kgwggggggggggwgk", "kgwwwwwwwwwwwwgk", "kggggggggggggggk", "kkkkkkkkkkkkkkkk"));
+                    "kgwggkddddkggwgk", "kgwggkddddkggwgk", "kgwggkkkkkkggwgk", "kgwggggggggggwgk", "kgwggggggggggwgk", "kgwwwwwwwwwwwwgk", "kggggggggggggggk", "kkkkkkkkkkkkkkkk"),
+            "block/catalogue_top", List.of(
+                    "dddddddddddddddd", "dccccccccccccccd", "dcwwwwwddwwwwwcd", "dcwggwwddwwggwcd", "dcwwwwwddwwwwwcd", "dcwgggwddwgggwcd", "dcwwwwwddwwwwwcd", "dcwggwwddwwggwcd",
+                    "dcwwwwwddwwwwwcd", "dcwgggwddwgggwcd", "dcwwwwwddwwwwwcd", "dcwggwwddwwggwcd", "dcwwwwwddwwwwwcd", "dcddddddddddddcd", "dccccccccccccccd", "dddddddddddddddd"),
+            "block/catalogue_side", List.of(
+                    "dddddddddddddddd", "dlllllllllllllld", "dccccccccccccccd", "dcwwwwwwwwwwwwcd", "dcwggggwwggggwcd", "dcwwwwwwwwwwwwcd", "dcwgggggggwwwwcd", "dcwwwwwwwwwwwwcd",
+                    "dcwgggggwwwwwwcd", "dcwwwwwwwwwwwwcd", "dcwggggggggwwwcd", "dcwwwwwwwwwwwwcd", "dccccccccccccccd", "dccccccccccccccd", "dccccccccccccccd", "dddddddddddddddd"),
+            "block/counter_top", List.of(
+                    "kkkkkkkkkkkkkkkk", "kggggggggggggggk", "kgwwwwwwwwwwwwgk", "kgwwllllllllwwgk", "kgwllcccccccdwgk", "kgwlccccccccdwgk", "kgwlccccccccdwgk", "kgwlccccccccdwgk",
+                    "kgwlccccccccdwgk", "kgwlccccccccdwgk", "kgwlcccccccddwgk", "kgwdddddddddwwgk", "kgwwwwwwwwwwwwgk", "kgwwwwwwwwwwwwgk", "kggggggggggggggk", "kkkkkkkkkkkkkkkk"),
+            "block/counter_side", List.of(
+                    "kkkkkkkkkkkkkkkk", "kggggggggggggggk", "kkkkkkkkkkkkkkkk", "dllllllllllllllc", "dcccccccccccccdc", "dcckkkkkkkkkkcdc", "dcckkkkkkkkkkcdc", "dcckkllllllkkcdc",
+                    "dcckllccccddkcdc", "dcckccccccddkcdc", "dcckcccccdddkcdc", "dcckkkkkkkkkkcdc", "dcccccccccccccdc", "dcccccccccccccdc", "dddddddddddddddc", "dddddddddddddddd"));
 
     public static void main(String[] args) throws Exception {
         for (Map.Entry<String, List<String>> picture : PICTURES.entrySet()) {

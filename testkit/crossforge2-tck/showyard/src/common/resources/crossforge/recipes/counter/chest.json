@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_chest",
+  "results": [
+    {
+      "item": "showyard:chest"
+    }
+  ],
+  "duration": 1
+}

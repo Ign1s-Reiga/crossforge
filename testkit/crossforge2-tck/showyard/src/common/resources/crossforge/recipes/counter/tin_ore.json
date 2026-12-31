@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_tin_ore",
+  "results": [
+    {
+      "item": "showyard:tin_ore"
+    }
+  ],
+  "duration": 1
+}

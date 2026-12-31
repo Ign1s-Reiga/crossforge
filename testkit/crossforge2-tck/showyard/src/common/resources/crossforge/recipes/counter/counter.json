@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_counter",
+  "results": [
+    {
+      "item": "showyard:counter"
+    }
+  ],
+  "duration": 1
+}

@@ -11,6 +11,8 @@ backend の適合性テストです（設計書 16 章）。
 - クラフトで傷む道具、スタックを作ること、独自の液体、鉱脈、空と時刻、ブロックを壊すこと、回復と効果、プレイヤーの定期の処理、光線、MOD 自身の情報、使用の結果と Data Attachment（粘土）の手順は `TckNature`（`nature.json` と `nature-after-restart.json`）と `TckClientNature`（`nature-network.json`）にある。ランタイムの実装が済んだ機能の手順だけを、Capability を見て動かす。期待値は、実装した機能の分だけを足していく。まだの機能に要る実装は、下の「TckNature に要る実装」。
 - 性能がデータで決まる道具の手順は `TckGear`（`gear.json` と `gear-after-restart.json`）と `TckClientGear`（`gear-network.json`）にある。色、耐久の棒、説明の攻撃力は、写真（`gear-hand.png`、`gear-tooltip-*.png`）で見る。
 - どの装備にも効く力、戦いの通知、エンチャント、チェストの戦利品の手順は `TckEquipment`（`equipment.json`、`enchantments.json`、それぞれの `-after-restart.json`、`loot.json`）と `TckClientEquipment`（`equipment-network.json`）にある。説明の見た目は、写真（`equipment-tooltip.png`、`equipment-book.png`）で見る。
+- 全機能の目録（`catalogue`）と、全アイテムの受け取り口（`counter`）の手順は `TckClientCatalogue`（`network.json`）にある。目録の値は、10 行の状態（0 は使える、1 は一部だけ、2 は使えない、- は空の行）、出している文、ページの順。独自の生き物のページだけは、使えないかどうかだけを `mobs-network.json` に入れる。受け取り口では 38 個を全部受け取り、サバイバルの人に渡さないことを見る。断る文は `TckLiving` の `message.counter`。文字のはみ出しは、写真（`catalogue*.png`、`counter*.png`）で見る。
+- Showyard のアイテムかブロックを足したら、`Counter.ITEMS`、`recipes/counter/<名前>.json`、`en_us.json` と `ja_jp.json` の名前と `about.showyard.<名前>`、`TckClientCatalogue.SAMPLES` を足す。Capability を足したら、`Catalogue.NAMES` と、両方の言語の `feature.showyard.<名前>`、`.try.1`、`.try.2` を足す。試し方は 1 行を英語で 50 文字、日本語で 33 文字くらいまでにする。API の画面は折り返さない。
 - `tck` のあとに `-PtckRemoved=true` を付けてもう一度 `tck` を動かすと、同じワールドを、検査用の MOD だけを外して 1 回開く（`removed.json`）。1.21 からのエンチャントはデータで足すので、MOD を外したワールドが開けることを見る。元のワールドは残らないので、もう一度見るときは、`tck` からやり直す。
 - 通信は `tckNetwork` で別に調べる。実際のクライアントを接続させ、観測結果をサーバーに集める。手順は `TckNetwork` にある。クライアントのログに、検査用の MOD の見た目についての警告があれば失敗にする。
 - `crossforge2-modern` の結果は `modern.json` に分け、提供するターゲットだけが比べる。

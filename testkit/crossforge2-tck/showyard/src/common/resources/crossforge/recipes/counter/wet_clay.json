@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_wet_clay",
+  "results": [
+    {
+      "item": "showyard:wet_clay"
+    }
+  ],
+  "duration": 1
+}

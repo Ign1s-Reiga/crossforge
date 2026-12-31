@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_file",
+  "results": [
+    {
+      "item": "showyard:file"
+    }
+  ],
+  "duration": 1
+}

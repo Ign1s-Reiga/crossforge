@@ -1,0 +1,9 @@
+{
+  "type": "showyard:counter_tin_ingot",
+  "results": [
+    {
+      "item": "showyard:tin_ingot"
+    }
+  ],
+  "duration": 1
+}

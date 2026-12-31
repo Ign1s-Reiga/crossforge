@@ -93,7 +93,7 @@ final class TckClientNature {
     }
 
     private void brine(TckSteps steps) {
-        screens.open(steps, "brine", MIXER, "Mixer");
+        screens.open(steps, "brine", MIXER, "Sample Mixer");
         steps.then(() -> client.hover(TANK_X, TANK_Y));
         steps.ticks(5);
         // 待つ間に本物のマウスが動くと、カーソルがタンクから外れる。1.12.2 では、動かした位置は次の描画で届く

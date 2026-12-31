@@ -19,6 +19,7 @@ import net.reiga7953.crossforge2.api.network.Networking;
 import net.reiga7953.crossforge2.api.registry.BlockDef;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
 import net.reiga7953.crossforge2.api.registry.BlockShape;
+import net.reiga7953.crossforge2.api.registry.CreativeTab;
 import net.reiga7953.crossforge2.api.registry.CrossBlock;
 import net.reiga7953.crossforge2.api.registry.Placement;
 import net.reiga7953.crossforge2.api.registry.Registrar;
@@ -62,7 +63,7 @@ final class Links {
                 .and(sides.get(Direction.DOWN), 6, 0, 6, 10, 6, 10).and(sides.get(Direction.UP), 6, 10, 6, 10, 16, 10)
                 .and(sides.get(Direction.NORTH), 6, 6, 0, 10, 10, 6).and(sides.get(Direction.SOUTH), 6, 6, 10, 10, 10, 16)
                 .and(sides.get(Direction.WEST), 0, 6, 6, 6, 10, 10).and(sides.get(Direction.EAST), 10, 6, 6, 16, 10, 10);
-        BlockDef pipeDef = BlockDef.create(BlockMaterial.METAL).shape(shape);
+        BlockDef pipeDef = BlockDef.create(BlockMaterial.METAL).creativeTab(CreativeTab.FUNCTIONAL_BLOCKS).shape(shape);
         sides.values().forEach(pipeDef::property);
         Handle<CrossBlock> pipeBlock = r.block("pipe", pipeDef);
         Machines.REPLACEMENTS.put("pipe", pipeBlock);
