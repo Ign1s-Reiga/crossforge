@@ -138,6 +138,8 @@ extensions.configure<PublishingExtension> {
 val tckServer = layout.buildDirectory.dir("tck/server")
 val exampleMod = file("../../examples/example-mod/build/crossforge/examplemod-1.0-$target.jar")
 val machinesMod = file("../../testkit/crossforge2-tck/showyard/build/crossforge/showyard-1.0-$target.jar")
+/** Showyard を前提にする MOD。-Pmod の検査には入れない。 */
+val annexMod = file("../../testkit/crossforge2-tck/annex/build/crossforge/showyardannex-1.0-$target.jar")
 /** 検査する MOD のフォルダ。ランタイムを検査するときは null。 */
 val testedProject = testedMod?.let { file("../../mods/$it") }
 /** その MOD を crossforge build で作った JAR。 */
@@ -152,7 +154,7 @@ val testedMods = testedProject?.let {
     @Suppress("UNCHECKED_CAST")
     val dependencies = if (providers.gradleProperty("withoutDependencies").orNull == "true") listOf() else gradle.extra["testedDependencies"] as List<File>
     (listOf(it) + dependencies).map(::modJar) + if (needsMachines) listOf(machinesMod) else listOf()
-} ?: listOf(exampleMod, machinesMod)
+} ?: listOf(exampleMod, machinesMod, annexMod)
 val expectedResults = testedProject?.resolve("$testedMod-tck/expected") ?: file("../../testkit/crossforge2-tck/expected")
 
 /** tck のあとに付けて動かすと、同じワールドを、検査用の MOD を外して 1 回だけ開く。 */

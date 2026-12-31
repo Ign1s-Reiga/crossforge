@@ -5,6 +5,7 @@ name = "Showyard"
 version = "1.0"
 entrypoint = "com.example.showyard.Machines"
 license = "MIT"
+exports = ["com.example.showyard.api"]
 
 [crossforge]
 api = "2.0"

@@ -54,5 +54,6 @@
   "properties.sounds": ["pointer minecraft:block.wood.place", "watcher minecraft:block.gravel.place", "arrow minecraft:block.grass.place", "hook minecraft:block.sand.place"],
   "content.unusable": [],
   "content.wrongStacks": [],
-  "recipes.checked": ["crossforge2_tck:fragile crossforge2_tck:fragile 1/1", "crossforge2_tck:pearls minecraft:ender_pearl 16/16", "crossforge2_tck:probes crossforge2_tck:probe 64/64", "crossforge2_tck:sticks minecraft:stick 64/64"]
+  "recipes.checked": ["crossforge2_tck:fragile crossforge2_tck:fragile 1/1", "crossforge2_tck:pearls minecraft:ender_pearl 16/16", "crossforge2_tck:probes crossforge2_tck:probe 64/64", "crossforge2_tck:sticks minecraft:stick 64/64"],
+  "guests": "showyardannex"
 }

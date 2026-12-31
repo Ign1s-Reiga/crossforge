@@ -5,6 +5,7 @@ import net.reiga7953.crossforge2.api.event.Hand;
 import net.reiga7953.crossforge2.api.item.CrossItemStack;
 import net.reiga7953.crossforge2.api.item.DataKey;
 import net.reiga7953.crossforge2.api.registry.BlockMaterial;
+import net.reiga7953.crossforge2.api.world.BlockPosition;
 import net.reiga7953.crossforge2.runtime.CrossForgeRuntime;
 
 import java.io.BufferedReader;
@@ -248,6 +249,9 @@ public final class TckScenario {
         // MOD のアイテムは初期化の中で、バニラのアイテムはあとで調べるので、順に意味は無い
         checked.sort(null);
         seen.put("recipes.checked", checked);
+
+        // Showyard を前提にする MOD（annex）が、初期化のときに Showyard のクラスを呼んでいる
+        seen.put("guests", new TckWand(host).ask("guests", BlockPosition.of(0, 100, 0)));
 
         // 再起動後の確認のために残しておく
         host.holdNew(BELL);

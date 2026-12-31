@@ -1,0 +1,228 @@
+# Showyard を前提にする、検査用の 2 つめの MOD。初期化のときに、Showyard が見せているクラスを 1 回呼ぶだけ
+[mod]
+id = "showyardannex"
+name = "Showyard Annex"
+version = "1.0"
+entrypoint = "com.example.showyardannex.Annex"
+license = "MIT"
+
+[crossforge]
+api = "2.0"
+modules = ["core"]
+
+[dependencies.showyard]
+project = "../showyard"
+version = "[1.0,2.0)"
+
+[targets."forge-1.12.2"]
+forge = "14.23.5.2860"
+
+[targets."forge-1.13.2"]
+forge = "25.0.223"
+
+[targets."forge-1.14.2"]
+forge = "26.0.63"
+
+[targets."forge-1.14.3"]
+forge = "27.0.60"
+
+[targets."forge-1.14.4"]
+forge = "28.2.30"
+
+[targets."forge-1.15"]
+forge = "29.0.4"
+
+[targets."forge-1.15.1"]
+forge = "30.0.51"
+
+[targets."forge-1.15.2"]
+forge = "31.2.62"
+
+[targets."forge-1.16.1"]
+forge = "32.0.108"
+
+[targets."forge-1.16.2"]
+forge = "33.0.61"
+
+[targets."forge-1.16.3"]
+forge = "34.1.42"
+
+[targets."forge-1.16.4"]
+forge = "35.1.37"
+
+[targets."forge-1.16.5"]
+forge = "36.2.42"
+
+[targets."forge-1.17.1"]
+forge = "37.1.1"
+
+[targets."forge-1.18"]
+forge = "38.0.17"
+
+[targets."forge-1.18.1"]
+forge = "39.1.2"
+
+[targets."forge-1.18.2"]
+forge = "40.3.12"
+
+[targets."forge-1.19"]
+forge = "41.1.0"
+
+[targets."forge-1.19.1"]
+forge = "42.0.9"
+
+[targets."forge-1.19.2"]
+forge = "43.5.2"
+
+[targets."forge-1.19.3"]
+forge = "44.1.23"
+
+[targets."forge-1.19.4"]
+forge = "45.4.5"
+
+[targets."forge-1.20"]
+forge = "46.0.14"
+
+[targets."forge-1.20.1"]
+forge = "47.4.32"
+
+[targets."forge-1.20.2"]
+forge = "48.1.0"
+
+[targets."forge-1.20.3"]
+forge = "49.0.2"
+
+[targets."forge-1.20.4"]
+forge = "49.2.13"
+
+[targets."forge-1.20.6"]
+forge = "50.2.17"
+
+[targets."forge-1.21"]
+forge = "51.0.33"
+
+[targets."forge-1.21.1"]
+forge = "52.1.22"
+
+[targets."forge-1.21.3"]
+forge = "53.1.16"
+
+[targets."forge-1.21.4"]
+forge = "54.1.22"
+
+[targets."forge-1.21.5"]
+forge = "55.1.18"
+
+[targets."forge-1.21.6"]
+forge = "56.0.9"
+
+[targets."forge-1.21.7"]
+forge = "57.0.3"
+
+[targets."forge-1.21.8"]
+forge = "58.1.26"
+
+[targets."forge-1.21.9"]
+forge = "59.0.5"
+
+[targets."forge-1.21.10"]
+forge = "60.1.18"
+
+[targets."forge-1.21.11"]
+forge = "61.2.6"
+
+[targets."forge-26.1"]
+forge = "62.0.9"
+
+[targets."forge-26.1.1"]
+forge = "63.0.2"
+
+[targets."forge-26.1.2"]
+forge = "64.1.8"
+
+[targets."forge-26.2"]
+forge = "65.1.10"
+
+[targets."forge-26.3"]
+forge = "66.1.13"
+
+[targets."forge-26.4"]
+forge = "67.0.8"
+
+[targets."forge-26.4.1"]
+forge = "68.0.2"
+
+[targets."neoforge-1.20.1"]
+neoforge = "47.1.106"
+
+[targets."neoforge-1.20.2"]
+neoforge = "20.2.93"
+
+[targets."neoforge-1.20.3"]
+neoforge = "20.3.8-beta"
+
+[targets."neoforge-1.20.4"]
+neoforge = "20.4.253"
+
+[targets."neoforge-1.20.5"]
+neoforge = "20.5.21-beta"
+
+[targets."neoforge-1.20.6"]
+neoforge = "20.6.144"
+
+[targets."neoforge-1.21"]
+neoforge = "21.0.167"
+
+[targets."neoforge-1.21.1"]
+neoforge = "21.1.268"
+
+[targets."neoforge-1.21.2"]
+neoforge = "21.2.1-beta"
+
+[targets."neoforge-1.21.3"]
+neoforge = "21.3.100"
+
+[targets."neoforge-1.21.4"]
+neoforge = "21.4.161"
+
+[targets."neoforge-1.21.5"]
+neoforge = "21.5.101"
+
+[targets."neoforge-1.21.6"]
+neoforge = "21.6.20-beta"
+
+[targets."neoforge-1.21.7"]
+neoforge = "21.7.25-beta"
+
+[targets."neoforge-1.21.8"]
+neoforge = "21.8.57"
+
+[targets."neoforge-1.21.9"]
+neoforge = "21.9.16-beta"
+
+[targets."neoforge-1.21.10"]
+neoforge = "21.10.64"
+
+[targets."neoforge-1.21.11"]
+neoforge = "21.11.48"
+
+[targets."neoforge-26.1"]
+neoforge = "26.1.0.19-beta"
+
+[targets."neoforge-26.1.1"]
+neoforge = "26.1.1.15-beta"
+
+[targets."neoforge-26.1.2"]
+neoforge = "26.1.2.130"
+
+[targets."neoforge-26.2"]
+neoforge = "26.2.0.95"
+
+[targets."neoforge-26.3"]
+neoforge = "26.3.0.119"
+
+[targets."neoforge-26.4"]
+neoforge = "26.4.0.34-beta"
+
+[targets."neoforge-26.4.1"]
+neoforge = "26.4.1.5-beta"

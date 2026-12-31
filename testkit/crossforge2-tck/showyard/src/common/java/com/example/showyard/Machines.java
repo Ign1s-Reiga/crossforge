@@ -1,5 +1,6 @@
 package com.example.showyard;
 
+import com.example.showyard.api.Guests;
 import net.reiga7953.crossforge2.api.Handle;
 import net.reiga7953.crossforge2.api.Id;
 import net.reiga7953.crossforge2.api.ModContext;
@@ -291,6 +292,9 @@ public final class Machines implements ModInitializer {
             String log = String.join(" ", LOG);
             LOG.clear();
             return log;
+        }
+        if (command.equals("guests")) {
+            return Guests.names();
         }
         if (command.equals("redstone")) {
             return String.valueOf(args.length == 0 ? world.redstonePower(pos) : world.redstonePower(pos, Direction.valueOf(args[0])));

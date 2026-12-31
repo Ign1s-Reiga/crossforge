@@ -35,6 +35,10 @@ TCK の要点は3つ。
 - **操作の注入はターゲット固有。** 26.2 は NeoForge が持つ GameTest 基盤を使える。1.12.2 には相当する基盤が無いので、テスト用ランタイム拡張が偽プレイヤーで操作を再現する。
 - **`limited` は期待値の差として明記する。** Capability Matrix の `notes` と TCK の期待値差分を1対1に対応させ、記録の無い差は不合格にする。
 
+## ほかの MOD を前提にする MOD
+
+`tck` と `tckNetwork` と `tckSoak` は、テストMOD、検査用の MOD（Showyard）に加えて、Showyard を前提にする小さな MOD（`testkit/crossforge2-tck/annex`、MOD ID は `showyardannex`）を入れる。初期化のときに、Showyard が `exports` で見せているクラスを 1 回呼ぶ。`tck` は、呼んだ名前を `first-run.json` の `guests` で見る。書き方と決まりは [40 章](40-mod-dependencies.md)。Showyard のあとに、CLI でビルドしておく。`-Pmod` と `tckCompat` には入れない。
+
 ## 長い運転
 
 `tckSoak` は、1 時間分の 72,000 tick を、待たずに続けて進める。検査用の MOD（Showyard）で組んだ小さな工場を動かし、結果を `soak.json` と比べる。手順は `TckSoak`。

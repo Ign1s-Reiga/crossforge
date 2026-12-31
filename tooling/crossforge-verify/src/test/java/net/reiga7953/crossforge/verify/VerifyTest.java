@@ -66,9 +66,9 @@ class VerifyTest {
         Options options = options("--targets", "forge-1.19.2,forge-1.19.4");
         List<Result> results = new Verify(temp, options, (command, environment, log) ->
                 command.contains("-Ptarget=forge-1.19.2") && command.contains("tck") || command.contains("forge-1.19.4") && command.contains("--target") ? 1 : 0).run();
-        assertEquals(List.of("publish PASSED", "build example-mod PASSED", "build showyard PASSED", "tck FAILED", "tckNetwork PASSED"), states(results, "forge-1.19.2"));
+        assertEquals(List.of("publish PASSED", "build example-mod PASSED", "build showyard PASSED", "build annex PASSED", "tck FAILED", "tckNetwork PASSED"), states(results, "forge-1.19.2"));
         // MOD の JAR が無ければ、それを使う手順は動かさない
-        assertEquals(List.of("publish PASSED", "build example-mod FAILED", "build showyard FAILED", "tck SKIPPED", "tckNetwork SKIPPED"), states(results, "forge-1.19.4"));
+        assertEquals(List.of("publish PASSED", "build example-mod FAILED", "build showyard FAILED", "build annex SKIPPED", "tck SKIPPED", "tckNetwork SKIPPED"), states(results, "forge-1.19.4"));
         assertEquals(1, Verify.exitCode(results));
     }
 
@@ -108,7 +108,7 @@ class VerifyTest {
         List<Result> results = new Verify(temp, options("--targets", "1.19.2,1.19.4"), (command, environment, log) -> {
             throw new java.io.IOException("起動できない");
         }).run();
-        assertEquals(List.of("publish FAILED", "build example-mod SKIPPED", "build showyard SKIPPED", "tck SKIPPED", "tckNetwork SKIPPED"), states(results, "forge-1.19.4"));
+        assertEquals(List.of("publish FAILED", "build example-mod SKIPPED", "build showyard SKIPPED", "build annex SKIPPED", "tck SKIPPED", "tckNetwork SKIPPED"), states(results, "forge-1.19.4"));
     }
 
     @Test

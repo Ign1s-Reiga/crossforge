@@ -95,6 +95,8 @@ NeoForge が待つことは、FML 11 のソースでも確かめた（`ModLoader
 
 ## 検査
 
+ふだんの `tck` は、検査用の MOD（Showyard）と、それを前提にする `testkit/crossforge2-tck/annex` を一緒に入れ、初期化のときにクラスを直接呼べたことを見る（[16 章](16-testing.md) の「ほかの MOD を前提にする MOD」）。
+
 検査する MOD に `crossforge.toml` の `dependencies` があれば、`-Pmod=<MOD ID>` の `tck` と `tckNetwork` は、その JAR も一緒に入れる（[16 章](16-testing.md) の「`-Pmod` のしくみ」）。`-PwithoutDependencies=true` を付けて `tck` を動かすと、前提の MOD だけを抜くので、専用サーバーが止まるときのログを読める。
 
 ## 省いたもの

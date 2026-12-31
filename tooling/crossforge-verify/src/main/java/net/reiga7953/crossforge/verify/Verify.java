@@ -159,6 +159,8 @@ public final class Verify {
 
     private static final Path EXAMPLE = Path.of("examples/example-mod");
     private static final Path SHOWYARD = Path.of("testkit/crossforge2-tck/showyard");
+    /** Showyard を前提にする MOD。 */
+    private static final Path ANNEX = Path.of("testkit/crossforge2-tck/annex");
     private static final Path CARRYOVER_1 = Path.of("testkit/crossforge2-tck/compat/carryover-v1");
     private static final Path CARRYOVER_2 = Path.of("testkit/crossforge2-tck/compat/carryover-v2");
 
@@ -323,10 +325,11 @@ public final class Verify {
     List<Step> steps(String target, int port) {
         List<Step> steps = new ArrayList<>();
         steps.add(new Step("publish", List.of(), runtime(target, port, "publish"), null, false, null));
-        // この 2 つは全ターゲットで動くはずのもの。crossforge.toml に書き忘れたら、CLI が失敗にする
+        // この 3 つは全ターゲットで動くはずのもの。crossforge.toml に書き忘れたら、CLI が失敗にする
         steps.add(build(target, EXAMPLE, null));
         steps.add(build(target, SHOWYARD, null));
-        List<String> needs = List.of("publish", "build example-mod", "build showyard");
+        steps.add(build(target, ANNEX, null, List.of("publish", "build showyard")));
+        List<String> needs = List.of("publish", "build example-mod", "build showyard", "build annex");
         steps.add(new Step("tck", needs, runtime(target, port, "tck", "-Peula=true"), null, true, null));
         steps.add(new Step("tckNetwork", needs, runtime(target, port, "tckNetwork", "-Peula=true"), null, true, null));
         if (options.soak() && options.mods().isEmpty()) {
