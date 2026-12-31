@@ -324,7 +324,7 @@ ForgeGradle は、ネットワークの無いところでは、最後の取得�
 既存の MOD をまねた検査用の MOD を、リポジトリから外しました（2026-12-31）。
 
 - **`mods/` は、手元だけで使うフォルダにする。** `.gitignore` に入れた。フォルダがあれば `settings.gradle.kts` が検査の手順を足すので、`-Pmod=<MOD ID>` はそのまま使える。使い方は [16 章](design/16-testing.md) の「`-Pmod` のしくみ」。
-- **代わりに、全機能を確かめる独自の MOD を 1 つ作る。** まだ無い（[issue 2](https://github.com/Ign1s-Reiga/crossforge/issues/2)）。それまでは、検査用の `showyard`（`testkit/crossforge2-tck/showyard`。前の名前は `tckmachines`）で確かめる。
+- **代わりに、全機能を使う独自の MOD を 1 つ作った。** Showyard（`testkit/crossforge2-tck/showyard`。前の名前は `tckmachines`）。使っていない機能があると、`./gradlew build` が失敗する。設計は [45 章](design/45-showyard.md)。
 - **MOD の画像を作る道具（`tooling/crossforge-textures`）も消した。**
 - **設計資料は、CrossForge の部分だけを残した。** 27、29 から 35、37、39 章を消し、40 から 44 章は MOD の部分を削って名前を変えた。ランタイムの検査の結果は [25 章](design/25-all-versions.md) に移した。
 
@@ -385,7 +385,7 @@ Phase 6 を始めるときに確定しました（2026-12-23）。設計は [24 
 
 | 項目 | 決定 |
 | --- | --- |
-| 目標 | 1.12.2 以降の Forge と NeoForge の全バージョン（71 ターゲット）に対応し、独自の検査用の MOD 1 つで全機能を確かめる（MOD は予定。[issue 2](https://github.com/Ign1s-Reiga/crossforge/issues/2)） |
+| 目標 | 1.12.2 以降の Forge と NeoForge の全バージョン（71 ターゲット）に対応し、独自の検査用の MOD 1 つで全機能を確かめる（[45 章](design/45-showyard.md)） |
 | API 2 の対象 | 1.12.2 以降で Forge か NeoForge が出ているすべての Minecraft。いまは 71（[25 章](design/25-all-versions.md)） |
 | 共通コードの Java | Java 17 のまま。それより古いターゲットには、JvmDowngrader で下げたものを入れる |
 | ビルドの道具 | Forge は ForgeGradle 7、NeoForge は ModDevGradle に寄せる |
@@ -399,7 +399,6 @@ Phase 6 を始めるときに確定しました（2026-12-23）。設計は [24 
 - [ ] API 1.1 に入れる範囲。`modern.datapack-registry`、自作の音声、サーバーから大きなデータを送る方法は、まだ入れていない
 - [ ] 公開の場所（Maven リポジトリ、配布ページ、報告の受付先）
 - [ ] 移行を助ける `crossforge migrate` を作るか
-- [ ] 全機能を確かめる独自の検査用の MOD の中身と置く場所（[issue 2](https://github.com/Ign1s-Reiga/crossforge/issues/2)）
 - [ ] 作物の成長の `CrossWorld.grow` と、説明の `ItemDef.tooltip` を、仮に入れた形で確定するか（[26 章](design/26-machines-api.md) の「未決定のもの」）
 - [x] ブロックを壊す API（`breakBlock`）は、26 章の 7 節に足した。ブロックを掘る設備に要る
 - [ ] ほかの MOD の保護区域を、道具と設備で守るか。28 章は、バニラの保護だけを見る

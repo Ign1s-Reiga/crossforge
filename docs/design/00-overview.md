@@ -55,6 +55,7 @@ MOD を作る人向けの文書は [guide/README.md](../guide/README.md) です�
 | [42-values-and-chunk-data.md](42-values-and-chunk-data.md) | 値の表（モジュール `values`）、チャンクごとの保存、`CrossWorld.gameTime` の設計。設計書には無い |
 | [43-equipment-enchantments-loot.md](43-equipment-enchantments-loot.md) | どの装備にも効く力、エンチャント、チェストの戦利品の設計。設計書には無い |
 | [44-mob-growth-and-riding.md](44-mob-growth-and-riding.md) | 成長する生き物、指示、戦い、山と雪原の湧き、乗って飛ぶことの設計。設計書には無い |
+| [45-showyard.md](45-showyard.md) | 全機能を使う検査用の MOD（Showyard）と、足し忘れの検査の設計。設計書には無い |
 | [adding-a-target.md](../adding-a-target.md) | 1.7.10 などのターゲットを足す手順（設計書には無い） |
 | [appendix-a-design-questions.md](appendix-a-design-questions.md) | 設計時の 16 の論点と結論 |
 | [appendix-b-references.md](appendix-b-references.md) | 調査したリポジトリと資料、未確認の記述 |
