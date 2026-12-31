@@ -204,7 +204,7 @@ public final class TckNetwork {
         new TckClientProjectiles(client, projectiles::send, (key, seen) -> reportProjectiles.send(new String[] {key, seen})).steps(steps);
         new TckClientEquipment(client, opener, equipment::send, (key, seen) -> reportEquipment.send(new String[] {key, seen})).steps(steps);
         new TckClientCatalogue(client, opener, catalogue::send, TckNetwork::report, (key, seen) -> reportMobs.send(new String[] {key, seen})).steps(steps);
-        new TckClientRide(client, ride::send, (key, seen) -> reportMobs.send(new String[] {key, seen})).steps(steps);
+        new TckClientRide(client, blocks, ride::send, (key, seen) -> reportMobs.send(new String[] {key, seen})).steps(steps);
         steps.then(() -> finish.send("done"));
     }
 

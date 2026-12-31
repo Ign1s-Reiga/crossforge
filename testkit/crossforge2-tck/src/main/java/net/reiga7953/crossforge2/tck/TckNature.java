@@ -341,7 +341,7 @@ final class TckNature {
     private void sky(TckSteps steps) {
         steps.then(() -> {
             world.command("execute in minecraft:the_nether run forceload add 0 0");
-            nether = world.joinNether("TckNatureNether");
+            nether = world.nether().join("TckNatureNether");
         });
         steps.until("ネザーの読み込み", () -> !TckWand.ask(nether, "read", NETHER).equals("unloaded"));
         steps.then(() -> {

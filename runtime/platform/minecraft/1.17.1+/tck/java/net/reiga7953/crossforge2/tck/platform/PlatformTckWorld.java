@@ -210,8 +210,8 @@ record PlatformTckWorld(ServerLevel level, ServerPlayer player) implements TckWo
     }
 
     @Override
-    public TckPlayer joinNether(String name) {
-        return PlatformTckPlayer.join(level.getServer().getLevel(Level.NETHER), name);
+    public TckWorld nether() {
+        return new PlatformTckWorld(level.getServer().getLevel(Level.NETHER), player);
     }
 
     @Override

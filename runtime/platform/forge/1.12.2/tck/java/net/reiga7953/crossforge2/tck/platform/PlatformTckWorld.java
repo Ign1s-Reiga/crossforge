@@ -118,9 +118,9 @@ final class PlatformTckWorld implements TckWorld {
             execute(server, command);
         } else if (command.startsWith(IN_NETHER + "forceload")) {
             // ネザーの手順は 1 tick で終わるので、読み込むだけでよい
-            nether().getChunkFromChunkCoords(0, 0);
+            netherWorld().getChunkFromChunkCoords(0, 0);
         } else {
-            execute(CommandSenderWrapper.create(server).withEntity(new EntityArmorStand(nether()), Vec3d.ZERO), command.substring(IN_NETHER.length()));
+            execute(CommandSenderWrapper.create(server).withEntity(new EntityArmorStand(netherWorld()), Vec3d.ZERO), command.substring(IN_NETHER.length()));
         }
     }
 
@@ -415,8 +415,8 @@ final class PlatformTckWorld implements TckWorld {
     }
 
     @Override
-    public TckPlayer joinNether(String name) {
-        return PlatformTckPlayer.join(nether(), name);
+    public TckWorld nether() {
+        return new PlatformTckWorld(netherWorld(), player);
     }
 
     /** この版の tp は、ワールドをまたがない。 */
@@ -435,7 +435,7 @@ final class PlatformTckWorld implements TckWorld {
                 (level, entity, yaw) -> entity.setLocationAndAngles(feet.x(), feet.y(), feet.z(), yaw, 0));
     }
 
-    private WorldServer nether() {
+    private WorldServer netherWorld() {
         return world.getMinecraftServer().getWorld(DimensionType.NETHER.getId());
     }
 

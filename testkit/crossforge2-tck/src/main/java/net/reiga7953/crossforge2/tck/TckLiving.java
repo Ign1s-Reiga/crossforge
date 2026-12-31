@@ -353,7 +353,7 @@ final class TckLiving {
     private void nether(TckSteps steps) {
         steps.then(() -> {
             world.command("execute in minecraft:the_nether run forceload add 0 0");
-            nether = world.joinNether("TckNether");
+            nether = world.nether().join("TckNether");
         });
         steps.until("ネザーの読み込み", () -> {
             world.command("execute in minecraft:the_nether run setblock " + TckWand.words(NETHER) + " minecraft:air");

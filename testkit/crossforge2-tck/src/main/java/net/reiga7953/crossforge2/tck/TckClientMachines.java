@@ -90,9 +90,17 @@ final class TckClientMachines {
      * 1.21.1 では ChunkMap.processUnloads が同じチャンクを積み直し続け、終了処理が終わらない。
      */
     void settle(TckSteps steps) {
+        settle(steps, "settle");
+    }
+
+    void settleNether(TckSteps steps) {
+        settle(steps, "settleNether");
+    }
+
+    private void settle(TckSteps steps, String question) {
         steps.then(() -> settled = false);
         steps.until("周りのチャンクがそろう", () -> {
-            ask.accept("settle");
+            ask.accept(question);
             return settled;
         });
     }
@@ -451,10 +459,12 @@ final class TckClientMachines {
                 world.command("tp " + ctx.player().name() + " 2000.5 " + ground + " 3 180 30");
                 break;
             case "settle":
+            case "settleNether":
+                TckWorld here = words[0].equals("settle") ? world : world.nether();
                 Position at = ctx.player().position();
                 // 描画距離の 10 チャンクより、版ごとの差の分だけ内側を見る
                 if (IntStream.rangeClosed(-8, 8).allMatch(dx -> IntStream.rangeClosed(-8, 8)
-                        .allMatch(dz -> world.isLoaded(BlockPosition.of((int) at.x() + dx * 16, ground, (int) at.z() + dz * 16))))) {
+                        .allMatch(dz -> here.isLoaded(BlockPosition.of((int) at.x() + dx * 16, ground, (int) at.z() + dz * 16))))) {
                     TckNetwork.settled.send(ctx.player(), "");
                 }
                 break;

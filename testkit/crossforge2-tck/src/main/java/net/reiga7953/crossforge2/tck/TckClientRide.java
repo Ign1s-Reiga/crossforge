@@ -25,12 +25,14 @@ final class TckClientRide {
     private static double face;
 
     private final TckClient client;
+    private final TckClientMachines machines;
     private final Consumer<String> ask;
     private final BiConsumer<String, String> report;
 
     /** @param ask サーバーの {@link #answer} に命令を送る */
-    TckClientRide(TckClient client, Consumer<String> ask, BiConsumer<String, String> report) {
+    TckClientRide(TckClient client, TckClientMachines machines, Consumer<String> ask, BiConsumer<String, String> report) {
         this.client = client;
+        this.machines = machines;
         this.ask = ask;
         this.report = report;
     }
@@ -105,6 +107,7 @@ final class TckClientRide {
         steps.then(() -> ask.accept("stopped border"));
         steps.then(() -> ask.accept("nether"));
         steps.ticks(60);
+        machines.settleNether(steps);
         steps.then(() -> ask.accept("fromNether"));
         steps.ticks(80);
 
@@ -135,6 +138,7 @@ final class TckClientRide {
             report.accept("client.ride.end", client.vehicle().isPresent() ? "rides" : "alone");
             ask.accept("wyrmDied");
         });
+        machines.settle(steps);
     }
 
     private void mount(TckSteps steps) {

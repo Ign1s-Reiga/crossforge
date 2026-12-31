@@ -144,8 +144,8 @@ public interface TckWorld {
         return false;
     }
 
-    /** {@link #join} と同じプレイヤーを、ネザーに作る。 */
-    default TckPlayer joinNether(String name) {
+    /** ネザーの、同じ世界。 */
+    default TckWorld nether() {
         throw new UnsupportedOperationException();
     }
 

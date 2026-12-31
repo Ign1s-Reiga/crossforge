@@ -273,8 +273,8 @@ final class PlatformTckWorld implements TckWorld {
     }
 
     @Override
-    public TckPlayer joinNether(String name) {
-        return PlatformTckPlayer.join(TckVersion.nether(level.getServer()), name);
+    public TckWorld nether() {
+        return new PlatformTckWorld(TckVersion.nether(level.getServer()), player);
     }
 
     /** 採掘の道具は、この版ではタグではなくブロックが持つ。期待値を全ターゲットで 1 組にするため、現代版のタグの名前で並べる。 */
