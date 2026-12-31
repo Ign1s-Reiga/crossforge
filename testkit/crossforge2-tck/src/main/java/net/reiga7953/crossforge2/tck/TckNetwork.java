@@ -153,8 +153,14 @@ public final class TckNetwork {
         }
         // 画面が閉じるたびに、ゲームがつかみ直す
         client.releaseMouse();
-        if (steps != null && steps.tick()) {
-            steps = null;
+        try {
+            if (steps != null && steps.tick()) {
+                steps = null;
+            }
+        } catch (IllegalStateException e) {
+            // 進まなかったときに、何が画面に出ていたかを残す
+            client.screenshot("stuck.png");
+            throw e;
         }
     }
 
