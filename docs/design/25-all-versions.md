@@ -466,7 +466,7 @@ JvmDowngrader は、古い Java に無い標準ライブラリの代わりに、
 | 補助クラスと、ライセンスと通知 | `lib/crossforge2-jvmdg`。どちらも JAR の `META-INF/jvmdowngrader/` に入る |
 | 補助クラスの記録 | `api/jvmdg-java8.txt`、`api/jvmdg-java16.txt`（[17 章](17-compatibility-policy.md)） |
 
-- `api/`、`spi/`、`runtime/crossforge2-runtime-common`、`testkit/crossforge2-tck` の各モジュールに `downgradeJava8` と `downgradeJava16` があり、`check` で動く。検査で 1 つでも見つかれば、行を示して止まり、下げた JAR を作らない。
+- `api/`、`runtime/crossforge2-spi`、`runtime/crossforge2-runtime-common`、`testkit/crossforge2-tck` の各モジュールに `downgradeJava8` と `downgradeJava16` があり、`check` で動く。検査で 1 つでも見つかれば、行を示して止まり、下げた JAR を作らない。
 - 下げた JAR は、`java8Elements` と `java16Elements` という variant にした。ターゲットのビルドは分類子を書かず、Java の版の属性（`org.gradle.jvm.version`）で選ぶ。Maven リポジトリでも、`includeBuild` でも同じように選べる。Java 8 の toolchain を使うビルドの `compileClasspath` は、何も書かなくても Java 8 の組になる。JAR に同梱する依存のように自分で作った configuration には、属性を書く。Java 17 以上では、今までどおり下げていない JAR が選ばれる。
 - 補助クラスは、下げた variant だけの依存なので、前提MODに同梱する依存に自動で入る。
 - 単体テストは、テストのクラスも同じ道具で下げて、`testJava8` と `testJava16` が本物の JDK 8 と 16 で動かす。JUnit 5 は Java 8 で動く。JUnit 6 は Java 17 が要るので、古い組がある間は上げない。
@@ -527,8 +527,8 @@ JvmDowngrader は、古い Java に無い標準ライブラリの代わりに、
 `targets.toml` を読んで、`publish`、MOD のビルド、`tck`、`tckNetwork` をターゲットごとに起動する。失敗しても続け、最後に、ターゲットと手順の表（結果、秒数、ログの場所）を出す。1 つでも失敗なら、0 以外で終わる。
 
 ```bash
-./gradlew :crossforge-verify:run --args="--eula"
-./gradlew :crossforge-verify:run --args="--eula --targets forge-1.19.2,1.20+ --mod mymod --jobs 2 --port 25601"
+./gradlew :crossforge-tck-runner:run --args="--eula"
+./gradlew :crossforge-tck-runner:run --args="--eula --targets forge-1.19.2,1.20+ --mod mymod --jobs 2 --port 25601"
 ```
 
 | オプション | すること |
@@ -541,9 +541,9 @@ JvmDowngrader は、古い Java に無い標準ライブラリの代わりに、
 | `--jobs`、`--port` | 同時に動かすターゲットの数（既定 1）と、1 列目のポート（既定 25599）。2 列目からは 1 ずつ足す。使用中なら、始める前に止まる。25565 は、ふだんのサーバーとぶつかるので、空いていても断る |
 | `--clean` | 失敗の無かったターゲットの `runtime/build/<ターゲット>` を、`verify/` のほかは消す。次は用意からやり直すので、ディスクが狭いときだけ使う |
 
-- 置き場所は `tooling/crossforge-verify`。範囲の読み取り（`Targets`）と単体テストをそのまま使え、CLI の配布物に入らないため。Gradle のタスクの並びで書くと、失敗のあとを続けることと、同時に動かす数の指定を、別に作ることになる。
+- 置き場所は `tooling/crossforge-tck-runner`。範囲の読み取り（`Targets`）と単体テストをそのまま使え、CLI の配布物に入らないため。Gradle のタスクの並びで書くと、失敗のあとを続けることと、同時に動かす数の指定を、別に作ることになる。
 - 手順の中身は `runtime/` と CLI のもので、このコマンドは起動して結果を集めるだけ。MOD は `crossforge build --target <ターゲット>` で、そのターゲットの分だけを作る。
-- 前の手順が失敗したら、その結果を使う手順は「省いた」になる。`--mod` の MOD と `tckCompat` は、`crossforge.toml` に無いターゲットでも省く。example-mod と、検査用の MOD（`testkit/crossforge2-tck` の `showyard` と、それを前提にする `annex`）は全ターゲットで動くはずのものなので、`crossforge.toml` に無ければ失敗にする。
+- 前の手順が失敗したら、その結果を使う手順は「省いた」になる。`--mod` の MOD と `tckCompat` は、`crossforge.toml` に無いターゲットでも省く。example-mod と、検査用の MOD（`testkit/test-mods` の `showyard` と、それを前提にする `annex`）は全ターゲットで動くはずのものなので、`crossforge.toml` に無ければ失敗にする。
 - 同じ MOD のフォルダは、共通コードのビルドを分け合うので、違うターゲットとは同時にビルドしない。
 - LWJGL は、DLL を `%TEMP%` の下の、版の名前だけで分けたフォルダに取り出す。Forge 26.3 と 26.4 が使う DLL は、版の名前が同じ（`3.4.3+4`）で、中身が違う。同時に動かすと、片方が使っている DLL をもう片方が書き替えようとして、起動の途中で落ちた（2026-12-30 に 4 回）。`tckNetwork` のクライアントは、ターゲットごとのフォルダに取り出す。
 - 2 列で、`forge-1.19.2`、`neoforge-1.21.1`、`forge-1.20.1`、`neoforge-26.2` を動かした（2026-12-25、ほかの作業で CPU が 100% の PC）。全体で 27 分、`tck` が 229 から 325 秒、`tckNetwork` が 163 から 227 秒で、1 つずつ動かしたときの実績の数倍かかった。`neoforge-26.2` の `tckNetwork` が 3 分の制限で止まったので、サーバーとクライアントの制限時間を、すべて 10 分に延ばした。延ばしたあとは、同じ条件で `forge-1.19.2`、`forge-1.20.1`、`neoforge-26.2` を動かし、時間切れは無かった（16 分 45 秒）。

@@ -32,7 +32,7 @@ import java.util.stream.Stream;
  */
 public final class Verify {
     private static final String USAGE = """
-            使い方: ./gradlew :crossforge-verify:run --args="--eula [オプション]"
+            使い方: ./gradlew :crossforge-tck-runner:run --args="--eula [オプション]"
               --eula                Minecraft EULA (https://aka.ms/MinecraftEULA) に同意する。サーバーを起動するので必ず要る
               --targets <一覧>      ターゲットの名前か範囲を , で区切る。例: forge-1.19.2,1.20+  例: 'neoforge 1.21+'。既定は全部
               --mod <ID>            mods/<ID> もビルドし、tck と tckNetwork をその MOD でも動かす。何度でも書ける
@@ -158,11 +158,11 @@ public final class Verify {
     }
 
     private static final Path EXAMPLE = Path.of("examples/example-mod");
-    private static final Path SHOWYARD = Path.of("testkit/crossforge2-tck/showyard");
+    private static final Path SHOWYARD = Path.of("testkit/test-mods/showyard");
     /** Showyard を前提にする MOD。 */
-    private static final Path ANNEX = Path.of("testkit/crossforge2-tck/annex");
-    private static final Path CARRYOVER_1 = Path.of("testkit/crossforge2-tck/compat/carryover-v1");
-    private static final Path CARRYOVER_2 = Path.of("testkit/crossforge2-tck/compat/carryover-v2");
+    private static final Path ANNEX = Path.of("testkit/test-mods/annex");
+    private static final Path CARRYOVER_1 = Path.of("testkit/test-mods/carryover-v1");
+    private static final Path CARRYOVER_2 = Path.of("testkit/test-mods/carryover-v2");
 
     private final Path root;
     private final Options options;

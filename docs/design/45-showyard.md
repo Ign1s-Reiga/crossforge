@@ -1,6 +1,6 @@
 # 45. 全機能の見本の MOD（Showyard）
 
-CrossForge の全機能（97 個の Capability）を 1 つで使う、オリジナルの MOD。71 ターゲットの `tck` と `tckNetwork` が使い、人が遊んで各機能の動きを見ることもできる。置き場所は `testkit/crossforge2-tck/showyard`、MOD ID は `showyard`。
+CrossForge の全機能（97 個の Capability）を 1 つで使う、オリジナルの MOD。71 ターゲットの `tck` と `tckNetwork` が使い、人が遊んで各機能の動きを見ることもできる。置き場所は `testkit/test-mods/showyard`、MOD ID は `showyard`。
 
 ## 決めたこと
 
@@ -41,7 +41,7 @@ CrossForge の全機能（97 個の Capability）を 1 つで使う、オリジ�
 ## 普段の `tck` では見えないもの
 
 - **長い運転（`tckSoak`）。** 小さな工場を、普通の地形で 72,000 tick 動かす。アイテム、液体、エネルギーが増えも減りもしないことと、鉱石と草花の生成を見る（[16 章](16-testing.md) の「長い運転」）。
-- **ほかの MOD を前提にする MOD。** `testkit/crossforge2-tck/annex`（MOD ID は `showyardannex`）が、Showyard の見せるクラスを、初期化のときに 1 回呼ぶ（[40 章](40-mod-dependencies.md)）。
+- **ほかの MOD を前提にする MOD。** `testkit/test-mods/annex`（MOD ID は `showyardannex`）が、Showyard の見せるクラスを、初期化のときに 1 回呼ぶ（[40 章](40-mod-dependencies.md)）。
 
 ## 見つかった不具合
 

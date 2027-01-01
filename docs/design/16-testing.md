@@ -37,7 +37,7 @@ TCK の要点は3つ。
 
 ## ほかの MOD を前提にする MOD
 
-`tck` と `tckNetwork` と `tckSoak` は、テストMOD、検査用の MOD（Showyard）に加えて、Showyard を前提にする小さな MOD（`testkit/crossforge2-tck/annex`、MOD ID は `showyardannex`）を入れる。初期化のときに、Showyard が `exports` で見せているクラスを 1 回呼ぶ。`tck` は、呼んだ名前を `first-run.json` の `guests` で見る。書き方と決まりは [40 章](40-mod-dependencies.md)。Showyard のあとに、CLI でビルドしておく。`-Pmod` と `tckCompat` には入れない。
+`tck` と `tckNetwork` と `tckSoak` は、テストMOD、検査用の MOD（Showyard）に加えて、Showyard を前提にする小さな MOD（`testkit/test-mods/annex`、MOD ID は `showyardannex`）を入れる。初期化のときに、Showyard が `exports` で見せているクラスを 1 回呼ぶ。`tck` は、呼んだ名前を `first-run.json` の `guests` で見る。書き方と決まりは [40 章](40-mod-dependencies.md)。Showyard のあとに、CLI でビルドしておく。`-Pmod` と `tckCompat` には入れない。
 
 ## 長い運転
 
@@ -69,6 +69,6 @@ MOD の側に置くのは、`mods/<MOD ID>/<MOD ID>-tck/` の 1 つのモジュ�
 - `TckSuite`（`testkit/crossforge2-tck`）を継承したクラス。1 回目の起動、再起動のあと、長い運転、クライアントの手順を書き、観測したことを `seen` に入れる。`META-INF/services/net.reiga7953.crossforge2.tck.TckSuite` に名前を書く。
 - `expected/` の `first-run.json`、`after-restart.json`、`network.json`、`soak.json`。
 
-ほかの MOD との出し入れの相手に、検査用の MOD（`testkit/crossforge2-tck/showyard`）も一緒に入れるときは、`<MOD ID>-tck/gradle.properties` に `tck.machines=true` と書く。そのときは、先に両方をビルドしておく。MOD が前提にする MOD（`crossforge.toml` の `dependencies`）も入れる。`-PwithoutDependencies=true` を付けると、それだけを抜き、ローダーが起動を止めることを確かめられる（[40 章](40-mod-dependencies.md)）。
+ほかの MOD との出し入れの相手に、検査用の MOD（`testkit/test-mods/showyard`）も一緒に入れるときは、`<MOD ID>-tck/gradle.properties` に `tck.machines=true` と書く。そのときは、先に両方をビルドしておく。MOD が前提にする MOD（`crossforge.toml` の `dependencies`）も入れる。`-PwithoutDependencies=true` を付けると、それだけを抜き、ローダーが起動を止めることを確かめられる（[40 章](40-mod-dependencies.md)）。
 
 クライアントのログに `<MOD ID>:` を含む警告かエラーがあれば、`tckNetwork` は失敗する。欠けた翻訳は警告が出ないので、アイテムの名前を `TckClient.itemName` で調べる。

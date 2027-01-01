@@ -137,9 +137,9 @@ extensions.configure<PublishingExtension> {
 
 val tckServer = layout.buildDirectory.dir("tck/server")
 val exampleMod = file("../../examples/example-mod/build/crossforge/examplemod-1.0-$target.jar")
-val machinesMod = file("../../testkit/crossforge2-tck/showyard/build/crossforge/showyard-1.0-$target.jar")
+val machinesMod = file("../../testkit/test-mods/showyard/build/crossforge/showyard-1.0-$target.jar")
 /** Showyard を前提にする MOD。-Pmod の検査には入れない。 */
-val annexMod = file("../../testkit/crossforge2-tck/annex/build/crossforge/showyardannex-1.0-$target.jar")
+val annexMod = file("../../testkit/test-mods/annex/build/crossforge/showyardannex-1.0-$target.jar")
 /** 検査する MOD のフォルダ。ランタイムを検査するときは null。 */
 val testedProject = testedMod?.let { file("../../mods/$it") }
 /** その MOD を crossforge build で作った JAR。 */
@@ -240,7 +240,7 @@ fun compareTckResults(server: Provider<Directory>, vararg names: String) {
 // -Papi1 に、v1.1.x のタグで作った API 1 の配布物を展開したフォルダを渡す。検査用の MOD は、先に両方の CLI でビルドしておく
 
 val tckCompat = layout.buildDirectory.dir("tck/compat")
-fun carryover(version: String) = file("../../testkit/crossforge2-tck/compat/carryover-$version/build/crossforge/carryover-1.0-$target.jar")
+fun carryover(version: String) = file("../../testkit/test-mods/carryover-$version/build/crossforge/carryover-1.0-$target.jar")
 val api1Runtime = providers.gradleProperty("api1").map { file(it).resolve("runtime/crossforge-runtime-$target-1.1.0.jar") }
 
 tasks.register<Sync>("prepareTckCompatSave") {
