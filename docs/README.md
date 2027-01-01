@@ -320,14 +320,12 @@ ForgeGradle は、ネットワークの無いところでは、最後の取得�
 - **棒の説明は、蓄えた量を縮めずに出す。** `2,500 / 10,000 FE` のように、3 桁ごとにコンマで区切る。配置が文字列を返し、ランタイムがいちばん手前に描く（2026-12-25）。
 - **シフトクリックは、枠ごとに置けるかを調べてから移す。** バニラの `moveItemStackTo` は、いまあるものに重ねるときに調べないので、そのまま使うと、取り出すだけの枠に入ってしまう。
 
-### 作り直した MOD の削除
+### 検査用の MOD
 
-既存の MOD をまねた検査用の MOD を、リポジトリから外しました（2026-12-31）。
+検査用の MOD の置き方を決めました（2026-12-31）。
 
+- **全機能を使う独自の MOD を 1 つ作った。** Showyard（`testkit/test-mods/showyard`。前の名前は `tckmachines`）。使っていない機能があると、`./gradlew build` が失敗する。設計は [45 章](design/45-showyard.md)。
 - **`mods/` は、手元だけで使うフォルダにする。** `.gitignore` に入れた。フォルダがあれば `settings.gradle.kts` が検査の手順を足すので、`-Pmod=<MOD ID>` はそのまま使える。使い方は [16 章](design/16-testing.md) の「`-Pmod` のしくみ」。
-- **代わりに、全機能を使う独自の MOD を 1 つ作った。** Showyard（`testkit/test-mods/showyard`。前の名前は `tckmachines`）。使っていない機能があると、`./gradlew build` が失敗する。設計は [45 章](design/45-showyard.md)。
-- **MOD の画像を作る道具（`tooling/crossforge-textures`）も消した。**
-- **設計資料は、CrossForge の部分だけを残した。** 27、29 から 35、37、39 章を消し、40 から 44 章は MOD の部分を削って名前を変えた。ランタイムの検査の結果は [25 章](design/25-all-versions.md) に移した。
 
 ### フォルダの整理
 
