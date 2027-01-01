@@ -2,14 +2,16 @@
 
 > **実装の状況**
 >
-> - `main` の版は `2.0.0-rc.1`（`gradle.properties` の `crossforgeVersion`）、実装する API は 2.0（`crossforgeApiVersion`）。API 2.0 はまだ固定していない。
+> - `main` の版は `2.0.0`（`gradle.properties` の `crossforgeVersion`）、実装する API は 2.0（`crossforgeApiVersion`）。API 2.0 は `2.0.0` で固定した。
 > - 開発版（alpha）からベータ版（beta）に上げた（2027-01-01）。全機能を使う検査用の MOD（Showyard）が 71 ターゲットのすべてで検査に合格し、CrossForge 自身の不具合の修正が、版ごとに 22 件（alpha.3）、3 件（alpha.4）、2 件（alpha.5）、4 件（beta.1）と、大きく減ったまま少なく続いているため。検査だけの修正は数えていない。
 > - ベータ版から候補版（rc）に上げた（2027-01-01）。目安にしていた 2 つがそろったため。`v2.0.0-beta.1` で 71 ターゲットすべての検査を通して、新しい不具合が 1 つも出なかったこと（[25 章](25-all-versions.md) の「検査の結果」）と、仮に入れていた API（`CrossWorld.grow` と `ItemDef.tooltip`）を、いまの形で確定したこと。`2.0.0-beta.1` から、配布物に入るコードは変えていない。
+> - 候補版から正式版に上げた（2027-01-02）。`2.0.0` で 71 ターゲットすべての検査を通して、新しい不具合が出なかったため（[25 章](25-all-versions.md) の「検査の結果」）。`2.0.0-rc.1` から変えたのは、版の番号と、それで決まる前提MODの範囲（`[2.0,3.0)`）と文書だけ。外部の試用は、まだしていない。
+> - 2.0.0-rc.1 で作った MOD は、作り直さずに 2.0.0 のランタイムで `tck` と `tckNetwork` に合格した（forge-1.12.2 と neoforge-26.2、2027-01-02）。
 > - API 1 は、`1.1.0`（タグ `v1.1.0`）で固定した。API 1 の最後のマイナー版で、1.2 は作らない（[24 章](24-api-2.md)）。修正は `v1.1.x` のタグから作るブランチで行い、`main` には入れない。
 > - API 1.0 の正式版 `1.0.0` は、コミット `3a8cd25` の内容。外部の試用は待たずに、候補版を 3 回レビューして直したあとで出した（2026-12-18）。`1.0.0-rc.1`（`d583984`）から API は変えていない。1.0 系のいまの版は `1.0.1`（コミット `e085673`）で、1.0.0 のコードレビューで見つけた不具合を直したもの。
 > - 1.0.0-rc.1 で作った MOD は、作り直さずに 1.1.0-alpha.1 のランタイムで動くことを確かめた（2026-12-17）。
 > - 1.0.1 の配布物で作った例の MOD は、作り直さずに 1.1.0 のランタイムで `tck` に合格した（forge-1.12.2 と neoforge-26.2、2026-12-23）。
-> - API 1 の約束は、`v1.1.x` のタグの `api/api-1.0.txt` と `api/api-1.1.txt` に記録してある。`main` には API 2 の `api/api-2.0.txt` だけを置く。2.0.0 を出すまでは、意図して変えたら記録も直す。
+> - API 1 の約束は、`v1.1.x` のタグの `api/api-1.0.txt` と `api/api-1.1.txt` に記録してある。`main` には API 2 の `api/api-2.0.txt` を置く。2.0.0 で固定したので、この記録は書き換えない。
 > - API を足すときは、`crossforgeApiVersion` を上げ、`api/api-<版>.txt` と、増えた分だけの `api-<版>.toml` を新しく作る。固定した版のファイルは変えない。モジュールを足すときは、使える版を生成器の `CommonBuild.MODULES` にも書く。
 > - MOD が実装してよいインターフェースは `ModInitializer`、`ItemUseHandler`、`BlockUseHandler`、`MessageHandler`、`MessageCodec`、`BlockEntityHandler`、`PortRule`、`SideLevel`、`PlacedHandler`、`PlayerHandler`、`ButtonHandler`、`SampleHandler`、`StockHandler`、`LivingUseHandler`、`MobHandler`、`BreedHandler`、`GearHitHandler`、`GearMinedHandler`、`GearDropHandler`、`ProjectileHandler`、`ProjectileHitHandler`、`StrikeHandler`、`BreakingHandler`、`KillHandler`、`SpawnHandler`、`ChestLootHandler` だけ。ほかのインターフェースへのメソッドの追加は、互換性を壊さない変更として扱う。
 > - ターゲットを足す具体的な手順は [adding-a-target.md](../adding-a-target.md)。
@@ -38,7 +40,7 @@
 
 - **API 1 の割り当て。** `neoforge-26.2` は Active、`forge-1.12.2` は 1.0 のリリース時点から Maintenance 相当とする。1.12.2 は API 1.0 の機能集合を満たすが、以降の新モジュールへの対応を約束しない。
 - **API 2 の割り当て。** 1.12.2 以降で Forge か NeoForge が出ているすべての Minecraft をターゲットにし、すべて Active とする（2026-12-24、[25 章](25-all-versions.md)）。実装の済んだターゲットは [24 章](24-api-2.md) と `Target` にある。「平坦化より前には新しい API を足さない」と「現代側は 2 本まで」という以前の決定は、これで取りやめた。
-- **世代更新。** API 1 は API 2 のリリース後、期限を明示した LTS として不具合修正だけを続ける。期間は API 2.0 の正式版から 12 か月と決めた（2026-12-23）。終わりの日は、`2.0.0` を出した日にここへ書く。LTS の間、API 1 のターゲットはすべて Maintenance とする。
+- **世代更新。** API 1 は API 2 のリリース後、期限を明示した LTS として不具合修正だけを続ける。期間は API 2.0 の正式版から 12 か月と決めた（2026-12-23）。終わりの日は 2028-01-02（`2.0.0` を出した 2027-01-02 の 12 か月後）。LTS の間、API 1 のターゲットはすべて Maintenance とする。
 - **新しい Minecraft への追随。** 新しいバージョンが出たら、Forge と NeoForge の両方を足す。古いターゲットは落とさない。
 - **API 1 の `forge-1.12.2`。** Maintenance のままにし、新しい API は足さない。不具合とセキュリティの修正に加えて、2.x との互換を保つための修正をする（登録名や保存の形をそろえるなど。[24 章](24-api-2.md)）。
 - **前提MODに入れた補助クラス。** Java 17 より古いターゲットの前提MODには、下げる道具の補助クラスが入る。前の版でビルドした MOD が参照するので、同じ API 世代の間は消さず、形も変えない（[25 章](25-all-versions.md)）。
