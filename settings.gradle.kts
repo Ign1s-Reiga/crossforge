@@ -40,10 +40,8 @@ module("api", "crossforge2-modern")
 module("api", "crossforge2-world-data")
 module("api", "crossforge2-values")
 
-// backend が実装する契約。Java 21、Minecraft 依存なし
-module("spi", "crossforge2-spi")
-
-// 全 backend 共通のランタイム実装。Java 21、Minecraft 依存なし
+// backend が実装する契約と、全 backend 共通のランタイム実装。Java 17、Minecraft 依存なし
+module("runtime", "crossforge2-spi")
 module("runtime", "crossforge2-runtime-common")
 
 // 前提MODに入れる、外のライブラリ
@@ -58,7 +56,7 @@ module("tooling", "crossforge-downgrader")
 module("tooling", "crossforge-capability-db")
 module("tooling", "crossforge-content-db")
 module("tooling", "crossforge-xref")
-module("tooling", "crossforge-verify")
+module("tooling", "crossforge-tck-runner")
 
 // 適合性テスト。テストMOD（examples/example-mod）は CLI でビルドするので、ここには含めない
 module("testkit", "crossforge2-tck")

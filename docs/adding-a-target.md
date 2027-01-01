@@ -1,6 +1,6 @@
 # ターゲットの追加
 
-`neoforge-26.3` のような新しいターゲットを足すときに触る場所をまとめたものです。API（`api/`）、SPI（`spi/`）、共通ランタイム（`runtime/crossforge2-runtime-common`）、CLI、検査器は変えません。ここを変えたくなったら、共通化の範囲を見直す合図です（[17 章](design/17-compatibility-policy.md)）。
+`neoforge-26.3` のような新しいターゲットを足すときに触る場所をまとめたものです。API（`api/`）、SPI（`runtime/crossforge2-spi`）、共通ランタイム（`runtime/crossforge2-runtime-common`）、CLI、検査器は変えません。ここを変えたくなったら、共通化の範囲を見直す合図です（[17 章](design/17-compatibility-policy.md)）。
 
 ## 手順
 
@@ -16,7 +16,7 @@
 
 コンパイルが通っても、動作が同じとは限りません。`publish` と例の MOD のビルドのあとで `./gradlew -p runtime -Ptarget=<ターゲット> tck -Peula=true` を動かし、対応表の違いと挙動の違いを直します。`tckNetwork` も通れば、既存のターゲットと観測結果が一致しています。
 
-`publish` からここまでは、`./gradlew :crossforge-verify:run --args="--eula --targets <ターゲット>"` でまとめて動かせます。共有のソースの範囲を変えたら、`--targets 1.19.3-1.20.1` のように、その範囲のターゲットもすべて動かします。オプションは [25 章](design/25-all-versions.md) の「71 を回すコマンド」にあります。
+`publish` からここまでは、`./gradlew :crossforge-tck-runner:run --args="--eula --targets <ターゲット>"` でまとめて動かせます。共有のソースの範囲を変えたら、`--targets 1.19.3-1.20.1` のように、その範囲のターゲットもすべて動かします。オプションは [25 章](design/25-all-versions.md) の「71 を回すコマンド」にあります。
 
 ### ソースを置く場所
 

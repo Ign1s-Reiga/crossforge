@@ -146,7 +146,7 @@ Forge 1.20.2、1.20.3、1.20.4、1.20.6、1.21 と、NeoForge 1.20.2、1.20.3、
 
 ### 71 を回すコマンド
 
-`tooling/crossforge-verify` を足しました（2026-12-25）。ターゲットを選んで、`publish`、検査用の MOD のビルド、`tck`、`tckNetwork` をまとめて動かし、結果の表を出します。開発者向けなので、配布物には入れません。
+`tooling/crossforge-tck-runner`（はじめの名前は `crossforge-verify`）を足しました（2026-12-25）。ターゲットを選んで、`publish`、検査用の MOD のビルド、`tck`、`tckNetwork` をまとめて動かし、結果の表を出します。開発者向けなので、配布物には入れません。
 
 - [25 章](design/25-all-versions.md) の初めの案は、順に 1 つずつ動かすだけでした。ポートを分けられるようになったので、同時に動かす数も選べます。
 - CLI の `build` に、ターゲットを 1 つに絞る `--target` を足しました。
@@ -325,9 +325,17 @@ ForgeGradle は、ネットワークの無いところでは、最後の取得�
 既存の MOD をまねた検査用の MOD を、リポジトリから外しました（2026-12-31）。
 
 - **`mods/` は、手元だけで使うフォルダにする。** `.gitignore` に入れた。フォルダがあれば `settings.gradle.kts` が検査の手順を足すので、`-Pmod=<MOD ID>` はそのまま使える。使い方は [16 章](design/16-testing.md) の「`-Pmod` のしくみ」。
-- **代わりに、全機能を使う独自の MOD を 1 つ作った。** Showyard（`testkit/crossforge2-tck/showyard`。前の名前は `tckmachines`）。使っていない機能があると、`./gradlew build` が失敗する。設計は [45 章](design/45-showyard.md)。
+- **代わりに、全機能を使う独自の MOD を 1 つ作った。** Showyard（`testkit/test-mods/showyard`。前の名前は `tckmachines`）。使っていない機能があると、`./gradlew build` が失敗する。設計は [45 章](design/45-showyard.md)。
 - **MOD の画像を作る道具（`tooling/crossforge-textures`）も消した。**
 - **設計資料は、CrossForge の部分だけを残した。** 27、29 から 35、37、39 章を消し、40 から 44 章は MOD の部分を削って名前を変えた。ランタイムの検査の結果は [25 章](design/25-all-versions.md) に移した。
+
+### フォルダの整理
+
+リポジトリを公開する前に、置き場所から役割が分かるように、フォルダを動かしました（2027-01-02）。成果物の名前、パッケージ、MOD ID、配布物の中身は変えていません。
+
+- **`spi/crossforge2-spi` は `runtime/crossforge2-spi` に移した。** 実装するのも使うのもランタイムだけで、1 つのモジュールのために上の階層を 1 つ使っていたため。
+- **検査用の MOD は `testkit/test-mods/` に集めた。** `testkit/crossforge2-tck` の下の `showyard`、`annex`、`compat/carryover-v1`、`compat/carryover-v2` を移した。適合性テストの手順と期待値だけのモジュールの中に、別にビルドする MOD が混ざっていたため。
+- **`tooling/crossforge-verify` は `tooling/crossforge-tck-runner` に名前を変えた。** JAR を検査する `crossforge-verifier` と紛らわしかったため。Gradle のプロジェクト名も `:crossforge-tck-runner` になる。パッケージ、クラスの名前（`Verify`）、出力先（`runtime/build/<ターゲット>/verify`）は前のまま。
 
 ## Phase 0 の確認項目
 

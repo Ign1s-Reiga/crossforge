@@ -29,17 +29,17 @@ tasks.jar {
 
 // AllFeaturesTest が読むもの。入力に入れないと、見本の MOD や期待値だけを変えたときに、テストが飛ばされる
 tasks.test {
-    val folder = rootProject.file("testkit/crossforge2-tck")
-    inputs.files(fileTree(folder) { include("features.json", "expected/**", "src/main/java/**", "showyard/crossforge.toml", "showyard/src/**") })
+    val folder = rootProject.file("testkit")
+    inputs.files(fileTree(folder) { include("crossforge2-tck/features.json", "crossforge2-tck/expected/**", "crossforge2-tck/src/main/java/**", "test-mods/showyard/crossforge.toml", "test-mods/showyard/src/**") })
         .withPropertyName("allFeatures").withPathSensitivity(PathSensitivity.RELATIVE)
-    doFirst { systemProperty("tck.folder", folder.path) }
+    doFirst { systemProperty("tck.folder", folder.resolve("crossforge2-tck").path) }
 }
 
 // 生成するビルドが参照する成果物。ランタイムは別のビルドなので、先にターゲットごとに publish しておく
 val localRepository = rootProject.layout.buildDirectory.dir("maven")
 val publishLibraries = tasks.register("publishLibraries") {
-    dependsOn(rootProject.subprojects.filter { it.projectDir.parentFile.name in listOf("api", "spi", "lib") }.map { "${it.path}:publish" })
-    dependsOn(":crossforge2-runtime-common:publish")
+    dependsOn(rootProject.subprojects.filter { it.projectDir.parentFile.name in listOf("api", "lib") }.map { "${it.path}:publish" })
+    dependsOn(":crossforge2-spi:publish", ":crossforge2-runtime-common:publish")
     // 共通コードを下げる道具と、その依存。生成する共通コードのビルドが使う
     dependsOn(listOf("downgrader", "verifier", "project", "capability-db").map { ":crossforge-$it:publish" })
 }

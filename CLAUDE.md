@@ -16,8 +16,8 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 # <ターゲット> は gradle/targets.toml の名前（forge-1.19.2 など）。1 回に 1 つなので、全ターゲットの分をくり返す
 ./gradlew -p runtime -Ptarget=<ターゲット> publish
 ./gradlew :crossforge-cli:run --args="build --project examples/example-mod"
-./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/showyard"   # tck と tckNetwork が使う
-./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/annex"      # 上の MOD を前提にする MOD。showyard のあとにビルドする
+./gradlew :crossforge-cli:run --args="build --project testkit/test-mods/showyard"   # tck と tckNetwork が使う
+./gradlew :crossforge-cli:run --args="build --project testkit/test-mods/annex"      # 上の MOD を前提にする MOD。showyard のあとにビルドする
 
 # 適合性テスト。上のビルドが済んでいること。サーバーを 2 回起動する
 # Forge のサーバーは、初回に Forge のインストーラーで runtime/build/<ターゲット>/tck/server に作る
@@ -31,11 +31,11 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 
 # API 1 との混在と、API 1 で保存したデータの引き継ぎ。API 1 にもある 3 つのターゲットだけ。サーバーを 2 回起動する
 # 先に検査用の MOD を両方の CLI でビルドしておく（API 1 版は API 1 の配布物の bin/crossforge で）
-#   testkit/crossforge2-tck/compat/carryover-v1、testkit/crossforge2-tck/compat/carryover-v2
+#   testkit/test-mods/carryover-v1、testkit/test-mods/carryover-v2
 ./gradlew -p runtime -Ptarget=neoforge-26.2 tckCompat -Peula=true -Papi1=<v1.1.x で作った API 1 の配布物を展開したフォルダ>
 
 # 上の publish から通信のテストまでを、選んだターゲットでまとめて行い、最後に結果の表を出す（25 章）
-./gradlew :crossforge-verify:run --args="--eula --targets forge-1.19.2,1.20+ --jobs 2"
+./gradlew :crossforge-tck-runner:run --args="--eula --targets forge-1.19.2,1.20+ --jobs 2"
 
 # MOD 作者に渡す配布物。全ランタイムの publish が済んでいること
 ./gradlew :crossforge-cli:distZip
@@ -50,12 +50,13 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 | フォルダ | 役割 | Java |
 | --- | --- | --- |
 | `api/` | MOD が依存する API（`net.reiga7953.crossforge2.api`） | 17 |
-| `spi/` | ランタイムが実装する契約 | 17 |
+| `runtime/crossforge2-spi` | ランタイムが実装する契約 | 17 |
 | `runtime/crossforge2-runtime-common` | 全ランタイムの共通実装 | 17 |
-| `runtime/`（上の 1 つを除く） | ターゲット別の前提MOD（`crossforge2-runtime-<ターゲット>`、MOD ID は `crossforge2`）を作る、ルートとは別の 1 つの Gradle ビルド。`-Ptarget` で 1 つを選ぶ。ビルドスクリプトは `runtime/tools/`、ソースは `runtime/platform/<minecraft か forge か neoforge>/<バージョンの範囲>/{main,tck}`。範囲に合うフォルダがすべて足される。パッケージは全ターゲットで `net.reiga7953.crossforge2.runtime.platform` | 8 / 17 / 21 / 25 |
-| `tooling/` | 設定の読み込み（project）、生成器、検査器、共通コードを古い Java 向けに下げる道具（downgrader）、CLI、Capability Matrix、コンテンツID対応表、xref、適合性テストをまとめて動かす道具（verify）。ゲームに入らないので名前は `crossforge-*` のまま | 21 |
+| `runtime/`（上の 2 つを除く） | ターゲット別の前提MOD（`crossforge2-runtime-<ターゲット>`、MOD ID は `crossforge2`）を作る、ルートとは別の 1 つの Gradle ビルド。`-Ptarget` で 1 つを選ぶ。ビルドスクリプトは `runtime/tools/`、ソースは `runtime/platform/<minecraft か forge か neoforge>/<バージョンの範囲>/{main,tck}`。範囲に合うフォルダがすべて足される。パッケージは全ターゲットで `net.reiga7953.crossforge2.runtime.platform` | 8 / 17 / 21 / 25 |
+| `tooling/` | 設定の読み込み（project）、生成器、検査器、共通コードを古い Java 向けに下げる道具（downgrader）、CLI、Capability Matrix、コンテンツID対応表、xref、適合性テストをまとめて動かす道具（tck-runner）。ゲームに入らないので名前は `crossforge-*` のまま | 21 |
 | `lib/crossforge2-jvmdg` | Java 17 より古いターゲットの前提MODに入れる、JvmDowngrader の補助クラス（LGPL-2.1）。ソースは無く、配布元の JAR から作る | 8 と 16 |
-| `testkit/crossforge2-tck` | 全ターゲット共通の適合性テストの手順と期待値。`showyard` は、API だけで全機能を使う検査用 MOD（MOD ID は `showyard`）。`annex` は、それを前提にする小さな MOD（`showyardannex`） | 17 |
+| `testkit/crossforge2-tck` | 全ターゲット共通の適合性テストの手順と期待値 | 17 |
+| `testkit/test-mods` | 検査用の MOD。CLI でビルドする。`showyard` は、API だけで全機能を使う MOD（MOD ID は `showyard`）。`annex` は、それを前提にする小さな MOD（`showyardannex`）。`carryover-v1` と `carryover-v2` は、`tckCompat` が使う | 17 |
 | `examples/example-mod` | テストMOD（copper_hammer と copper_bell）。CLI でビルドする | 17 |
 
 ランタイムの依存は一方向: `core ← item-data ← events ← registry ← block-entity ← screens ← spi ← runtime-common ← ターゲット別ランタイム`。`recipes` と `entities` は `screens` と並べて `block-entity` の上に、`structures` は `registry` の上に、`world-data` と `modern` は item-data、`networking` と `fluids` は core の上に置く。`mobs` は `entities` の上に置く。
@@ -63,7 +64,7 @@ Gradle は JDK 25 で動く（`gradle/gradle-daemon-jvm.properties`）。コン�
 ## 守ること
 
 - **既存の MOD をまねたものを、このリポジトリに入れない。** `mods/` は、この PC だけで使う検査用の MOD を置くフォルダで、`.gitignore` に入れてある。使い方は [16 章](docs/design/16-testing.md) の「`-Pmod` のしくみ」。
-- **Minecraft に依存させない。** `api/`、`spi/`、`runtime-common`、TCK の共通部、テストMODの共通コードに、Minecraft、Forge、NeoForge、DFU、Netty、Guava の型を出さない。SPI でプラットフォームの型を渡すのは `StackBackend` の `wrap` / `unwrap` だけで、`Object` を使う。
+- **Minecraft に依存させない。** `api/`、`crossforge2-spi`、`runtime-common`、TCK の共通部、テストMODの共通コードに、Minecraft、Forge、NeoForge、DFU、Netty、Guava の型を出さない。SPI でプラットフォームの型を渡すのは `StackBackend` の `wrap` / `unwrap` だけで、`Object` を使う。
 - **ターゲット名で分岐しない。** 共通部とツールに `if (neoforge262)` のような分岐を書かず、`gradle/targets.toml` の規則の値、対応表の列、SPI の実装で差を表す。ローダー名と範囲を書いてよいのはデータだけ。
 - **core に機能モジュールを知らせない。** 入口は `ctx.module(Registrar.class)` で取る。`ModContext` に `registrar()` などを足すとモジュールが循環する。
 - **約束した API を変えない。** `api/api-2.0.txt` に記録した型とメンバーは、2.0.0 で固定した。消したり変えたりせず、足すときは新しい版の記録を作る。`ApiSurfaceTest` が検査する。手順は [17 章](docs/design/17-compatibility-policy.md)。

@@ -35,6 +35,7 @@ crossforge/
 │  ├─ crossforge2-item-data
 │  ├─ crossforge2-events
 │  ├─ crossforge2-registry
+│  ├─ crossforge2-fluids
 │  ├─ crossforge2-block-entity
 │  ├─ crossforge2-screens
 │  ├─ crossforge2-recipes
@@ -51,9 +52,8 @@ crossforge/
 │  ├─ crossforge2-content
 │  ├─ crossforge2-networking
 │  └─ crossforge2-modern      API 1 では 1.12.2 で使えなかった機能
-├─ spi/
-│  └─ crossforge2-spi   backend が実装する契約
 ├─ runtime/
+│  ├─ crossforge2-spi       backend が実装する契約
 │  ├─ crossforge2-runtime-common
 │  ├─ settings.gradle.kts   ターゲット別ランタイムのビルド。-Ptarget で 1 つを選ぶ
 │  ├─ tools/                道具ごとのビルドスクリプトと、共通の設定
@@ -69,9 +69,10 @@ crossforge/
 │  ├─ crossforge-capability-db
 │  ├─ crossforge-content-db
 │  ├─ crossforge-xref        1.12.2 の名前から 26.2 の候補を引く
-│  └─ crossforge-verify      ターゲットを選んで、ビルドから適合性テストまでをまとめて動かす
+│  └─ crossforge-tck-runner  ターゲットを選んで、ビルドから適合性テストまでをまとめて動かす
 ├─ testkit/
-│  └─ crossforge2-tck    検査用の MOD は showyard と annex と compat の下
+│  ├─ crossforge2-tck    全ターゲット共通の適合性テストの手順と期待値
+│  └─ test-mods          検査用の MOD（showyard、annex、carryover-v1、carryover-v2）
 ├─ examples/
 │  └─ example-mod       テストMOD（copper_hammer と copper_bell）
 └─ docs/
@@ -120,9 +121,9 @@ MOD 作者に渡す配布物は、上の手順のあとで作ります。`toolin
 
 ```bash
 # 検査用の MOD。上のテストMODと一緒に入れる
-./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/showyard"
+./gradlew :crossforge-cli:run --args="build --project testkit/test-mods/showyard"
 # 上の MOD を前提にする MOD。続けてビルドする
-./gradlew :crossforge-cli:run --args="build --project testkit/crossforge2-tck/annex"
+./gradlew :crossforge-cli:run --args="build --project testkit/test-mods/annex"
 
 ./gradlew -p runtime -Ptarget=<ターゲット> tck -Peula=true
 
@@ -130,7 +131,7 @@ MOD 作者に渡す配布物は、上の手順のあとで作ります。`toolin
 ./gradlew -p runtime -Ptarget=<ターゲット> tckNetwork -Peula=true
 
 # ビルドから上の 2 つまでを、全ターゲットでまとめて動かし、結果の表を出す。--targets で絞れる
-./gradlew :crossforge-verify:run --args="--eula"
+./gradlew :crossforge-tck-runner:run --args="--eula"
 ```
 
 ## 診断

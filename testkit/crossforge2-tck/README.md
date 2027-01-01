@@ -6,8 +6,8 @@ backend の適合性テストです（設計書 16 章）。
 - 操作の注入（右クリック、クラフト、保存）だけを `TckHost` としてターゲットごとに実装する。実装は各ランタイムの `src/tck` にある。
 - dedicated server を 2 回起動し、観測結果を JSON に書き出して `expected/` の期待値と比べる。1 回目は挙動、2 回目は再起動後に値が残るかを見る。
 - 2 回目は `-Dcrossforge.strict=true` で起動し、ラッパーの保持を検出できること（CF2203）と、検査が入っても挙動が変わらないことを見る。
-- 状態を持つブロックの検査には、ほかの MOD 作者と同じく共通コードだけで書いた MOD（`showyard/`）を使う。先に CLI でビルドしておく。手順は `TckMachines`（状態）と `TckBlockEntities`（データとインベントリ）と `TckEnergy`（エネルギー）と `TckRecipes`（機械のレシピ）にあり、出し入れはローダーの本物の口（`TckPort`、`TckEnergyPort`）を通す。何 tick もかかるので `TckSteps` で順に進める。結果は `machines.json` に分ける。この MOD の 16 × 16 の画像のうち粘土と箱のものは、`showyard/Textures.java` の文字の絵から作る。`showyard` で `java Textures.java` と打つ。
-- ほかの MOD を前提にする MOD の検査には、`annex/`（MOD ID は `showyardannex`）を使う。初期化のときに、Showyard が `exports` で見せているクラス（`com.example.showyard.api.Guests`）を 1 回呼ぶだけの MOD で、機能は無い。Showyard のあとに CLI でビルドする。呼んだ名前は、検査の命令 `guests` で読む（`first-run.json` の `guests`）。ターゲットの一覧は Showyard と同じにする。
+- 状態を持つブロックの検査には、ほかの MOD 作者と同じく共通コードだけで書いた MOD（Showyard。[`testkit/test-mods/showyard`](../test-mods/README.md)）を使う。先に CLI でビルドしておく。手順は `TckMachines`（状態）と `TckBlockEntities`（データとインベントリ）と `TckEnergy`（エネルギー）と `TckRecipes`（機械のレシピ）にあり、出し入れはローダーの本物の口（`TckPort`、`TckEnergyPort`）を通す。何 tick もかかるので `TckSteps` で順に進める。結果は `machines.json` に分ける。この MOD の 16 × 16 の画像のうち粘土と箱のものは、`testkit/test-mods/showyard/Textures.java` の文字の絵から作る。そのフォルダで `java Textures.java` と打つ。
+- ほかの MOD を前提にする MOD の検査には、`testkit/test-mods/annex`（MOD ID は `showyardannex`）を使う。初期化のときに、Showyard が `exports` で見せているクラス（`com.example.showyard.api.Guests`）を 1 回呼ぶだけの MOD で、機能は無い。Showyard のあとに CLI でビルドする。呼んだ名前は、検査の命令 `guests` で読む（`first-run.json` の `guests`）。ターゲットの一覧は Showyard と同じにする。
 - 生き物、プレイヤーの操作、液体、骨粉、説明、持ち主ごとのデータの手順は `TckLiving`（サーバーだけ。`living.json` と `living-after-restart.json`）と `TckClientLiving`（クライアントが要るもの。`living-network.json`）にある。傷つけた生き物（`attacker`）は、ワールドにいない偽のプレイヤーでは見つからない版があるので、`TckClientLiving` で見る。操作の注入を作っていないターゲットは、`TckWorld.checksLiving()` と `TckClient.checksLiving()` を false のままにし、空の期待値を置く。`forge-1.12.2` の `living.json` は別に置く。流れている液体が別のブロックで、水を含むブロックが無く、ブロックの名前と状態も違うため。
 - クラフトで傷む道具、スタックを作ること、独自の液体、鉱脈、空と時刻、ブロックを壊すこと、回復と効果、プレイヤーの定期の処理、光線、MOD 自身の情報、使用の結果と Data Attachment（粘土）の手順は `TckNature`（`nature.json` と `nature-after-restart.json`）と `TckClientNature`（`nature-network.json`）にある。ランタイムの実装が済んだ機能の手順だけを、Capability を見て動かす。期待値は、実装した機能の分だけを足していく。まだの機能に要る実装は、下の「TckNature に要る実装」。
 - 性能がデータで決まる道具の手順は `TckGear`（`gear.json` と `gear-after-restart.json`）と `TckClientGear`（`gear-network.json`）にある。色、耐久の棒、説明の攻撃力は、写真（`gear-hand.png`、`gear-tooltip-*.png`）で見る。
@@ -27,7 +27,7 @@ backend の適合性テストです（設計書 16 章）。
 全部の Capability を Showyard が使い、その結果を手順が見る。足し忘れは、ルートの `./gradlew build` で動く `AllFeaturesTest`（`tooling/crossforge-cli`）が、まとめて知らせる。
 
 1. `tooling/crossforge-capability-db` の `api-2.0.toml` に行を足し、API のメンバーに `@Requires` を付ける。
-2. Showyard（`showyard/src/common`）のコードかリソースで使う。
+2. Showyard（`testkit/test-mods/showyard/src/common`）のコードかリソースで使う。
 3. 手順（`src/main/java`）で結果を見て、`expected/` に期待値を足す。使えないターゲットでは、キーを書かないか、値を `as expected` にする。
 4. `features.json` の `mod` に、それを確かめる期待値のキーを `"<名前>": "<ファイル>.json <キー>"` の形で足す。
    - その機能が壊れたら値が変わるキーを、手順を読んで選ぶ。計算しただけの値や、壊れても変わらない初めの値（0 や空）は選ばない。意味が合うかまでは、テストには分からない。
