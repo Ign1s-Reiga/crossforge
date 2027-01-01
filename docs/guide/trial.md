@@ -20,7 +20,7 @@ CrossForge 2.0.0 は、API 2.0 の正式版です。対象は、Forge 1.12.2、1
 
 ## 報告していただきたい内容
 
-次の形を写して、CrossForge を渡した人に送ってください。分かるところだけで構いません。
+次の形を写して、GitHub の [Issues](https://github.com/Ign1s-Reiga/crossforge/issues) に書いてください。分かるところだけで構いません。
 
 ```text
 CrossForge の版:          （crossforge を引数なしで実行すると表示されます）
