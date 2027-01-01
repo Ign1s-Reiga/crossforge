@@ -35,7 +35,8 @@ public final class TckSteps {
     /** クライアントの手順では、遅れているサーバーが、それまでに送ったものを処理して結果を送り返すまでも待つ。 */
     public void ticks(int count) {
         int[] left = {count};
-        steps.add(() -> left[0]-- <= 0);
+        // 止まっていたクライアントは、遅れた分の tick をまとめて進める。サーバーも同じ数だけ進むように、時間でも待つ
+        steps.add(() -> left[0]-- <= 0 && (ping == null || System.nanoTime() - since >= count * 50_000_000L));
         // 1 往復には 1 tick 以上かかる。3 往復すれば、その間に、サーバーの tick が初めから終わりまで 1 回は入る
         for (int i = 0; ping != null && i < 3; i++) {
             boolean[] answered = {false};
