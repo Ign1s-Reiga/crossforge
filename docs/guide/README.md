@@ -14,7 +14,11 @@ CrossForge 2 は、1 つの共通ソースから、Forge 1.12.2、1.13.2、1.14.
 - インターネット接続。最初のビルドで、Gradle、JDK、Minecraft、Forge か NeoForge を取得します。
 - 空き容量 5 GB ほど。
 
-Forge 1.16.3 と 1.16.4 は、新しい Java 8（8u503 で確認）では、MOD が無くても起動しません（`NoSuchMethodError: sun.security.util.ManifestEntryVerifier`）。古い更新の Java 8 では試していません。Forge 1.16.5 は起動します。
+Forge 1.16.3 と 1.16.4 は、8u321 からの Java 8 では、MOD が無くても起動しません（`NoSuchMethodError: sun.security.util.ManifestEntryVerifier`）。Forge に入っている ModLauncher と Java の[組み合わせの問題](https://github.com/McModLauncher/modlauncher/issues/91)で、前提MODが読み込まれる前に止まるので、CrossForge では直せません。
+
+- 公式のランチャーの Java で遊ぶなら、何もしなくて構いません。ランチャーが入れる Java 8 は、どの OS でも 8u321 より古いものです（Windows は 8u51）。
+- サーバーなど、自分で Java を選ぶときは、8u321 より前の Java 8 で起動します。8u302 で、サーバーとクライアントが動くことを確かめました。古い Java には、あとで直されたセキュリティの問題が残っています。
+- 版を選べるなら、Forge 1.16.5 を使ってください。新しい Java 8 でも起動します。
 
 Forge 1.20.1 までのいくつかの版では、まれに、サーバーへのログインが `ConcurrentModificationException` で失敗します。Forge の不具合です。もう一度つなぎ直してください。
 

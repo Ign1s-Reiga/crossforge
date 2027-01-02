@@ -3,7 +3,7 @@
 > **実装の状況**
 >
 > - 段階 1（`gradle/targets.toml`）と段階 2（対応表と Capability Matrix の範囲の書き方）と段階 3（ランタイムを 1 つのビルドと `runtime/platform/` にまとめる）と段階 4（共通コードを下げる組。4 節の「実装」）と段階 5（Forge のビルドを ForgeGradle 7 に移す。7 節の「ForgeGradle 7 で Forge を足すとき」）と段階 6（`forge-1.12.2`。7 節の「forge-1.12.2 の実装」）と段階 7（`forge-1.16.5`。7 節の「forge-1.16.5 の実装」）と段階 8（`forge-1.21.1`。7 節の「forge-1.21.1 の実装」）と段階 9（`forge-1.20.1` と `neoforge-1.20.1`。7 節の「1.20.1 の実装」）と、段階 10（`neoforge-1.20.4`、`neoforge-1.21.11`、`neoforge-26.4.1`、`forge-26.4.1`。7 節の「…の実装」）と、段階 11（残りの 58 ターゲット。7 節の「1.20.2 から 1.21 の実装」、「1.21.2 から 1.21.11 の実装」、「26.1 から 26.4 の実装」、「forge-1.17.1 から forge-1.20 の実装」、「1.16.5 より前の Forge の実装」）を実装した。いまのターゲットは、「対象」に挙げた 71 個すべて。一覧は `gradle/targets.toml` にある。
-> - `targets.toml` には、いまのターゲットの行と、いまのビルドと生成器が使う規則（`java`、`toolchain`、`reobf`、`mappings`、`rename-client`、`game-jopt-simple`、`export-launcher`、`platform`、`metadata`、`pack-format`、`recipe`、`item-definitions`、`tag-namespace`、`model-render-type`、`flattened-blockstates`、`lang`、`java-tool-options`）だけがある。ほかの規則は、使うコードと一緒に足す。
+> - `targets.toml` には、いまのターゲットの行と、いまのビルドと生成器が使う規則（`java`、`toolchain`、`reobf`、`mappings`、`rename-client`、`game-jopt-simple`、`export-launcher`、`platform`、`metadata`、`pack-format`、`recipe`、`item-definitions`、`tag-namespace`、`model-render-type`、`flattened-blockstates`、`lang`、`biome-modifier`、`connect-at-launch`、`tck-modlauncher`、`java-tool-options`）だけがある。ほかの規則は、使うコードと一緒に足す。
 > - `pack-format` は、リソースパックとデータパックの番号を `pack-format.resource` と `pack-format.data` に分けて書く。`resource` を使うのは `metadata` が `mcmod`、`mods`、`neoforge-mandatory-mods` のターゲットだけで、`data` を使うのは `mods` だけ。
 > - `"*"` は、対応表でも使える（`cf:logs` のように、全ターゲットで `minecraft:` のタグになるもの）。
 > - 範囲の書き方を読む処理は、ツールでは `crossforge-project` の `Targets`、Gradle では `runtime/settings.gradle.kts` にある。
@@ -572,7 +572,7 @@ JvmDowngrader は、古い Java に無い標準ライブラリの代わりに、
   - 同時に動かしたクライアントどうしのぶつかり。直した（「71 を回すコマンド」）。
   - Minecraft かパソコンの側と見ているもの。接続の途中で止まったもの（7 節の「1.20.1 の実装」）、サーバーが起動の途中で止まったもの（7 節の「forge-1.17.1 から forge-1.20 の実装」）、クライアントが起動の途中で落ちたもの（「危険と未確認のもの」）。
 - **2027-01-01 に、`forge-1.12.2` の `tckNetwork` が 1 回だけ不合格になった。** 検査の手順の誤りで、直した。画面の写真を撮って止まったクライアントが、遅れた tick をまとめて進め、飛ぶ生き物が止まりきる前（あと 1 tick、0.04 ブロック）に場所を測っていた。クライアントの手順は、tick の数のほかに、時間でも待つようにした。
-- **`forge-1.16.3` と `1.16.4` は、どの検査でも、検査用のフォルダの ModLauncher を 8.1.3 に替えて動かした。** もとの版は、新しい Java 8 では起動しない（7 節の「1.16.5 より前の Forge の実装」）。遊ぶときも同じ。替えるのは 2 か所で、「71 を回すコマンド」だけでは動かない。サーバーは、`installForgeServer` のあとに `tck/server/libraries` の JAR を差し替える。クライアントは、`runtime/tools/forgegradle.gradle.kts` に `configurations.configureEach { resolutionStrategy.force("cpw.mods:modlauncher:8.1.3") }` を一時的に足す。
+- **`forge-1.16.3` と `1.16.4` は、どの検査でも、検査用のフォルダの ModLauncher を 8.1.3 に替えて動かした。** もとの版は、8u321 からの Java 8 では起動しない（7 節の「1.16.5 より前の Forge の実装」）。2.0.0 までの検査では手で替えた。いまは、`gradle/targets.toml` の `rules.tck-modlauncher` を見て、サーバーとクライアントの両方で自動で替える（2027-01-02）。
 - **画面の写真は、英語の表示だけ。** 1 ターゲット 63 枚（生き物を使えない `forge-1.15` は 51 枚）を、同じ場面どうしで比べた。小さくして色の差を計算し、差の大きいものと、15 ほどの場面を目で見た。草花の黒い背景のほかに、直す所は見つかっていない。`v2.0.0-beta.1` の回では、`forge-1.12.2`、`forge-1.15`、`neoforge-26.4.1` の全部の場面を目で見て、草花の背景が直っていることも確かめた。
   - 窓の大きさは、回によって 1280 × 960 か 854 × 480 になる。違う大きさの写真は差を計算できないので、同じ大きさのほかのターゲットと比べる。
   - 見た目の誤りは、エラーにも警告にもならないことがある。描画を変えたら、写真も比べる。
@@ -755,7 +755,7 @@ Forge 1.19 と仕組みが違うところ。1.16.5（Forge 36.2.42）のソー�
 
 サーバーで動くコードが、クライアントにしか無いクラスやメソッドを呼んでいないかは、コンパイルでは分からない。1.13.2 から 1.16.5 のそれぞれで、Forge の JAR の `@OnlyIn` と、前提MODのバイトコードの参照を突き合わせた。`ReloadListener` は、これで見つかった。
 
-**新しい Java 8 では起動しない版がある。** ModLauncher 8.0.6 と 8.0.9 の `SecureJarHandler` は、JDK の内部のコンストラクタ（`ManifestEntryVerifier(Manifest)`）を呼ぶ。新しい Java 8 では無くなっていて、`NoSuchMethodError` で止まる。CrossForge のコードに届く前の、Forge 自身の不具合で、前提MODでは直せない。8u503 で、MOD が 1 つも無いサーバーでも起動しないことを確かめた。古い更新の Java 8 では試していない。1.16.3 と 1.16.4 の適合性テストは、検査用のフォルダの ModLauncher だけを 8.1.3（1.16.5 のもの）に替えて動かした。
+**新しい Java 8 では起動しない版がある。** ModLauncher 8.0.6 と 8.0.9 の `SecureJarHandler` は、JDK の内部のコンストラクタ（`ManifestEntryVerifier(Manifest)`）を呼ぶ。8u321 からの Java 8 では引数が 1 つ増えていて、`NoSuchMethodError` で止まる（[ModLauncher の報告](https://github.com/McModLauncher/modlauncher/issues/91)）。CrossForge のコードに届く前の、Forge 自身の不具合で、前提MODでは直せない。8u503 で、MOD が 1 つも無いサーバーでも起動しないことを確かめた。8u302 では、何も替えない 1.16.3 と 1.16.4 で `tck` と `tckNetwork` に合格した（2027-01-02）。公式のランチャーが入れる Java 8 は、Windows が 8u51、macOS が 8u74、Linux が 8u202 で、どれも当たらない（配布の一覧で確かめた。その Java では動かしていない）。1.16.3 と 1.16.4 の適合性テストは、検査用のゲームの ModLauncher だけを 8.1.3（1.16.5 のもの）に替えて動かす。
 
 | Forge | ModLauncher | `SecureJarHandler` | Java 8u503 のサーバー |
 | --- | --- | --- | --- |

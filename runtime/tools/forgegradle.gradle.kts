@@ -77,6 +77,25 @@ publishing {
     }
 }
 
+// ---- 適合性テストのゲームの ModLauncher を、いまの Java 8 で動く版に替える（rules.tck-modlauncher）
+
+val modLauncher = rule("tck-modlauncher") as String
+if (modLauncher.isNotEmpty()) {
+    val fixed = configurations.create("tckModLauncher") { isTransitive = false }
+    dependencies { fixed("cpw.mods:modlauncher:$modLauncher") }
+    val replaceModLauncher = tasks.register("replaceTckModLauncher") {
+        dependsOn("installForgeServer")
+        inputs.files(fixed)
+        val folder = layout.buildDirectory.dir("tck/server/libraries/cpw/mods/modlauncher")
+        // サーバーの JAR が、版の入ったファイルの名前で読み込むので、名前は変えずに中身だけを替える
+        doLast { folder.get().asFile.walk().filter { it.extension == "jar" }.toList().forEach { inputs.files.singleFile.copyTo(it, overwrite = true) } }
+    }
+    for (name in listOf("runTckFirstRun", "runTckAfterRestart", "runTckNetworkServer")) {
+        tasks.named(name) { dependsOn(replaceModLauncher) }
+    }
+    configurations.matching { it.name == "tckNetworkRuntimeClasspath" }.configureEach { resolutionStrategy.force("cpw.mods:modlauncher:$modLauncher") }
+}
+
 // ---- 通信の適合性テストのクライアント。実行時の名前の Forge を使うので、配布するのと同じ JAR を mods フォルダから読み込める。
 // 依存に書くだけで、もう 1 組の Minecraft が用意され、初回に数分かかる。tckNetwork を動かすときだけ書く
 
