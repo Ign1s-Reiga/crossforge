@@ -114,7 +114,11 @@ tasks.withType<Jar>().configureEach {
 
 // 利用者が入れるファイルを 1 つにするため、API、SPI、共通ランタイムを同梱する（設計書 12 章）
 tasks.named<Jar>("jar") {
-    from(bundled.elements.map { files -> files.map { zipTree(it) } }) { exclude("META-INF/MANIFEST.MF", "META-INF/LICENSE") }
+    from(bundled.elements.map { files -> files.map { zipTree(it) } }) {
+        exclude("META-INF/MANIFEST.MF", "META-INF/LICENSE")
+        // 共通ランタイムには、名前の対応表と Capability の表が全ターゲット分ある。読むのは自分の分だけ
+        exclude { it.path.matches(Regex("crossforge2/[a-z]+/.+\\.properties")) && it.name != "$target.properties" }
+    }
 }
 
 tasks.register<Jar>("tckJar") {
