@@ -17,7 +17,7 @@ final class PlatformProjectiles implements ProjectileBackend {
     EntityType<CrossForgeProjectile> type;
 
     EntityType<CrossForgeProjectile> create() {
-        type = ProjectileTypes.create(CrossForgeProjectile::new, (packet, level) -> new CrossForgeProjectile(type, level));
+        type = EntityTypes.projectile(CrossForgeProjectile::new, (packet, level) -> new CrossForgeProjectile(type, level));
         return type;
     }
 

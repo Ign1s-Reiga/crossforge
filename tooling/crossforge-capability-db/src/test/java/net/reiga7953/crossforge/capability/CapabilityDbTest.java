@@ -36,9 +36,7 @@ class CapabilityDbTest {
             assertFalse(db.description(capability).isEmpty(), capability);
             for (String target : Targets.ids()) {
                 CapabilityDb.Entry entry = db.find(capability, target);
-                boolean missing = capability.equals("recipe.machine.datapack") && target.equals("forge-1.12.2")
-                        // 1.15 の Forge は、生き物を登録するとクライアントが起動しない
-                        || capability.startsWith("mob.") && target.equals("forge-1.15");
+                boolean missing = capability.equals("recipe.machine.datapack") && target.equals("forge-1.12.2");
                 assertEquals(!missing, entry.status().isUsable(), capability + " / " + target);
                 // CF1202 と公開用の文書は、差の内容を表示する
                 assertEquals(entry.status() == CapabilityStatus.LIMITED, !entry.notes().isEmpty(), capability + " / " + target);

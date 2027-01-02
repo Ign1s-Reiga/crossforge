@@ -39,7 +39,7 @@ final class TckClientCatalogue {
 
     /**
      * @param ask        サーバーの {@link #answer} に命令を送る
-     * @param reportMobs 独自の生き物の状態だけは、使えないターゲットがあるので、期待値も分かれているほうに書く
+     * @param reportMobs 独自の生き物の状態だけは、生き物のほかの期待値と同じファイルに書く
      */
     TckClientCatalogue(TckClient client, TckClientScreens screens, Consumer<String> ask, BiConsumer<String, String> report, BiConsumer<String, String> reportMobs) {
         this.client = client;
