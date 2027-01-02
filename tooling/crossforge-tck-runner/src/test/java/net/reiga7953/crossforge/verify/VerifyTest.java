@@ -149,6 +149,27 @@ class VerifyTest {
         assertEquals(options.targets(), results.stream().map(Result::target).distinct().toList());
     }
 
+    /** API 1 の CLI は、始めに全ターゲットの JAR を消す。ターゲットごとに動かすと、ほかの列の tckCompat が JAR を見失う。 */
+    @Test
+    void buildsTheApi1ModOnlyOnce() throws Exception {
+        for (int exitCode : new int[] {0, 1}) {
+            List<List<String>> builds = new CopyOnWriteArrayList<>();
+            Options options = new Options(List.of("forge-1.12.2", "neoforge-1.21.1", "neoforge-26.2"), List.of(), false, temp, 2, options("--jobs", "2").port(), false);
+            List<Result> results = new Verify(temp, options, (command, environment, log) -> {
+                if (!command.contains(Path.of("testkit/test-mods/carryover-v1").toString())) {
+                    return 0;
+                }
+                builds.add(command);
+                return exitCode;
+            }).run();
+            assertEquals(1, builds.size(), builds.toString());
+            for (String target : options.targets()) {
+                assertTrue(states(results, target).containsAll(exitCode == 0 ? List.of("build carryover-v1 PASSED", "tckCompat PASSED")
+                        : List.of("build carryover-v1 FAILED", "tckCompat SKIPPED")), results.toString());
+            }
+        }
+    }
+
     @Test
     void startsNothingWhenThePortIsInUse() throws Exception {
         for (InetAddress address : new InetAddress[] {InetAddress.getLoopbackAddress(), null}) {

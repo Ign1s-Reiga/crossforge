@@ -168,6 +168,8 @@ public final class Verify {
     private final Options options;
     private final Launcher launcher;
     private final Map<Path, Object> locks = new ConcurrentHashMap<>();
+    /** 済んだコマンドの結果。ターゲットを絞らないコマンドは、どのターゲットでも同じなので、2 度目からはこれを使う。 */
+    private final Map<List<String>, Result> finished = new ConcurrentHashMap<>();
 
     Verify(Path root, Options options, Launcher launcher) {
         this.root = root;
@@ -273,6 +275,10 @@ public final class Verify {
         }
         Path log = build.resolve("verify").resolve(step.name().replace(' ', '-') + ".log");
         synchronized (step.mod() == null ? step : locks.computeIfAbsent(step.mod(), mod -> new Object())) {
+            Result earlier = finished.get(step.command());
+            if (earlier != null) {
+                return new Result(target, step.name(), earlier.state(), 0, earlier.note());
+            }
             long start = System.nanoTime();
             long startTime = System.currentTimeMillis();
             String note = root.relativize(log).toString();
@@ -294,7 +300,9 @@ public final class Verify {
             } catch (InterruptedException e) {
                 throw new IllegalStateException(e);
             }
-            return new Result(target, step.name(), state, Duration.ofNanos(System.nanoTime() - start).toSeconds(), note);
+            Result result = new Result(target, step.name(), state, Duration.ofNanos(System.nanoTime() - start).toSeconds(), note);
+            finished.put(step.command(), result);
+            return result;
         }
     }
 
@@ -356,7 +364,7 @@ public final class Verify {
         }
         if (options.compat() != null) {
             String skip = notIn(CARRYOVER_2, target);
-            // API 1 の CLI はターゲットを絞れないので、API 1 版の JAR は、ターゲットごとに全部を作り直す
+            // API 1 の CLI はターゲットを絞れず、始めに全部の JAR を消す。ほかの列の tckCompat が読んでいる間に消さないよう、1 回だけ動く（finished）
             steps.add(new Step("build carryover-v1", List.of(), List.of(java(), "-cp", options.compat().resolve("lib") + File.separator + "*",
                     "net.reiga7953.crossforge.cli.Main", "build", "--project", CARRYOVER_1.toString()), CARRYOVER_1, false, skip));
             steps.add(build(target, CARRYOVER_2, skip));
