@@ -15,7 +15,7 @@
 > - コンテンツID対応表は、全行が実際のゲームにあるかを TCK で調べる。行を足してもテストは変えなくてよい。
 > - 配布物 `1.0.0-rc.1` は、公式のインストーラーで入れた Forge 14.23.5.2860 と NeoForge 26.2.0.95 のサーバーでも、同じ期待値に一致した（2026-12-17、手作業）。自動化はしていない。
 > - 2 回目の起動は `-Dcrossforge.strict=true` を付け、誤用の検査が入っても動作が変わらないことを確かめる。
-> - 独自の生き物は `TckMobs` と `TckClientMobs` で確かめる。結果は `mobs.json`、`mobs-after-restart.json`、`mobs-network.json` で、使えない `forge-1.15` の期待値だけは空のファイル。見た目は `mobs-*.png` を人が見る（[36 章](36-mobs.md)）。
+> - 独自の生き物は `TckMobs` と `TckClientMobs` で確かめる。結果は `mobs.json`、`mobs-after-restart.json`、`mobs-network.json`。見た目は `mobs-*.png` を人が見る（[36 章](36-mobs.md)）。
 > - 草花と飛んでいく弾は `TckPlants`、`TckProjectiles`、`TckClientProjectiles` で確かめる。結果は `plants*.json` と `projectiles*.json`。草花のすき間が透けていることと弾の絵は、`plants.png` と `projectile.png` を人が見る（[41 章](41-plants-and-projectiles.md)）。
 
 テストは「Minecraft 無しで回せる層」を厚くし、実ゲームを起動する層は backend の適合性確認に絞る。

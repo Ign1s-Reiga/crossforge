@@ -1,7 +1,6 @@
 package net.reiga7953.crossforge2.runtime.platform;
 
 import net.minecraft.entity.AgeableEntity;
-import net.minecraft.entity.EntityClassification;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -65,9 +64,7 @@ final class CrossForgeMob extends VersionedMob {
 
     /** 登録の間に 1 回呼ぶ。 */
     static EntityType<CrossForgeMob> type(MobKind kind) {
-        // 引数は、データ変換にある名前かの確認にだけ使われる。自分の名前を渡すと、無いという警告がログに出る
-        EntityType<CrossForgeMob> type = EntityType.Builder.<CrossForgeMob>create(CrossForgeMob::new, EntityClassification.CREATURE)
-                .size((float) kind.factory.width(), (float) kind.factory.height()).setTrackingRange(10).build("chicken");
+        EntityType<CrossForgeMob> type = EntityTypes.mob(CrossForgeMob::new, (float) kind.factory.width(), (float) kind.factory.height());
         declareAttributes(type, kind);
         return type;
     }

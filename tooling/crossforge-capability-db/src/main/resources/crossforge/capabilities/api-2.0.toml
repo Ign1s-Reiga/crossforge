@@ -385,8 +385,6 @@ description = "その道具で掘ったブロックが落とす物を変える�
 "1.15-1.15.1" = { status = "adapted" }
 "*" = { status = "native" }
 
-# 独自の生き物（設計書 36 章）。1.15 の Forge は、MOD の描画を受け取る前に、全種類の描画があるかを調べるので、生き物を登録するとクライアントが起動しない
-
 # 装備の力、チェストの戦利品、エンチャント（設計書 43 章）
 ["equipment.kind"]
 since = "2.0"
@@ -436,36 +434,31 @@ description = "チェストの戦利品に足すこと"
 "1.12.2-1.16.4" = { status = "adapted" }
 "*" = { status = "native" }
 
-# 独自の生き物は、まだ一部のターゲットだけ（設計書 36 章の段 3）。対応したターゲットの行を足し、全部済んだら "*" だけに戻して、CapabilityDbTest の例外も消す
+# 独自の生き物（設計書 36 章）
 ["mob.register"]
 since = "2.0"
 description = "独自の生き物の登録、保存、出現"
-"forge 1.15" = { status = "unsupported" }
 "*" = { status = "native" }
 
 ["mob.behavior"]
 since = "2.0"
 description = "独自の生き物の動き"
-"forge 1.15" = { status = "unsupported" }
 "*" = { status = "native" }
 
 ["mob.breed"]
 since = "2.0"
 description = "エサと繁殖"
-"forge 1.15" = { status = "unsupported" }
 "*" = { status = "native" }
 
 ["mob.model"]
 since = "2.0"
 description = "箱を並べた生き物のモデル"
 # 頂点は前提MODが計算する。バニラのモデルの仕組みは使わない
-"forge 1.15" = { status = "unsupported" }
 "*" = { status = "adapted" }
 
 ["mob.spawn"]
 since = "2.0"
 description = "平原、山、雪原への自然の湧き"
-"forge 1.15" = { status = "unsupported" }
 "1.16.2" = { status = "limited", notes = ["チャンクを作るときの群れは出ません。時間がたって湧く分だけになります"] }
 "*" = { status = "native" }
 
@@ -473,19 +466,16 @@ description = "平原、山、雪原への自然の湧き"
 since = "2.0"
 description = "成長の段。体の大きさ、当たり判定、体力、影が変わる"
 # バニラの大きさの属性は 1.20.5 からなので使わず、どの版でも、体の大きさを返すメソッドを上書きする
-"forge 1.15" = { status = "unsupported" }
 "*" = { status = "adapted" }
 
 ["mob.orders"]
 since = "2.0"
 description = "独自の生き物への、歩け、止まれの指示"
-"forge 1.15" = { status = "unsupported" }
 "*" = { status = "native" }
 
 ["mob.combat"]
 since = "2.0"
 description = "独自の生き物が殴ること、攻撃してよい相手か、倒されたときに落とす物"
-"forge 1.15" = { status = "unsupported" }
 "neoforge 1.21" = { status = "limited", notes = ["この版の NeoForge の不具合で、無敵の時間に前より大きいダメージを受けると、差ではなく全部が減る"] }
 "neoforge 1.21.2" = { status = "limited", notes = ["この版の NeoForge の不具合で、無敵の時間に前より大きいダメージを受けると、差ではなく全部が減る"] }
 "*" = { status = "native" }
@@ -493,7 +483,6 @@ description = "独自の生き物が殴ること、攻撃してよい相手か�
 ["mob.ride"]
 since = "2.0"
 description = "独自の生き物に乗ることと、乗って飛ぶこと"
-"forge 1.15" = { status = "unsupported" }
 # 動きはサーバーが計算するので、通信の遅れの分だけ操作が遅れる。notes は limited の行にだけ書ける
 "*" = { status = "adapted" }
 

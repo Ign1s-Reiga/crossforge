@@ -531,8 +531,6 @@ entities.onItemUse(net, use -> {
 
 `modules` に `entities` と `mobs` を足し、`ctx.module(Mobs.class)` で使います。生き物は、バニラの動物と同じように、餌で繁殖し、子が育ちます。
 
-`forge-1.15` では使えません（[Capability Matrix](capability-matrix.md) の `mob.` の行）。`forge-1.15` も含む MOD では、`ctx.capabilities().ifUsable("mob.register", ...)` の中で登録します。
-
 ```java
 static final DataField<String> COAT = DataField.of("coat", DataType.STRING, "white").synced();
 
